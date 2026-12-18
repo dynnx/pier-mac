@@ -49,7 +49,7 @@ export function BpStepPhone({ setSatisfied }: BpOnboardStepProps) {
           {HANDOFF_STEPS.map((s) => (
             <li
               key={s}
-              className="flex items-center gap-[clamp(7px,0.7vw,13px)] text-[clamp(11px,1.5vh,17px)] font-semibold"
+              className="flex items-center gap-[clamp(7px,0.7vw,13px)] text-[clamp(13px,1.5vh,17px)] font-semibold"
             >
               <BpTick on={settled[s] !== null} />
               <span className={settled[s] ? "text-ink" : "text-ink-subtle"}>

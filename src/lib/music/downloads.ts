@@ -157,6 +157,7 @@ export async function downloadMusic(track: MusicTrack, withFilters = false): Pro
   if (
     !musicPlaybackSourceAllowed(track) ||
     track.connectorId === "spotify" ||
+    track.connectorId === "applemusic" ||
     track.connectorId === "local"
   )
     throw new Error("music.download.unsupported");
@@ -183,7 +184,7 @@ export async function downloadMusic(track: MusicTrack, withFilters = false): Pro
         const playable = candidates.filter(
           (candidate) =>
             musicSourceAllowed(candidate.connectorId) &&
-            !["spotify", "catalog"].includes(candidate.connectorId) &&
+            !["spotify", "applemusic", "catalog"].includes(candidate.connectorId) &&
             candidate.health !== "offline",
         );
         const candidate =

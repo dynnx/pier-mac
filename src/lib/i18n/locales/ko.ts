@@ -132,7 +132,7 @@ const ko: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "번역",
+  "Translations": "번역",
   "Translating…": "번역 중…",
   "Showing {lang}": "{lang} 표시 중",
   "Show all": "모두 표시",
@@ -447,9 +447,67 @@ const ko: Record<string, string> = {
     "Refract가 시청 목록 변경을 확인하지 못했습니다. 다시 시도하세요.",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default ko;
 import videoCast from "./ko/video-cast";
 import castStudio from "./ko/cast-studio";
 import externalAudio from "./ko/external-audio";
+import foreignAddons from "./ko/foreign-addons";
+import ownServers from "./ko/own-servers";
+import videoSites from "./ko/video-sites";
+import readerPlugins from "./ko/reader-plugins";
+import menuPosition from "./ko/menu-position";
+import studioShell from "./ko/studio-shell";
+import studioMenu from "./ko/studio-menu";
+import studioHome from "./ko/studio-home";
+import studioDetail from "./ko/studio-detail";
+import studioLibrary from "./ko/studio-library";
+import studioDiscover from "./ko/studio-discover";
+import studioMusic from "./ko/studio-music";
+import appleMusic from "./ko/apple-music";
+import studioLivetv from "./ko/studio-livetv";
+import studioPlayer from "./ko/studio-player";
+import studioReader from "./ko/studio-reader";
+import studioNotify from "./ko/studio-notify";
+import studioDownloads from "./ko/studio-downloads";
+import studioAssistant from "./ko/studio-assistant";
+import studioPlugins from "./ko/studio-plugins";
+import addonsPage from "./ko/addons-page";
+import catchUp from "./ko/catch-up";
+import studioSettings from "./ko/studio-settings";
+import studioHarborExtras from "./ko/studio-harbor-extras";
+import studioGames from "./ko/studio-games";
+import googleTvStudio from "./ko/google-tv-studio";
+import googleTvAddons from "./ko/google-tv-addons";
+import togetherSimple from "./ko/together-simple";
+import bpSettingsLook from "./ko/bp-settings-look";

@@ -3,6 +3,7 @@ import { meta as fetchMeta } from "@/lib/cinemeta";
 import { emitListToast } from "@/components/lists/list-toast";
 import { useT } from "@/lib/i18n";
 import { getReminder } from "@/lib/reminders";
+import { recordNotice } from "@/lib/notice-center/notice-store";
 import type { LibraryItem } from "@/lib/stremio";
 
 /** "off", or how many minutes before an episode comes out to say so. */
@@ -110,6 +111,13 @@ export function useEpisodeNotices(items: LibraryItem[]): void {
                     minute: "2-digit",
                   }),
                 });
+        recordNotice({
+          kind: "episode",
+          title: first.name,
+          body,
+          image: item.poster || undefined,
+          deepLink: `harbor://detail/series/${encodeURIComponent(item._id)}`,
+        });
         if ("Notification" in window && Notification.permission === "granted")
           new Notification(first.name, { body, silent: true });
         emitListToast(`${first.name}: ${body}`);

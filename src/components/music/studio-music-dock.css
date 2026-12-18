@@ -1,0 +1,210 @@
+/* Studio mini player. The dock keeps its own markup; Studio floats it as a rounded bar 12px off
+   the window edge, with the seek line under the transport and the times either side. The bar is
+   drawn by ::before so the dock's border box (which the page reads as --harbor-music-dock) still
+   includes the gap under it. */
+[data-music-dock][data-studio] {
+  padding: 0 12px 12px;
+  border-top-color: transparent;
+}
+/* Also beats the album-colour wash of the classic dock, which fills the whole strip. */
+[data-music-dock][data-studio][data-studio]:not([data-music-dock-tab]) {
+  background: transparent;
+}
+[data-music-dock][data-studio]::before {
+  content: "";
+  position: absolute;
+  inset: 0 12px 12px;
+  z-index: -1;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(
+    in srgb,
+    var(--music-art-accent, var(--studio-night-surface)) 10%,
+    var(--studio-night-surface)
+  );
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  transition: background-color 600ms ease;
+  pointer-events: none;
+}
+[data-music-dock][data-studio][data-expanded]::before {
+  opacity: 0;
+}
+
+/* The page fades out behind the bar instead of showing through the gap under it. */
+[data-music-dock][data-studio]::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 0;
+  z-index: -2;
+  background: linear-gradient(transparent, var(--color-canvas) 60%);
+  pointer-events: none;
+}
+[data-music-dock][data-studio][data-expanded]::after {
+  display: none;
+}
+
+[data-music-dock][data-studio] .studio-dock-grid {
+  padding-block: 4px;
+}
+[data-music-dock][data-studio] .studio-dock-center .music-dock-icon {
+  height: 38px;
+}
+/* The cover is the way into the full player, so it stays at every width. */
+[data-music-dock][data-studio] .music-dock-track > [data-music-dock-art] {
+  display: block;
+}
+[data-music-dock][data-studio] .music-dock-track > div > button:first-child {
+  font-size: var(--studio-text-body);
+}
+[data-music-dock][data-studio] .music-dock-track .music-artist-link {
+  font-size: var(--studio-text-meta);
+}
+@container (min-width: 900px) {
+  [data-music-dock][data-studio] .studio-dock-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 40cqw, 540px) minmax(0, 1fr);
+  }
+}
+
+[data-music-dock][data-studio] [data-music-dock-art] {
+  border-radius: 8px;
+  transition: transform var(--studio-dur-fast, 150ms) var(--studio-ease, ease);
+}
+[data-music-dock][data-studio] [data-music-dock-art]:hover {
+  transform: scale(1.04);
+}
+[data-music-dock][data-studio] .music-dock-play {
+  width: 38px;
+  height: 38px;
+  transition:
+    transform var(--studio-dur-fast, 150ms) var(--studio-ease, ease),
+    opacity 200ms ease-out;
+}
+[data-music-dock][data-studio] .music-dock-play:hover {
+  transform: scale(1.06);
+}
+[data-music-dock][data-studio] .music-dock-play:active {
+  transform: scale(0.94);
+}
+
+.studio-dock-center {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+.studio-dock-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  font-size: var(--studio-text-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-subtle);
+}
+.studio-dock-progress > span {
+  flex: none;
+  min-width: 34px;
+}
+.studio-dock-progress > span:first-child {
+  text-align: end;
+}
+[data-music-dock][data-studio] .studio-dock-progress .music-dock-seek {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  height: 14px;
+}
+[data-music-dock][data-studio] .studio-dock-progress .music-dock-seek-track {
+  top: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+[data-music-dock][data-studio] .studio-dock-progress .music-dock-seek-fill {
+  border-radius: inherit;
+}
+[data-music-dock][data-studio]
+  .studio-dock-progress
+  .music-dock-seek:is(:hover, :focus-within, [data-dragging])
+  .music-dock-seek-fill {
+  background: var(--color-ink);
+}
+[data-music-dock][data-studio] .studio-dock-progress .music-dock-seek-preview {
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-music-dock][data-studio]::before,
+  [data-music-dock][data-studio] [data-music-dock-art],
+  [data-music-dock][data-studio] .music-dock-play {
+    transition: none;
+  }
+  [data-music-dock][data-studio] [data-music-dock-art]:hover,
+  [data-music-dock][data-studio] .music-dock-play:hover,
+  [data-music-dock][data-studio] .music-dock-play:active {
+    transform: none;
+  }
+}
+
+/* Queue: quiet rows, and the service shows on hover. */
+.music-queue-panel[data-studio] {
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--studio-night-surface);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.music-queue-panel[data-studio] .music-queue-header {
+  padding-bottom: 8px;
+  border-bottom: 0;
+}
+.music-queue-panel[data-studio]
+  :is(
+    .music-queue-header p,
+    .music-queue-note,
+    .music-queue-section-head button,
+    .music-queue-session-actions,
+    .music-queue-actions button,
+    .music-queue-sources-note,
+    .music-queue-history summary > span
+  ) {
+  font-size: var(--studio-text-meta);
+}
+.music-queue-panel[data-studio] h3 {
+  font-size: var(--studio-text-body);
+}
+.music-queue-panel[data-studio] .music-queue-current .music-queue-track {
+  background: var(--studio-hover, rgba(255, 255, 255, 0.06));
+}
+.music-queue-panel[data-studio] .music-queue-order {
+  width: 26px;
+  font-size: var(--studio-text-micro);
+}
+.music-queue-panel[data-studio] .music-queue-track-copy strong {
+  font-size: var(--studio-text-body);
+  font-weight: 550;
+}
+.music-queue-panel[data-studio] .music-queue-track-copy > button:last-child {
+  font-size: var(--studio-text-meta);
+}
+/* Title and its label share a line, the artist sits under them. */
+.music-queue-panel[data-studio] .music-queue-track-copy {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+  column-gap: 6px;
+}
+.music-queue-panel[data-studio] .music-queue-track-copy > button:last-child {
+  grid-column: 1 / -1;
+}
+.music-queue-panel[data-studio] .music-queue-track-meta {
+  font-size: var(--studio-text-meta);
+}
+.music-queue-panel[data-studio]
+  .music-queue-track:not(:hover, :focus-within)
+  .music-queue-track-meta
+  > :first-child:not(:last-child) {
+  opacity: 0;
+}

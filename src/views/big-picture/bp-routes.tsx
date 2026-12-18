@@ -83,7 +83,25 @@ export const BpCalendar = lazy(() =>
 export const BpTogether = lazy(() =>
   import("./together/bp-together").then((m) => ({ default: m.BpTogether })),
 );
+export const BpGitHub = lazy(() =>
+  import("./phone/bp-github").then((m) => ({ default: m.BpGitHub })),
+);
+export const BpExtensions = lazy(() =>
+  import("./extensions/bp-extensions").then((m) => ({ default: m.BpExtensions })),
+);
+export const BpSites = lazy(() =>
+  import("./sites/bp-sites").then((m) => ({ default: m.BpSites })),
+);
+export const BpAudiobooks = lazy(() =>
+  import("./audiobooks/bp-audiobooks").then((m) => ({ default: m.BpAudiobooks })),
+);
+export const BpBooks = lazy(() =>
+  import("./books/bp-books").then((m) => ({ default: m.BpBooks })),
+);
 export const BpPhone = lazy(() => import("./phone/bp-phone").then((m) => ({ default: m.BpPhone })));
+export const BpNotices = lazy(() =>
+  import("./more/bp-notices").then((m) => ({ default: m.BpNotices })),
+);
 export const BpAddonManager = lazy(() =>
   import("./addons/bp-addon-manager").then((m) => ({ default: m.BpAddonManager })),
 );

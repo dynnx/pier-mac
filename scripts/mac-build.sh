@@ -6,6 +6,10 @@
 #   scripts/mac-build.sh --install   and put it in /Applications (a running copy is asked to quit)
 #   scripts/mac-build.sh --check     build build-mac/Harbor Plus Check.app, a test build with its own
 #                                    data that a script can ask questions (src-tauri/src/check_door.rs)
+#   scripts/mac-build.sh --public    build build-mac/public/Harbor Plus.app for other Macs: macOS 15 or
+#                                    newer instead of only this Mac's version (scripts/release.sh uses it)
+#
+# Every build is signed as DYNNX by scripts/mac-sign.sh.
 #
 # The first run builds the pinned mpv into build-mac/mpv (needs Homebrew).
 set -euo pipefail
@@ -16,9 +20,23 @@ target=aarch64-apple-darwin
 [ "$(uname -m)" = x86_64 ] && target=x86_64-apple-darwin
 mkdir -p "$work"
 
-[ -f "$work/mpv/lib/libmpv.dylib" ] || bash scripts/macos-build-libmpv.sh "$work/mpv"
-export PKG_CONFIG_PATH="$work/mpv/lib/pkgconfig:$(brew --prefix)/lib/pkgconfig:$(brew --prefix libarchive)/lib/pkgconfig"
-export HARBOR_MACOS_HIGHEST_MINIMUM="${HARBOR_MACOS_HIGHEST_MINIMUM:-$(sw_vers -productVersion | cut -d. -f1)}"
+out="$work"
+if [ "${1:-}" = --public ]; then
+  [ "$target" = aarch64-apple-darwin ] || { echo "The public build needs an Apple silicon Mac" >&2; exit 1; }
+  # Everything of this build stays in its own folder, so it never mixes with this Mac's own build.
+  out="$work/public"
+  mkdir -p "$out"
+  system="$(brew --prefix)/Library/Homebrew/os/mac/pkgconfig/$(sw_vers -productVersion | cut -d. -f1)"
+  HARBOR_MACOS_LIBS_PKG_CONFIG="$(python3 scripts/macos-public-libs.py "$out/libs"):$system"
+  export HARBOR_MACOS_LIBS_PKG_CONFIG
+  [ -f "$out/mpv/lib/libmpv.dylib" ] || bash scripts/macos-build-libmpv.sh "$out/mpv"
+  export PKG_CONFIG_PATH="$out/mpv/lib/pkgconfig" PKG_CONFIG_LIBDIR="$HARBOR_MACOS_LIBS_PKG_CONFIG"
+  export HARBOR_MACOS_HIGHEST_MINIMUM=15 CARGO_TARGET_DIR="$out/target"
+else
+  [ -f "$work/mpv/lib/libmpv.dylib" ] || bash scripts/macos-build-libmpv.sh "$work/mpv"
+  export PKG_CONFIG_PATH="$work/mpv/lib/pkgconfig:$(brew --prefix)/lib/pkgconfig:$(brew --prefix libarchive)/lib/pkgconfig"
+  export HARBOR_MACOS_HIGHEST_MINIMUM="${HARBOR_MACOS_HIGHEST_MINIMUM:-$(sw_vers -productVersion | cut -d. -f1)}"
+fi
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=10240}"
 # A vendored library still asks for an older cmake than Homebrew's.
 if [ ! -x "$work/tools/bin/cmake" ]; then
@@ -41,31 +59,36 @@ for part in capstan pokemon-engine; do
   fi
 done
 
-# A stable signature keeps macOS permissions between builds.
-if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
-  APPLE_SIGNING_IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development/ {print $2; exit}')"
-fi
-[ -n "$APPLE_SIGNING_IDENTITY" ] && export APPLE_SIGNING_IDENTITY || unset APPLE_SIGNING_IDENTITY
+# Tauri signs without a name; scripts/mac-sign.sh puts DYNNX on it at the end. No certificate from
+# this Mac's keychain is ever used, because those carry a person's name.
+unset APPLE_SIGNING_IDENTITY APPLE_CERTIFICATE
 
-python3 scripts/macos-bundle-libmpv.py prepare --frameworks "$work/frameworks" --config "$work/frameworks.json" --target "$target"
-export HARBOR_MACOS_FRAMEWORKS_DIR="$work/frameworks" HARBOR_MACOS_LIB_DIR="$work/frameworks/link"
+python3 scripts/macos-bundle-libmpv.py prepare --frameworks "$out/frameworks" --config "$out/frameworks.json" --target "$target"
+export HARBOR_MACOS_FRAMEWORKS_DIR="$out/frameworks" HARBOR_MACOS_LIB_DIR="$out/frameworks/link"
 # No build path (with the user's name in it) inside the app.
 export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$root=harbor --remap-path-prefix=$HOME/.cargo=cargo"
+
+# The web side updates from dynnx/HarborMac with a Public/Beta channel (src/lib/updater/plus.ts).
+export VITE_HARBOR_PLUS=1
+VITE_HARBOR_PLUS_VERSION="$(node -p "require('./src-tauri/tauri.mac-plus.conf.json').version")"
+export VITE_HARBOR_PLUS_VERSION
 
 name="Harbor Plus"
 extra=()
 if [ "${1:-}" = --check ]; then
   name="Harbor Plus Check"
-  extra=(--features check --config '{"productName":"Harbor Plus Check","identifier":"io.github.dynnx.harborplus.check"}')
+  extra+=(--features check --config '{"productName":"Harbor Plus Check","identifier":"io.github.dynnx.harborplus.check"}')
 fi
-pnpm tauri build --target "$target" --bundles app --config "$work/frameworks.json" \
+pnpm tauri build --target "$target" --bundles app --config "$out/frameworks.json" \
   --config src-tauri/tauri.mac-plus.conf.json ${extra[@]+"${extra[@]}"}
 
-built="$root/src-tauri/target/$target/release/bundle/macos/$name.app"
-codesign --verify --deep --strict "$built"
-rm -rf "$work/$name.app"
-mv "$built" "$work/$name.app" # one copy, so Spotlight shows one app
-echo "Built $work/$name.app"
+built="${CARGO_TARGET_DIR:-$root/src-tauri/target}/$target/release/bundle/macos/$name.app"
+python3 scripts/mac-clean-paths.py "$built" "$root" "$HOME"
+bash scripts/mac-sign.sh "$built"
+[ "${1:-}" != --public ] || python3 scripts/macos-bundle-libmpv.py verify-app --app "$built" --target "$target"
+rm -rf "$out/$name.app"
+mv "$built" "$out/$name.app" # one copy, so Spotlight shows one app
+echo "Built $out/$name.app"
 
 if [ "${1:-}" = --install ]; then
   osascript -e 'tell application id "io.github.dynnx.harborplus" to quit' 2>/dev/null || true

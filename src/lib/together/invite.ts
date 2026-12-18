@@ -2,12 +2,21 @@ import { isListenRoomCode } from "@/lib/listen-together/room";
 import { ROOM_CODE_LENGTH } from "./protocol";
 import { HARBOR_RELAY_BASE } from "@/lib/config/endpoints";
 import { migratePublicRelayUrl } from "./relay-version";
+import { isSimpleCode, showCode } from "./simple/code";
 
 const RELAY_PARAM = "harbor-relay";
 const SESSION_PARAM = "harbor-session";
 const ROOM_PARAM = "harbor-room";
+/** The whole invite to a simple room: harbor://together?code=ABCD-EFGH */
+const CODE_PARAM = "code";
+/**
+ * The page a friend without Harbor can join on, once there is one online. The code goes behind the
+ * "#", so the place that hosts the page never gets to see it.
+ */
+export const GUEST_PAGE: string = "https://dynnx.github.io/harbor-together/";
 
 export type ParsedInvite = {
+  /** Empty for a simple room, which needs no relay. */
   relayUrl: string;
   roomCode: string;
   sessionId?: string;
@@ -42,6 +51,20 @@ export const onListenInvite = listenInvites.subscribe;
 export function emitTogetherInvite(invite: ParsedInvite): void {
   const channel = isListenRoomCode(invite.roomCode) ? listenInvites : watchInvites;
   channel.emit(invite);
+}
+
+function simpleInvite(code: string | null): ParsedInvite | null {
+  const roomCode = (code ?? "").replace(/[\s-]/g, "").toUpperCase();
+  return isSimpleCode(roomCode) ? { relayUrl: "", roomCode } : null;
+}
+
+/** Invites to simple rooms: the harbor: link, or the page for friends without Harbor. */
+export function parseSimpleInvite(input: string): ParsedInvite | null {
+  const text = input.trim();
+  if (GUEST_PAGE && text.startsWith(`${GUEST_PAGE}#`))
+    return simpleInvite(text.slice(GUEST_PAGE.length + 1));
+  const link = /^harbor:\/\/together\/?\?code=([A-Za-z0-9-]{8,12})$/i.exec(text);
+  return link ? simpleInvite(link[1]) : null;
 }
 
 export function parseInviteParams(params: URLSearchParams): ParsedInvite | null {
@@ -81,6 +104,8 @@ export function parseInviteParams(params: URLSearchParams): ParsedInvite | null 
 }
 
 export function parseTogetherDeepLink(input: string): ParsedInvite | null {
+  const simple = parseSimpleInvite(input);
+  if (simple) return simple;
   try {
     const url = new URL(input);
     if (
@@ -102,6 +127,10 @@ export function buildInviteUrl(
   origin?: string,
   sessionId?: string,
 ): string {
+  if (isSimpleCode(roomCode))
+    return GUEST_PAGE
+      ? `${GUEST_PAGE}#${showCode(roomCode)}`
+      : `harbor://together?${CODE_PARAM}=${showCode(roomCode)}`;
   const local =
     typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window)
       ? window.location.origin

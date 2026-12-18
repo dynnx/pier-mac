@@ -62,7 +62,11 @@ export function MusicCardBadgeChip({ badge }: { badge: MusicCardBadge }) {
 
   if (badge.kind === "station") {
     return (
-      <span className={`${base} bg-accent-soft text-ink`} title={t("music.row.stationBadge")}>
+      <span
+        data-card-badge="station"
+        className={`${base} bg-accent-soft text-ink`}
+        title={t("music.row.stationBadge")}
+      >
         <Radio size={10} aria-hidden="true" />
       </span>
     );
@@ -81,6 +85,7 @@ export function MusicCardBadgeChip({ badge }: { badge: MusicCardBadge }) {
         <span
           aria-label={label}
           data-music-source={service}
+          data-card-badge="connector"
           className={`${base} bg-accent-soft text-ink`}
         >
           {glyph}
@@ -97,7 +102,7 @@ export function MusicCardBadgeChip({ badge }: { badge: MusicCardBadge }) {
       ? t("music.card.playCount", { count: badge.count })
       : t("music.card.trackCount", { count: badge.count });
   return (
-    <span className={`${base} bg-elevated ${tone}`} title={title}>
+    <span data-card-badge={badge.kind} className={`${base} bg-elevated ${tone}`} title={title}>
       {label}
     </span>
   );
@@ -195,7 +200,10 @@ export function MusicCoverCard({
             )}
           </span>
           <span className="mt-[9px] flex min-w-0 items-center gap-[5px]">
-            <span className="truncate text-[13px] font-semibold text-ink" title={heading}>
+            <span
+              className="music-cover-title truncate text-[13px] font-semibold text-ink"
+              title={heading}
+            >
               {heading}
             </span>
             {chip && <MusicCardBadgeChip badge={chip} />}
@@ -204,7 +212,7 @@ export function MusicCoverCard({
                 data-music-label={explicitMark === "explicit" ? "explicit" : "clean"}
                 title={t(`music.label.${explicitMark}`)}
                 aria-label={t(`music.label.${explicitMark}`)}
-                className="inline-flex shrink-0 items-center rounded-[2px] bg-elevated px-1 py-0.5 text-[9px] font-medium leading-none text-ink-muted"
+                className="music-explicit-mark inline-flex shrink-0 items-center rounded-[2px] bg-elevated px-1 py-0.5 text-[9px] font-medium leading-none text-ink-muted"
               >
                 {explicitMark === "explicit" ? "E" : t("music.label.clean")}
               </span>
@@ -246,7 +254,10 @@ export function MusicCoverCard({
             className="mt-px text-[13px] text-ink-subtle"
           />
         ) : (
-          <span className="mt-px truncate text-[13px] text-ink-subtle" title={caption}>
+          <span
+            className="music-cover-caption mt-px truncate text-[13px] text-ink-subtle"
+            title={caption}
+          >
             {caption}
           </span>
         ))}

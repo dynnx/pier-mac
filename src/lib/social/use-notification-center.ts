@@ -8,6 +8,7 @@ import { useProfiles } from "@/lib/profiles";
 import { useT } from "@/lib/i18n";
 import { useSourceAlerts } from "@/hooks/use-source-alerts";
 import { markSourceAlertsRead } from "@/lib/games/source-alerts";
+import { markNoticesRead, removeNotices, useLocalNotices } from "@/lib/notice-center/notice-store";
 import {
   bellNotificationEnabled,
   hydrateBellPreferences,
@@ -16,7 +17,8 @@ import {
 
 const POLL_MS = 60000;
 
-export function useNotificationCenter() {
+/** `includeLocal` adds the notices Harbor raised on this device (the Studio bell lists them). */
+export function useNotificationCenter({ includeLocal = false }: { includeLocal?: boolean } = {}) {
   const { activeId } = useProfiles(),
     profile = activeId ?? "default",
     t = useT();
@@ -24,6 +26,7 @@ export function useNotificationCenter() {
   const author = useSyncExternalStore(subscribeAuthor, currentAuthor, currentAuthor);
   const authed = !!author;
   const preferences = useBellPreferences();
+  const deviceNotices = useLocalNotices();
   const [items, setItems] = useState<CenterNotif[]>([]);
   const [pending, setPending] = useState<PendingRequest[]>([]);
   const [unread, setUnread] = useState(0);
@@ -96,11 +99,12 @@ export function useNotificationCenter() {
     } catch {
       /* Keep unread local notices if storage cannot commit. */
     }
+    if (includeLocal) markNoticesRead();
     if (!unread) return;
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
     setUnread(0);
     await markAllNotificationsRead();
-  }, [unread, profile, preferences.game_sources]);
+  }, [unread, profile, preferences.game_sources, includeLocal]);
 
   const accept = useCallback(
     async (edgeId: string) => {
@@ -120,12 +124,16 @@ export function useNotificationCenter() {
     [refresh],
   );
 
-  const dismiss = useCallback((id: string) => dismissNotifs([id]), []);
+  const dismiss = useCallback((id: string) => {
+    if (id.startsWith("local:")) removeNotices([id]);
+    else dismissNotifs([id]);
+  }, []);
 
   const clearAll = useCallback(async () => {
     dismissNotifs([...items.map((n) => n.id), ...alerts.notices.map((notice) => notice.id)]);
+    if (includeLocal) removeNotices(deviceNotices.map((notice) => notice.id));
     await markRead();
-  }, [items, alerts.notices, markRead]);
+  }, [items, alerts.notices, markRead, includeLocal, deviceNotices]);
 
   const localItems: CenterNotif[] = alerts.notices.map((notice) => ({
     id: notice.id,
@@ -141,7 +149,20 @@ export function useNotificationCenter() {
     read: notice.read,
     data: { profile, game: notice.game },
   }));
-  const visibleItems = [...items, ...localItems]
+  const deviceItems: CenterNotif[] = includeLocal
+    ? deviceNotices.map((notice) => ({
+        id: notice.id,
+        source: "local",
+        kind: `local-${notice.kind}`,
+        title: notice.title,
+        body: notice.body,
+        cover: notice.image,
+        createdAt: notice.createdAt,
+        read: notice.read,
+        data: { deepLink: notice.deepLink, action: notice.action },
+      }))
+    : [];
+  const visibleItems = [...items, ...localItems, ...deviceItems]
     .filter(
       (n) =>
         !isDismissed(n.id) &&
@@ -159,7 +180,7 @@ export function useNotificationCenter() {
     authed,
     accountId: author?.id,
     profile,
-    hasLocal: alerts.watches.length > 0 || alerts.notices.length > 0,
+    hasLocal: alerts.watches.length > 0 || alerts.notices.length > 0 || deviceItems.length > 0,
     items: visibleItems,
     pending: visiblePending,
     unread: unreadCount,

@@ -201,6 +201,24 @@ test("the theme in use is followed only where that is turned on", () => {
   assert.equal(on.active(), "user:flix-1", "an unknown theme changes nothing");
 });
 
+test("Studio grey travels as Studio with its colour beside it", () => {
+  const on = screen([mine], { follows: () => true, known: () => true });
+  on.ask({});
+  on.ask({ "theme.use": { at: NOW + 1, v: { id: "studio", look: "studio-grey" } } }, {}, NOW + 9);
+  assert.equal(on.active(), "studio-grey");
+  assert.deepEqual(on.ask({}).items["theme.use"]?.v, { id: "studio", look: "studio-grey" });
+  on.ask({ "theme.use": { at: NOW + 2, v: { id: "studio" } } }, {}, NOW + 9);
+  assert.equal(on.active(), "studio");
+  on.ask({ "theme.use": { at: NOW + 3, v: { id: "studio-grey" } } }, {}, NOW + 9);
+  assert.equal(on.active(), "studio-grey", "the plain name works too");
+
+  const old = screen([mine], { follows: () => true, known: (id: string) => id === "studio" });
+  old.ask({});
+  old.ask({ "theme.use": { at: NOW + 1, v: { id: "studio", look: "studio-new" } } }, {}, NOW + 9);
+  assert.equal(old.active(), "studio", "a colour it doesn't have is Studio");
+  assert.deepEqual(old.ask({}).items["theme.use"]?.v, { id: "studio", look: "studio-new" }, "passed on whole");
+});
+
 test("a list of themes that is still loading doesn't look empty", () => {
   let loaded = true;
   const mac = screen([mine], { loaded: () => loaded });

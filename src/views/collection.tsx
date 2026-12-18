@@ -4,6 +4,8 @@ import type { Meta } from "@/lib/cinemeta";
 import { tmdbCollection, type TmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioCollectionPage } from "./collections/studio-collection-page";
 import { useT } from "@/lib/i18n";
 
 export function CollectionView({ collectionId }: { collectionId: number }) {
@@ -38,6 +40,18 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
 
   const grid = "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7";
   const years = data ? yearRange(data.parts) : null;
+  const studio = useIsStudio();
+  if (studio)
+    return (
+      <main ref={scrollRef} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <StudioCollectionPage
+          data={data}
+          loading={loading}
+          hasKey={!!settings.tmdbKey}
+          years={years}
+        />
+      </main>
+    );
 
   return (
     <main

@@ -24,6 +24,8 @@ const chrome: Record<string, string> = {
   "chrome.restore": "Restaurar",
   "chrome.scrollForMore": "Desplázate para ver más",
   "chrome.sectionLibrary": "Biblioteca",
+  "chrome.sectionWatch": "Ver",
+  "chrome.sectionExplore": "Explorar",
   "chrome.watchTogether": "Ver juntos",
   "common.back": "Atrás",
   "common.cancel": "Cancelar",

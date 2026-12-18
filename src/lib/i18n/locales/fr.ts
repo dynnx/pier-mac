@@ -151,7 +151,7 @@ const fr: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "Traductions",
+  "Translations": "Traductions",
   "Translating…": "Traduction en cours…",
   "Showing {lang}": "Affichage : {lang}",
   "Show all": "Tout afficher",
@@ -488,9 +488,67 @@ const fr: Record<string, string> = {
     "Refract n’a pas pu confirmer la modification de la liste. Réessayez.",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default fr;
 import videoCast from "./fr/video-cast";
 import castStudio from "./fr/cast-studio";
 import externalAudio from "./fr/external-audio";
+import foreignAddons from "./fr/foreign-addons";
+import ownServers from "./fr/own-servers";
+import videoSites from "./fr/video-sites";
+import readerPlugins from "./fr/reader-plugins";
+import menuPosition from "./fr/menu-position";
+import studioShell from "./fr/studio-shell";
+import studioMenu from "./fr/studio-menu";
+import studioHome from "./fr/studio-home";
+import studioDetail from "./fr/studio-detail";
+import studioLibrary from "./fr/studio-library";
+import studioDiscover from "./fr/studio-discover";
+import studioMusic from "./fr/studio-music";
+import appleMusic from "./fr/apple-music";
+import studioLivetv from "./fr/studio-livetv";
+import studioPlayer from "./fr/studio-player";
+import studioReader from "./fr/studio-reader";
+import studioNotify from "./fr/studio-notify";
+import studioDownloads from "./fr/studio-downloads";
+import studioAssistant from "./fr/studio-assistant";
+import studioPlugins from "./fr/studio-plugins";
+import addonsPage from "./fr/addons-page";
+import catchUp from "./fr/catch-up";
+import studioSettings from "./fr/studio-settings";
+import studioHarborExtras from "./fr/studio-harbor-extras";
+import studioGames from "./fr/studio-games";
+import googleTvStudio from "./fr/google-tv-studio";
+import googleTvAddons from "./fr/google-tv-addons";
+import togetherSimple from "./fr/together-simple";
+import bpSettingsLook from "./fr/bp-settings-look";

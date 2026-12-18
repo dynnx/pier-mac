@@ -1,3 +1,4 @@
+import { registerEBookSyncSection } from "@/lib/ebook/sync-section";
 import { registerRosterSection } from "@/lib/profile-sync/roster-section";
 import { registerLayoutSections } from "./sections";
 
@@ -14,6 +15,7 @@ export function registerAllSyncSections(): void {
   done = true;
   registerRosterSection();
   registerLayoutSections();
+  registerEBookSyncSection();
 }
 
 registerAllSyncSections();

@@ -72,6 +72,8 @@ const coverage: Record<string, string> = {
   "chrome.lockedShort": "{label} · 잠김",
   "chrome.harborHome": "Harbor 홈",
   "chrome.sectionLibrary": "라이브러리",
+  "chrome.sectionWatch": "시청",
+  "chrome.sectionExplore": "탐색",
   "profile.whoWatching": "시청할 프로필 선택",
   "profile.editThis": "이 프로필 편집",
   "profile.new": "새 프로필",

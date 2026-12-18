@@ -33,7 +33,7 @@
   gap: 7px;
   min-height: 32px;
   margin-block-start: 18px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-subtle);
   text-underline-offset: 4px;
   transition: color 140ms ease-out;
@@ -70,7 +70,7 @@
   flex-wrap: wrap;
   align-items: center;
   margin-block-start: 12px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   color: var(--color-ink-muted);
 }
 .music-detail-meta > span {
@@ -97,7 +97,7 @@
   border-radius: 3px;
   background: var(--color-raised);
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-weight: 600;
   line-height: 1;
 }
@@ -156,7 +156,7 @@
   border-radius: 6px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-detail-secondary:hover {
   background: var(--color-raised);
@@ -180,7 +180,7 @@
 }
 .music-detail-toolbar h2 span {
   color: var(--color-ink-subtle);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -232,7 +232,7 @@
   background: transparent;
   outline: none;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-detail-filter input::-webkit-search-cancel-button {
   display: none;
@@ -318,7 +318,7 @@
   background: var(--color-elevated);
 }
 .music-detail-track-list > .group > span:first-child {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-variant-numeric: tabular-nums;
 }
 @container (max-width: 620px) {

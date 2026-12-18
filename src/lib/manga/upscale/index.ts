@@ -1,3 +1,4 @@
+import { sha256Hex } from "@/lib/digest";
 import { needsSegmentedUpscale } from "./strip-segments";
 import { MANGA_UPSCALE_MODEL, MODEL_CACHE, PAGE_CACHE } from "./model";
 import { gpuJobs, UpscaleDemand, type WorkPriority } from "./gpu-scheduler";
@@ -155,10 +156,6 @@ export async function mangaUpscaleStatus(): Promise<MangaUpscaleStatus> {
   }
 }
 
-function hex(buffer: ArrayBuffer): string {
-  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export async function downloadMangaModel(): Promise<void> {
   const cache = storage();
   if (!cache) throw new Error("Model storage is unavailable");
@@ -167,7 +164,7 @@ export async function downloadMangaModel(): Promise<void> {
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength !== MANGA_UPSCALE_MODEL.bytes)
     throw new Error("Model download is incomplete");
-  if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== MANGA_UPSCALE_MODEL.sha256)
+  if ((await sha256Hex(new Uint8Array(bytes))) !== MANGA_UPSCALE_MODEL.sha256)
     throw new Error("Model checksum does not match");
   await (
     await cache.open(MODEL_CACHE)

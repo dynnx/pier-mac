@@ -185,6 +185,12 @@ function harness(
       ThreeLiquidGlassSurface: ({ children }: any) => children,
     },
     "@/components/lists/list-toast": { emitListToast: empty },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
+    "@/views/home/studio/studio-continue-card": {
+      StudioContinueCardView: () => null,
+      studioEpisodeCode: () => "",
+    },
+    "@/views/home/studio/cw-commands": { registerCwCommands: () => () => {} },
     "@/lib/playback-history": {
       capturePlaybackActor: () => profile,
       isPlaybackActorCurrent: (actor: string) => profile === actor,

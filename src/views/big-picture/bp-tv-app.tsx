@@ -37,6 +37,8 @@ import { TopRankModalProvider } from "@/lib/top-rank-modal";
 import { TraktProvider } from "@/lib/trakt/provider";
 import { ViewProvider, useView } from "@/lib/view";
 import { PhoneLink } from "./phone/bp-phone-link";
+import { SyncHost } from "./phone/sync-host";
+import { BpErrorBoundary } from "./bp-error-boundary";
 import { setBpTvShell } from "./bp-logic";
 import { setBpOverscanDefault, TEN_FOOT_OVERSCAN } from "./bp-safe-area";
 
@@ -124,6 +126,7 @@ function BpTvRoot() {
       <MangaTrackingRunner />
       <RemoteHostMount />
       <RemoteOpenBridge />
+      <SyncHost />
       <PhoneLink />
       {player && (
         <Suspense fallback={null}>
@@ -133,9 +136,11 @@ function BpTvRoot() {
           />
         </Suspense>
       )}
-      <Suspense fallback={null}>
-        <BigPictureShell />
-      </Suspense>
+      <BpErrorBoundary>
+        <Suspense fallback={null}>
+          <BigPictureShell />
+        </Suspense>
+      </BpErrorBoundary>
       <TogetherLeaveForLiveModal />
       <CurfewGuard />
     </>

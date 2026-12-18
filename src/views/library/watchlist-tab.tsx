@@ -62,15 +62,24 @@ import {
   type WatchlistMerged,
 } from "./shared";
 import { useReportFeatured } from "./featured-context";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioTitles, type StudioStatus } from "./studio/studio-titles";
 
 export function WatchlistTab({
   mode,
   scrollRef,
+  onCount,
+  onOpenAudiobooks,
 }: {
   mode: "library" | "watchlist";
   scrollRef?: React.RefObject<HTMLElement | null>;
+  /** Studio only: reports the title count for the page header. */
+  onCount?: (count: number) => void;
+  /** Studio only: the Listen menu's Audiobooks entry. */
+  onOpenAudiobooks?: () => void;
 }) {
   const tr = useT();
+  const studio = useIsStudio();
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
@@ -103,6 +112,10 @@ export function WatchlistTab({
   const guardSeq = useRef(0);
   const pendingRemovals = useRef(0);
   const [refreshSeq, setRefreshSeq] = useState(0);
+  // Studio shows skeletons until the first Stremio read lands instead of the empty state.
+  const [stremioSettled, setStremioSettled] = useState(false);
+  const [status, setStatus] = useSessionState<StudioStatus>(`library.${mode}.status`, "any");
+  const studioStatus: StudioStatus = studio && mode === "library" ? status : "any";
 
   useEffect(() => {
     let cancelled = false;
@@ -172,8 +185,11 @@ export function WatchlistTab({
           setStremioItems(items);
           setStremio(filterLibrary(items, settings.libraryBookmarkedOnly, mode));
           setStremioAggregate(items.filter((i) => !i.removed && !i.temp).map((i) => i._id));
+          setStremioSettled(true);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!cancelled) setStremioSettled(true);
+        });
     };
     loadStremio();
     // Re-read the Stremio library on any watchlist change (e.g. removal from
@@ -427,7 +443,7 @@ export function WatchlistTab({
     mergedAll,
     localEntries,
     stremioItems,
-    mode === "watchlist",
+    mode === "watchlist" || studioStatus !== "any",
   );
   const merged = useMemo(() => {
     if (mode !== "watchlist") return mergedAll;
@@ -448,7 +464,27 @@ export function WatchlistTab({
     setFlat((v) => !v);
   }, []);
   const counts = useMemo(() => countByType(merged), [merged]);
-  const visible = useMemo(() => applyFilter(merged, type, query), [merged, type, query]);
+  const filteredByType = useMemo(() => applyFilter(merged, type, query), [merged, type, query]);
+  const visible = useMemo(() => {
+    if (studioStatus === "any") return filteredByType;
+    const wantFinished = studioStatus === "finished";
+    return filteredByType.filter(
+      (card) =>
+        isMergedWatchlistCardFinished(card, localEntries, stremioFinished, finishedSeries) ===
+        wantFinished,
+    );
+  }, [
+    filteredByType,
+    studioStatus,
+    localEntries,
+    stremioFinished,
+    finishedSeries,
+    movieWatched,
+    watchedFlags,
+  ]);
+  useEffect(() => {
+    onCount?.(merged.length);
+  }, [onCount, merged.length]);
   const groups = useMemo(() => {
     if (settings.librarySort !== "recent") return sortedGroups(visible, settings.librarySort);
     if (flat)
@@ -477,6 +513,42 @@ export function WatchlistTab({
     return parts.join(" · ");
   })();
 
+  if (studio)
+    return (
+      <StudioTitles
+        mode={mode}
+        hasAny={merged.length > 0}
+        loading={
+          merged.length === 0 &&
+          ((!isNuvio && !!authKey && !stremioSettled) || traktStatus === "loading")
+        }
+        groups={groups}
+        type={type}
+        setType={setType}
+        query={query}
+        setQuery={setQuery}
+        counts={counts}
+        status={status}
+        setStatus={setStatus}
+        flat={flat}
+        toggleFlat={toggleFlat}
+        subtitle={subtitle}
+        emptyDescription={
+          <>
+            {tr(
+              'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.',
+            )}
+            {traktConnected
+              ? tr(" Anything you save also syncs to your Trakt account.")
+              : tr(" Connect Trakt in Settings to sync this list across devices.")}
+          </>
+        }
+        onRemove={handleRemove}
+        onRemoveLocal={handleRemoveLocal}
+        onOpenAudiobooks={onOpenAudiobooks}
+        scrollRef={scrollRef}
+      />
+    );
   return (
     <section className="flex flex-col gap-4">
       {merged.length > 0 && (

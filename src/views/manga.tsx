@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { LazyMount } from "@/components/lazy-mount";
 import { useT } from "@/lib/i18n";
+import { chapterSourceIdFromId } from "@/lib/manga/chapter-identity";
+import { chaptersFrom } from "@/lib/manga/other-copies";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useLocalBackCapability } from "@/lib/use-local-back-capability";
@@ -85,7 +87,19 @@ type Mode =
       startPage?: number;
       startScroll?: number;
       startFraction?: number;
+      /** The other source being read from, when the first one would not load. */
+      copyFrom?: string;
     };
+
+const REACH_MS = 6_000;
+
+/** Gives up on a source that hangs, so a press on "Resume" always leads somewhere. */
+function withinReach<T>(task: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("timed out")), REACH_MS);
+    task.then(resolve, reject).finally(() => window.clearTimeout(timer));
+  });
+}
 
 export function MangaView() {
   const t = useT();
@@ -275,14 +289,23 @@ export function MangaView() {
     const target = entry.sourceId || activeMangaSourceId();
     if (target && activeMangaSourceId() !== target) setActiveMangaSource(target);
     try {
-      let chs = await resumeChapters(entry.id);
-      if (!current()) return;
+      // A title kept under one source may be read in another, which can be asked directly.
+      const readIn = chapterSourceIdFromId(entry.chapterId);
+      const elsewhere = !!readIn && readIn !== chapterSourceIdFromId(entry.id);
+      let chs = elsewhere ? await withinReach(chaptersFrom(readIn, entry)) : [];
       let i = mangaResumeChapterIndex(chs, entry);
+      if (i < 0) {
+        chs = await withinReach(resumeChapters(entry.id));
+        i = mangaResumeChapterIndex(chs, entry);
+      }
+      if (!current()) return;
       if (i < 0 && entry.chapterId.includes("::")) {
         // The reader may have used another source offered by the chapter list.
         // Reuse that source discovery instead of substituting another release.
         const alternatives: MangaChapter[] = [];
-        await streamChapters(entry.id, (chunk) => alternatives.push(...chunk));
+        await withinReach(
+          streamChapters(entry.id, (chunk) => alternatives.push(...chunk), { title: entry.title }),
+        ).catch(() => {});
         if (!current()) return;
         i = mangaResumeChapterIndex(alternatives, entry);
         chs = alternatives;
@@ -389,6 +412,8 @@ export function MangaView() {
 
       {mode.screen === "reader" && (
         <MangaReader
+          // Another source's copy is read by its own groups, so the reader starts afresh.
+          key={mode.copyFrom}
           chapters={mode.chapters}
           index={mode.index}
           manga={mode.manga}
@@ -396,6 +421,21 @@ export function MangaView() {
           startScroll={mode.startScroll}
           startFraction={mode.startFraction}
           onExit={() => setMode({ screen: "detail", mangaId: mode.mangaId })}
+          onSwitchCopy={(copy, page) =>
+            setMode((current) =>
+              current.screen === "reader" && current.mangaId === mode.mangaId
+                ? {
+                    ...current,
+                    chapters: copy.chapters,
+                    index: copy.index,
+                    startPage: page,
+                    startScroll: undefined,
+                    startFraction: undefined,
+                    copyFrom: copy.sourceId,
+                  }
+                : current,
+            )
+          }
           onChangeIndex={(i, page = 0) =>
             setMode((current) =>
               current.screen === "reader" &&

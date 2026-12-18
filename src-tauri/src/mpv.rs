@@ -3142,7 +3142,8 @@ fn spawn_event_loop(
                             error_backoff.consecutive, e
                         );
                     }
-                    if matches!(e, libmpv2::Error::Raw(-13 | -16)) {
+                    // The file could not be opened, has nothing to play, or is no known format.
+                    if matches!(e, libmpv2::Error::Raw(-13 | -16 | -17)) {
                         let _ = app.emit(
                             "mpv://event",
                             json!({ "event": "end-file", "reason": "error" }),

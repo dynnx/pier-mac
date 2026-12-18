@@ -178,8 +178,8 @@ test("provider fallback rows use watched progress and shared spoiler policy", ()
   ]);
 });
 
-test("Big Picture series cards mask artwork, title and synopsis with focus reveal classes", () => {
-  const { BpEpisodeCard } = load("src/views/big-picture/detail/bp-episode-card.tsx", {
+const bigPictureCard = (studio) =>
+  load("src/views/big-picture/detail/bp-episode-card.tsx", {
     ...base,
     "@/lib/providers/tmdb": { pickEpisodeName: (name) => name },
     "@/lib/sfx": { SFX: {} },
@@ -191,23 +191,29 @@ test("Big Picture series cards mask artwork, title and synopsis with focus revea
       BpEpisodeRating: stub,
       BpEpisodeStill: stub,
     },
+    "../studio": { BpsBadge: stub, BpsProgress: stub, useBpStudio: () => studio },
     "./bp-detail-chrome": { bpShortDate: () => "" },
-  });
-  const props = {
-    ep: {
-      key: "ep:3",
-      group: 1,
-      label: 3,
-      season: 1,
-      episode: 3,
-      name: "Secret title",
-      overview: "Secret synopsis",
-    },
-    stills: [],
-    watched: false,
-    progress: 0,
-    onPlay: stub,
-  };
+  }).BpEpisodeCard;
+
+const bigPictureProps = {
+  ep: {
+    key: "ep:3",
+    group: 1,
+    label: 3,
+    season: 1,
+    episode: 3,
+    name: "Secret title",
+    overview: "Secret synopsis",
+  },
+  stills: [],
+  watched: false,
+  progress: 0,
+  onPlay: stub,
+};
+
+test("Big Picture series cards mask artwork, title and synopsis with focus reveal classes", () => {
+  const BpEpisodeCard = bigPictureCard(false);
+  const props = bigPictureProps;
   const html = renderToStaticMarkup(jsx.jsx(BpEpisodeCard, { ...props, spoiler: masked }));
   assert.equal((html.match(/spoiler-thumb/g) ?? []).length, 1);
   assert.equal((html.match(/spoiler-text/g) ?? []).length, 2);
@@ -216,6 +222,25 @@ test("Big Picture series cards mask artwork, title and synopsis with focus revea
   assert.doesNotMatch(
     renderToStaticMarkup(jsx.jsx(BpEpisodeCard, { ...props, spoiler: clear })),
     /spoiler-(?:text|thumb)/,
+  );
+});
+
+test("Big Picture's Studio cards hide the same three things until they are focused", () => {
+  const BpEpisodeCard = bigPictureCard(true);
+  const html = renderToStaticMarkup(
+    jsx.jsx(BpEpisodeCard, { ...bigPictureProps, spoiler: masked }),
+  );
+  assert.equal((html.match(/spoiler-thumb/g) ?? []).length, 1);
+  // Title and synopsis stand beside the picture, so it is the picture's focus that lifts them.
+  const covered = /<span class="[^"]*blur-\[6px\][^"]*data-bp-focus=true\][^"]*">(Secret [a-z]+)</g;
+  assert.deepEqual(
+    [...html.matchAll(covered)].map((m) => m[1]),
+    ["Secret title", "Secret synopsis"],
+  );
+  assert.doesNotMatch(html, /aria-label="[^"]*Secret title/);
+  assert.doesNotMatch(
+    renderToStaticMarkup(jsx.jsx(BpEpisodeCard, { ...bigPictureProps, spoiler: clear })),
+    /spoiler-thumb|blur-\[6px\]/,
   );
 });
 

@@ -4,6 +4,7 @@ import { Row } from "@/components/row";
 import { useT } from "@/lib/i18n";
 import type { NewEpisode } from "@/lib/new-episodes";
 import { useView } from "@/lib/view";
+import { useEpisodeArt } from "./hooks/use-episode-art";
 
 type Props = {
   episodes: NewEpisode[];
@@ -25,7 +26,7 @@ const EpisodeCard = memo(function EpisodeCard({
 }) {
   const t = useT();
   const { openMeta } = useView();
-  const art = ep.still ?? ep.poster;
+  const { art, onError } = useEpisodeArt(ep);
 
   return (
     <div className="group relative shrink-0">
@@ -51,6 +52,7 @@ const EpisodeCard = memo(function EpisodeCard({
               alt=""
               draggable={false}
               loading="lazy"
+              onError={onError}
               className="h-full w-full select-none object-cover"
             />
           ) : null}

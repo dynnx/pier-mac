@@ -128,6 +128,7 @@ import {
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
 import { useSimkl } from "@/lib/simkl/provider";
 import { useScrollMemory, useView } from "@/lib/view";
+import "./harbor-extras/studio-extras.css";
 
 export { isAnimeRow } from "./anime/anime-rows";
 
@@ -900,7 +901,10 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   }, []);
 
   return (
-    <main ref={scrollCb} className="flex-1 overflow-y-auto overflow-x-hidden px-12 pt-28 pb-14">
+    <main
+      ref={scrollCb}
+      className="studio-xt-top flex-1 overflow-y-auto overflow-x-hidden px-12 pt-28 pb-14"
+    >
       <ScrollRootContext.Provider value={scrollEl}>
         <div {...contentDrag} className="flex flex-col gap-12">
           {announcement ? (

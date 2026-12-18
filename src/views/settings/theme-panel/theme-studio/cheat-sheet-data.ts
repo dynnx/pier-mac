@@ -197,6 +197,7 @@ export const ROOT_DATA_ATTRS: DataAttr[] = [
   {
     attr: "data-theme-layout",
     values: [
+      "studio",
       "sidebar",
       "topdock",
       "rail",
@@ -427,7 +428,7 @@ export const FORMAT_FIELDS: FormatField[] = [
   {
     key: "layout",
     example: "layout: custom",
-    desc: "sidebar, topdock, rail, stremio, minui, or custom.",
+    desc: "studio, sidebar, topdock, rail, stremio, minui, or custom.",
   },
   {
     key: "card",

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { buildInviteUrl } from "@/lib/together/invite";
+import { isSimpleCode } from "@/lib/together/simple/code";
 import { useT } from "@/lib/i18n";
 import { LinkGlyph } from "./link-glyph";
 import { FriendInvitePicker } from "./friend-invite-picker";
@@ -18,10 +19,11 @@ export function InvitePanel({
 }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
+  const simple = isSimpleCode(room);
   const inviteUrl = useMemo(() => {
-    if (!relayUrl || !room) return "";
+    if (!room || (!relayUrl && !simple)) return "";
     return buildInviteUrl(relayUrl, room);
-  }, [relayUrl, room]);
+  }, [relayUrl, room, simple]);
 
   const copy = async () => {
     if (!inviteUrl) return;
@@ -37,9 +39,7 @@ export function InvitePanel({
       <div className="flex flex-col gap-3 rounded-xl border border-edge bg-canvas/60 p-3.5">
         <p className="text-[13px] text-ink">{t("Start a room first.")}</p>
         <p className="text-[12px] leading-snug text-ink-muted">
-          {t(
-            "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.",
-          )}
+          {t("Your friend opens this link, or types the code in Watch Together.")}
         </p>
         <button
           onClick={onClose}
@@ -81,13 +81,17 @@ export function InvitePanel({
         )}
       </button>
       <p className="text-[11.5px] leading-snug text-ink-subtle">
-        {t(
-          "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.",
-        )}
+        {simple
+          ? t("Your friend opens this link, or types the code in Watch Together.")
+          : t(
+              "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.",
+            )}
       </p>
       {/* Friends first, link second: an invitation in Harbor notifies one person and
           can be accepted from inside the app, which a pasted URL cannot. */}
-      {relayUrl && <FriendInvitePicker room={room} relayUrl={relayUrl} mediaTitle={mediaTitle} />}
+      {relayUrl && !simple && (
+        <FriendInvitePicker room={room} relayUrl={relayUrl} mediaTitle={mediaTitle} />
+      )}
     </div>
   );
 }

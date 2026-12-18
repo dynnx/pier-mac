@@ -27,7 +27,7 @@
   padding: 8px 0;
   cursor: pointer;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-miku-license summary:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -59,7 +59,7 @@
 }
 .music-miku-model > span {
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-miku-model > div {
   width: 220px;

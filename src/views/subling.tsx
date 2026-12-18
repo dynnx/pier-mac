@@ -11,6 +11,8 @@ import {
 } from "@/lib/subling/pages";
 import { startSublingEngine } from "@/lib/subling/state";
 import { useSessionState } from "@/lib/session-state";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Button, PageHeader, UnderlineTabs } from "@/components/studio";
 
 const TAB =
   "flex h-8 items-center rounded-full px-3.5 text-[12.5px] font-semibold transition duration-150 active:scale-[0.96]";
@@ -61,6 +63,54 @@ export function SublingView({ active }: { active: boolean }) {
   }, [go, setPage]);
 
   const subling = () => (frameRef.current?.contentWindow as SublingWindow | null)?.SL;
+  const openLanguage = () =>
+    subling()?.LangSheet?.open({ full: true, showNative: true, showLevel: true });
+  const openSearch = () => subling()?.Palette?.open({});
+  const studio = useIsStudio();
+
+  if (studio) {
+    return (
+      <main className="flex min-h-0 flex-1 flex-col bg-canvas">
+        <PageHeader
+          className="shrink-0"
+          title={t("Subling")}
+          actions={
+            <>
+              <Button variant="secondary" size="sm" onClick={openLanguage}>
+                <Globe size={14} />
+                {t("Language")}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={openSearch}>
+                <Search size={14} />
+                {t("Search")}
+              </Button>
+            </>
+          }
+        >
+          <UnderlineTabs
+            className="mt-4"
+            label={t("Subling")}
+            tabs={SUBLING_PAGES.map(({ id, label }) => ({ id, label: t(label) }))}
+            value={page}
+            onChange={(id) => {
+              const target = SUBLING_PAGES.find((p) => p.id === id);
+              if (target) go(target.path);
+            }}
+          />
+        </PageHeader>
+        {first && (
+          <iframe
+            ref={frameRef}
+            title={t("Subling")}
+            src={first}
+            tabIndex={active ? 0 : -1}
+            allow="microphone; autoplay; clipboard-write"
+            className="studio-anim-fade-in min-h-0 w-full flex-1 border-0 bg-canvas"
+          />
+        )}
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-0 flex-1 flex-col bg-canvas pt-[max(6rem,var(--harbor-floating-back-space,0px))] lg:pt-[max(7rem,var(--harbor-floating-back-space,0px))]">
@@ -86,17 +136,11 @@ export function SublingView({ active }: { active: boolean }) {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className={TOOL}
-            onClick={() =>
-              subling()?.LangSheet?.open({ full: true, showNative: true, showLevel: true })
-            }
-          >
+          <button type="button" className={TOOL} onClick={openLanguage}>
             <Globe size={14} />
             {t("Language")}
           </button>
-          <button type="button" className={TOOL} onClick={() => subling()?.Palette?.open({})}>
+          <button type="button" className={TOOL} onClick={openSearch}>
             <Search size={14} />
             {t("Search")}
           </button>

@@ -39,11 +39,11 @@ export function BpActionRow({
           <span className="truncate text-[clamp(14px,2.1vh,25px)] font-semibold text-ink">
             {name}
           </span>
-          <span className="line-clamp-2 text-[clamp(12px,1.65vh,19px)] text-ink-subtle group-data-[bp-focus=true]:text-ink">
+          <span className="line-clamp-2 text-[clamp(13px,1.65vh,19px)] text-ink-subtle group-data-[bp-focus=true]:text-ink">
             {note}
           </span>
         </span>
-        <span className="shrink-0 text-[clamp(12.5px,1.78vh,20px)] font-semibold text-ink-muted group-data-[bp-focus=true]:text-ink">
+        <span className="shrink-0 text-[clamp(13px,1.78vh,20px)] font-semibold text-ink-muted group-data-[bp-focus=true]:text-ink">
           {action}
         </span>
       </button>

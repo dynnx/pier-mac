@@ -8,6 +8,8 @@ import { BuildFeedback } from "./build-feedback";
 import { BackupRow } from "./backup-row";
 import { SettingsRecoverRow } from "./settings-recover-row";
 import { readBetaReturnContext } from "@/lib/updater/beta-return";
+import { IS_HARBOR_PLUS } from "@/lib/updater/plus-build";
+import { PlusChannelRow } from "./plus-channel-row";
 
 export function UpdatesPanel() {
   const t = useT();
@@ -16,7 +18,7 @@ export function UpdatesPanel() {
 
   return (
     <>
-      <ExperimentalChangelog />
+      {!IS_HARBOR_PLUS && <ExperimentalChangelog />}
       {supportsInAppUpdates && (
         <Section
           title={t("Updates")}
@@ -25,8 +27,10 @@ export function UpdatesPanel() {
           )}
         >
           <UpdatesRow />
+          {IS_HARBOR_PLUS && <PlusChannelRow />}
           <ModifyInstallationRow />
-          {!experimentalInstalled && <RollbackRow />}
+          {/* Harbor Plus rollback is not built yet; this list reads upstream-style releases. */}
+          {!experimentalInstalled && !IS_HARBOR_PLUS && <RollbackRow />}
           <BuildFeedback />
         </Section>
       )}

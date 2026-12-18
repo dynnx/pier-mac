@@ -4,7 +4,7 @@ import { exists, mkdir } from "@tauri-apps/plugin-fs";
 import type { EBook } from "./api";
 import { t } from "@/lib/i18n";
 import { enqueueManagedDownload } from "@/lib/download/downloads-store";
-import { safeFetch } from "@/lib/safe-fetch";
+import { bookFetch } from "./book-fetch";
 import {
   sourceEBookChapters,
   sourceEBookContent,
@@ -156,7 +156,55 @@ async function loadBook(
   return { chapters, contents };
 }
 
-function chapterXhtml(ebook: EBook, chapter: EBookChapter, content: EBookChapterContent): string {
+type ChapterPicture = { file: string; mediaType: string; bytes: Uint8Array };
+
+const PICTURE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/gif": "gif",
+  "image/webp": "webp",
+  "image/svg+xml": "svg",
+};
+
+/** A chapter's pictures as files for the EPUB. One that cannot be loaded is left out. */
+export async function chapterPictures(
+  content: EBookChapterContent,
+  chapterNumber: number,
+  signal?: AbortSignal,
+): Promise<ChapterPicture[]> {
+  const pictures: ChapterPicture[] = [];
+  for (const image of content.images ?? []) {
+    throwIfAborted(signal);
+    try {
+      const packed = /^data:([^;,]+);base64,/i.exec(image);
+      let mediaType: string;
+      let bytes: Uint8Array;
+      if (packed) {
+        mediaType = packed[1].toLowerCase();
+        bytes = Uint8Array.from(atob(image.slice(packed[0].length)), (c) => c.charCodeAt(0));
+      } else if (/^https?:/i.test(image)) {
+        const response = await bookFetch(image, { signal, headers: content.imageHeaders });
+        if (!response.ok) continue;
+        mediaType = (response.headers.get("content-type") ?? "").split(";")[0].toLowerCase();
+        bytes = new Uint8Array(await response.arrayBuffer());
+      } else continue;
+      const extension = PICTURE_TYPES[mediaType];
+      if (!extension) continue;
+      const file = `images/c${chapterNumber}-${pictures.length + 1}.${extension}`;
+      pictures.push({ file, mediaType, bytes });
+    } catch {
+      throwIfAborted(signal);
+    }
+  }
+  return pictures;
+}
+
+function chapterXhtml(
+  ebook: EBook,
+  chapter: EBookChapter,
+  content: EBookChapterContent,
+  pictures: ChapterPicture[],
+): string {
   return `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"/>
@@ -164,15 +212,20 @@ function chapterXhtml(ebook: EBook, chapter: EBookChapter, content: EBookChapter
 body{font-family:serif;line-height:1.75;margin:5%;color:#171717}h1{font-size:1.55em;margin:0 0 1.4em}
 p{margin:0 0 1em;text-align:start}img{display:block;max-width:100%;height:auto;margin:1em auto}
 </style></head><body dir="auto"><h1>${xml(chapter.title || ebook.title)}</h1>
+${pictures.map((picture) => `<img src="${picture.file}" alt=""/>`).join("\n")}
 ${paragraphs(content.text ?? "")}</body></html>`;
 }
 
-async function makeEpub(
+export async function makeEpub(
   ebook: EBook,
   chapters: EBookChapter[],
   contents: EBookChapterContent[],
   cover?: CoverAsset | null,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
+  const pictures: ChapterPicture[][] = [];
+  for (const [index, content] of contents.entries())
+    pictures.push(await chapterPictures(content, index + 1, signal));
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const chapterFiles = chapters.map(
     (_, index) => `chapter-${String(index + 1).padStart(5, "0")}.xhtml`,
@@ -180,12 +233,18 @@ async function makeEpub(
   const nav = chapters
     .map((chapter, index) => `<li><a href="${chapterFiles[index]}">${xml(chapter.title)}</a></li>`)
     .join("");
-  const manifest = chapterFiles
-    .map(
+  const manifest = [
+    ...chapterFiles.map(
       (path, index) =>
         `<item id="c${index + 1}" href="${path}" media-type="application/xhtml+xml"/>`,
-    )
-    .join("\n");
+    ),
+    ...pictures
+      .flat()
+      .map(
+        (picture, index) =>
+          `<item id="p${index + 1}" href="${picture.file}" media-type="${picture.mediaType}"/>`,
+      ),
+  ].join("\n");
   const spine = chapterFiles.map((_, index) => `<itemref idref="c${index + 1}"/>`).join("\n");
   const files: Zippable = {
     mimetype: [strToU8("application/epub+zip"), { level: 0 }],
@@ -213,8 +272,13 @@ ${ebook.year ? `<dc:date>${ebook.year}</dc:date>` : ""}
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>${xml(ebook.title)}</title><style>html,body{height:100%;margin:0}body{display:grid;place-items:center}img{max-width:100%;max-height:100%}</style></head><body><img src="cover.${cover.extension}" alt="${xml(ebook.title)}"/></body></html>`);
   }
   chapters.forEach((chapter, index) => {
-    files[`EPUB/${chapterFiles[index]}`] = strToU8(chapterXhtml(ebook, chapter, contents[index]));
+    files[`EPUB/${chapterFiles[index]}`] = strToU8(
+      chapterXhtml(ebook, chapter, contents[index], pictures[index]),
+    );
   });
+  // Pictures are already compressed, so packing them again only costs time.
+  for (const picture of pictures.flat())
+    files[`EPUB/${picture.file}`] = [picture.bytes, { level: 0 }];
   return new Promise((resolve, reject) => {
     zip(files, { level: 6 }, (error, bytes) => {
       if (error) reject(error);
@@ -259,7 +323,7 @@ async function coverAsset(ebook: EBook, signal?: AbortSignal): Promise<CoverAsse
   if (!url) return null;
   try {
     throwIfAborted(signal);
-    const response = await safeFetch(url, { signal });
+    const response = await bookFetch(url, { signal });
     if (!response.ok) return null;
     const mediaType = response.headers.get("content-type")?.split(";")[0] || "image/jpeg";
     if (!mediaType.startsWith("image/")) return null;
@@ -400,7 +464,7 @@ export async function exportEBookForOffline(
     phase: "packaging",
     indeterminate: true,
   });
-  const bytes = await makeEpub(ebook, chapters, contents, cover);
+  const bytes = await makeEpub(ebook, chapters, contents, cover, signal);
   throwIfAborted(signal);
   onProgress?.({
     completed: chapters.length,

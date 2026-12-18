@@ -132,7 +132,7 @@ export function playableFirst<T extends Candidate>(streams: T[]): T[] {
 }
 
 export function isExoVideo(video: HTMLVideoElement | null): video is ExoVideo {
-  return video != null && "embeddedCue" in video;
+  return video != null && "open" in video;
 }
 
 // One native player exists at a time; numbering its loads tells a late message

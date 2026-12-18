@@ -1,6 +1,7 @@
 import type { MangaChapter, MangaSummary } from "./model";
 import type { MangaProvider } from "./types";
 import { listingKeys, listingNames, type MangaListing } from "./directory";
+import { failureOf, type SourceFailure } from "./source-failure";
 import { mangaTitleKey } from "./title";
 
 const SEP = "::";
@@ -18,7 +19,7 @@ export function splitRouted(id: string): { source: string; local: string } | nul
 export type SourceState =
   | { kind: "looking" }
   | { kind: "missing" }
-  | { kind: "failed" }
+  | { kind: "failed"; why?: SourceFailure }
   | {
       kind: "found";
       /** The title in this source, with its routed id. */
@@ -127,8 +128,8 @@ export async function checkSource(
       id: routedId(provider.id, chapter.id),
     }));
     return chapters.length > 0 ? { kind: "found", manga, chapters } : { kind: "missing" };
-  } catch {
-    return { kind: "failed" };
+  } catch (error) {
+    return { kind: "failed", why: failureOf(error) };
   }
 }
 

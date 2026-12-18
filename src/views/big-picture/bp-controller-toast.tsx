@@ -161,7 +161,7 @@ function BpControllerCard() {
           <span className="text-[clamp(15px,1.9vh,24px)] font-semibold text-ink">
             {label(pad.kind, t)}
           </span>
-          <span className="text-[clamp(11.5px,1.4vh,17px)] font-medium text-ink-subtle">
+          <span className="text-[clamp(13px,1.4vh,17px)] font-medium text-ink-subtle">
             {t("Ready to play")}
           </span>
         </div>

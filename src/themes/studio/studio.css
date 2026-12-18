@@ -1,0 +1,713 @@
+/*
+ * Studio — Harbor's default look.
+ *
+ * Two layers:
+ *   1. `--studio-*` tokens and `studio-*` animation classes on :root. Any theme may use them, so
+ *      the shared components in src/components/studio/ look right under every theme.
+ *   2. Chrome rules gated behind [data-theme-layout="studio"]. They only apply while Studio is
+ *      the active layout.
+ *
+ * Every animation here stops under prefers-reduced-motion (see the end of the file).
+ * Colours come from the theme tokens (--color-canvas, --color-ink …) so other themes recolour
+ * the components for free. The values below are spacing, radius, type and motion only.
+ */
+
+:root {
+  /* Shell */
+  --studio-rail-w: 64px;
+  /* One menu button, the room between two, and the room above the first (see "Rail sizes"). */
+  --studio-rail-row: 44px;
+  --studio-rail-item-w: 44px;
+  --studio-rail-gap: 10px;
+  --studio-rail-top: 26px;
+  /* "Something new" on the bell. The same in every theme, so it always stands out. */
+  --studio-notice: #ff6b57;
+  --studio-notice-ink: #1a0603;
+  --studio-bar-h: 44px;
+  /* Same left edge on every page, Home included (about 24-32px from the rail in the reference). */
+  --studio-page-x: 32px;
+  --studio-page-top: 56px;
+  --studio-page-max: 1680px;
+
+  /* Spacing scale (4px grid) */
+  --studio-space-1: 4px;
+  --studio-space-2: 8px;
+  --studio-space-3: 12px;
+  --studio-space-4: 16px;
+  --studio-space-5: 20px;
+  --studio-space-6: 24px;
+  --studio-space-8: 32px;
+  --studio-space-10: 40px;
+  --studio-space-12: 48px;
+  --studio-row-gap: 44px;
+  --studio-card-gap: 16px;
+
+  /* Radii */
+  --studio-radius-xs: 4px;
+  --studio-radius-sm: 6px;
+  --studio-radius-md: 8px;
+  --studio-radius-lg: 12px;
+  --studio-radius-xl: 16px;
+  --studio-radius-pill: 9999px;
+
+  /* Type scale (px) */
+  --studio-text-display: 28px;
+  --studio-text-title: 22px;
+  --studio-text-section: 18px;
+  --studio-text-body: 14px;
+  --studio-text-label: 13px;
+  --studio-text-meta: 12.5px;
+  --studio-text-micro: 11px;
+
+  /* Surfaces that are not plain tokens */
+  --studio-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --studio-press: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --studio-active: color-mix(in srgb, var(--color-ink) 9%, var(--color-canvas));
+  --studio-scrim: rgba(0, 0, 0, 0.55);
+  --studio-tooltip-bg: #f5f5f5;
+  --studio-tooltip-ink: #0f0f0f;
+  --studio-primary-bg: var(--color-ink);
+  --studio-primary-ink: var(--color-canvas);
+  --studio-panel-bg: color-mix(in srgb, var(--color-elevated) 64%, transparent);
+  /* For the few places that stay dark under every theme, like the full-screen music player. */
+  --studio-night: #1a1a1a;
+  --studio-night-surface: #212121;
+  --studio-night-card: #2b2b2b;
+  --studio-night-raised: #353535;
+
+  /* Shadows */
+  --studio-shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --studio-shadow-pop:
+    0 18px 48px -14px rgba(0, 0, 0, 0.75),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --studio-shadow-panel:
+    0 32px 80px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+
+  /* Motion */
+  --studio-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --studio-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --studio-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --studio-dur-instant: 90ms;
+  --studio-dur-fast: 150ms;
+  --studio-dur-base: 220ms;
+  --studio-dur-slow: 320ms;
+  --studio-dur-page: 260ms;
+  --studio-stagger: 28ms;
+}
+
+/* Studio's own near black. Every other theme, Studio grey included, keeps the values above. */
+:root[data-theme-preset="studio"] {
+  --studio-active: color-mix(in srgb, #fff 14%, var(--color-canvas));
+  --studio-primary-bg: #fff;
+  --studio-panel-bg: rgb(34 36 43 / 0.66);
+  --studio-night: #0c0d10;
+  --studio-night-surface: #14161a;
+  --studio-night-card: #1d1f25;
+  --studio-night-raised: #282b32;
+}
+
+/* ───────────────────────── Keyframes ───────────────────────── */
+
+@keyframes studio-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes studio-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-drawer-in-end {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes studio-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes studio-badge-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ───────────────────────── Animation classes ───────────────────────── */
+
+.studio-anim-fade-in {
+  animation: studio-fade-in var(--studio-dur-base) var(--studio-ease) both;
+}
+.studio-anim-fade-up {
+  animation: studio-fade-up var(--studio-dur-slow) var(--studio-ease) both;
+}
+.studio-anim-pop {
+  animation: studio-pop var(--studio-dur-base) var(--studio-ease) both;
+}
+.studio-anim-panel {
+  animation: studio-panel-in var(--studio-dur-page) var(--studio-ease) both;
+}
+.studio-anim-panel-out {
+  animation: studio-panel-in var(--studio-dur-fast) var(--studio-ease-in-out) reverse both;
+}
+.studio-anim-drawer {
+  animation: studio-drawer-in var(--studio-dur-base) var(--studio-ease) both;
+}
+.studio-anim-drawer-end {
+  animation: studio-drawer-in-end var(--studio-dur-base) var(--studio-ease) both;
+}
+.studio-anim-scrim {
+  animation: studio-fade-in var(--studio-dur-base) ease both;
+}
+.studio-anim-scrim-out {
+  animation: studio-fade-in var(--studio-dur-fast) ease reverse both;
+}
+.studio-anim-badge {
+  animation: studio-badge-pop 320ms var(--studio-ease-spring) both;
+}
+
+/* Children enter one after another. Set `--i` on each child (0, 1, 2 …). */
+.studio-stagger > * {
+  animation: studio-fade-up var(--studio-dur-slow) var(--studio-ease) both;
+  animation-delay: calc(min(var(--i, 0), 12) * var(--studio-stagger));
+}
+
+/* Skeletons: soft dark blocks that breathe, as in the reference. */
+.studio-skeleton {
+  background: color-mix(in srgb, var(--color-ink) 7%, var(--color-canvas));
+  animation: studio-pulse 1.6s ease-in-out infinite;
+}
+.studio-skeleton[data-shimmer] {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-ink) 6%, var(--color-canvas)) 30%,
+    color-mix(in srgb, var(--color-ink) 12%, var(--color-canvas)) 50%,
+    color-mix(in srgb, var(--color-ink) 6%, var(--color-canvas)) 70%
+  );
+  background-size: 300% 100%;
+  animation: studio-shimmer 1.5s linear infinite;
+}
+
+/* Thin progress line used on cards and the hero. */
+.studio-progress {
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  overflow: hidden;
+}
+.studio-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ink);
+  transition: width var(--studio-dur-slow) var(--studio-ease);
+}
+
+/* Card hover: a slight lift and a centered play circle. */
+.studio-card-media {
+  transition:
+    transform var(--studio-dur-base) var(--studio-ease),
+    box-shadow var(--studio-dur-base) var(--studio-ease),
+    filter var(--studio-dur-base) var(--studio-ease);
+}
+.studio-card:hover .studio-card-media,
+.studio-card:focus-visible .studio-card-media {
+  transform: translateY(-2px);
+  box-shadow: var(--studio-shadow-card);
+}
+.studio-card-play {
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--studio-dur-fast) var(--studio-ease),
+    transform var(--studio-dur-base) var(--studio-ease);
+}
+.studio-card:hover .studio-card-play,
+.studio-card:focus-visible .studio-card-play {
+  opacity: 1;
+  transform: none;
+}
+
+/* The white tooltip pill with a small arrow toward its anchor. */
+.studio-tooltip {
+  background: var(--studio-tooltip-bg);
+  color: var(--studio-tooltip-ink);
+  animation: studio-tooltip-in var(--studio-dur-fast) var(--studio-ease) both;
+}
+.studio-tooltip[data-side="right"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-radius: 1.5px;
+  transform: translateY(-50%) rotate(45deg);
+}
+.studio-tooltip[data-side="bottom"]::before,
+.studio-tooltip[data-side="top"]::before {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--studio-tip-shift, 0px));
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-radius: 1.5px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.studio-tooltip[data-side="bottom"]::before {
+  top: -4px;
+}
+.studio-tooltip[data-side="top"]::before {
+  bottom: -4px;
+}
+[dir="rtl"] .studio-tooltip[data-side="right"]::before {
+  inset-inline-start: -4px;
+}
+
+/* Rail item active state. Filled square behind a white icon. */
+.studio-rail-item {
+  transition:
+    background-color var(--studio-dur-fast) ease,
+    color var(--studio-dur-fast) ease,
+    transform var(--studio-dur-instant) ease;
+}
+.studio-rail-item:active {
+  transform: scale(0.94);
+}
+.studio-rail-item[data-active] {
+  background: var(--studio-active);
+  color: var(--color-ink);
+}
+
+/* Rail sizes. A short window keeps every button in sight. */
+@media (max-height: 760px) {
+  :root {
+    --studio-rail-row: 40px;
+    --studio-rail-gap: 4px;
+    --studio-rail-top: 12px;
+  }
+}
+
+/* While the menu is being arranged it shows every page, so the rows get small. */
+[data-rail-editing] {
+  --studio-rail-row: 30px;
+  --studio-rail-item-w: 40px;
+  --studio-rail-gap: 2px;
+  --studio-rail-top: 6px;
+}
+[data-rail-editing] [data-rail-foot] {
+  --studio-rail-row: 44px;
+  --studio-rail-item-w: 44px;
+}
+
+/* Watch Together opens beside the rail's own button. Aero's dock and the player (no menu on
+   screen) keep it in the top corner. */
+:root:not([data-theme-preset="studio-aero"]):not([data-chrome-hidden="true"])[data-theme-layout="studio"]
+  [data-together-shell] {
+  top: auto;
+  bottom: 16px;
+  inset-inline: calc(var(--studio-rail-w) + 8px) auto;
+}
+
+/* A group's pages under its name, while the rail shows names. */
+.studio-rail-sub {
+  height: 34px;
+  font-size: 14px;
+}
+
+/* An open title in the rail, while it is the one on screen. */
+.studio-rail-title[data-active] {
+  background: var(--studio-active);
+  color: var(--color-ink);
+}
+
+/* ───────────────────────── The floating menu panel ─────────────────────────
+   218px wide, 10px from the window's edges. A page starts 24px past it (252px), or at 40px while
+   the panel is hidden. rail-open.tsx puts the state on the root element. Aero has a dock instead. */
+
+:root {
+  --studio-arrows-x: calc(var(--studio-rail-w) + 8px);
+}
+:root[data-studio-panel] {
+  --studio-rail-w: 228px;
+  --studio-page-x: 24px;
+  --studio-rail-row: 38px;
+  --studio-rail-gap: 2px;
+  --studio-rail-top: 0px;
+}
+@media (max-height: 700px) {
+  :root[data-studio-panel] {
+    --studio-rail-row: 34px;
+  }
+}
+:root[data-studio-panel="hidden"] {
+  --studio-rail-w: 16px;
+  --studio-arrows-x: 90px;
+}
+:root[data-studio-panel="hidden"][data-mac-dots] {
+  --studio-arrows-x: 172px;
+}
+[data-studio-menu-panel] {
+  inset-block: 10px;
+  inset-inline-start: 10px;
+  width: 218px;
+  padding-bottom: 10px;
+  border-radius: 18px;
+  translate: 0 0;
+}
+[data-studio-menu-panel][data-away] {
+  translate: -240px 0;
+}
+[dir="rtl"] [data-studio-menu-panel][data-away] {
+  translate: 240px 0;
+}
+:root[data-studio-panel] [data-studio-menu-panel][data-studio-rail] {
+  margin: 0;
+}
+[data-panel-glass],
+[data-rail-show] {
+  background: var(--studio-panel-bg);
+  -webkit-backdrop-filter: blur(34px) saturate(1.7);
+  backdrop-filter: blur(34px) saturate(1.7);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 18px 50px -12px rgb(0 0 0 / 0.6);
+}
+[data-rail-show] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+/* Room for the Mac window buttons, which sit on top. */
+:root[data-mac-dots] [data-rail-show] {
+  padding-inline-start: 84px;
+}
+:root[data-studio-panel] .studio-panel-dots {
+  translate: 8px 8px;
+}
+[dir="rtl"]:root[data-studio-panel] .studio-panel-dots {
+  translate: -8px 8px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-panel-glass],
+  [data-rail-show] {
+    background: var(--color-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Harbor Server runs in a normal browser, where the blur behind the menu and the top bar is drawn
+   again on every scrolled frame and jumps. The same colours, but solid. */
+:root[data-in-browser] [data-panel-glass],
+:root[data-in-browser] [data-rail-show] {
+  background:
+    linear-gradient(var(--studio-panel-bg), var(--studio-panel-bg)), var(--color-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-in-browser] [data-studio-topbar-fill] {
+  background: var(--color-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-studio-menu-panel] .studio-rail-item {
+  border-radius: 10px;
+}
+[data-studio-menu-panel] [data-harbor-search] {
+  height: 36px;
+  background: color-mix(in srgb, var(--color-canvas) 55%, transparent);
+}
+[data-studio-menu-panel] [data-harbor-search][data-active] {
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+/* The gliding highlight stands in for each row's own. */
+[data-studio-menu-panel] .studio-rail-list [data-active] {
+  background: transparent;
+  color: var(--color-ink);
+}
+.studio-rail-mark {
+  position: absolute;
+  top: 0;
+  inset-inline: 10px;
+  z-index: -1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.2s ease,
+    opacity 0.15s ease;
+}
+[data-studio-menu-panel] .studio-rail-list {
+  isolation: isolate;
+}
+[data-studio-menu-panel] .studio-rail-list[data-edge-top] {
+  -webkit-mask-image: linear-gradient(transparent, #000 28px);
+  mask-image: linear-gradient(transparent, #000 28px);
+}
+[data-studio-menu-panel] .studio-rail-list[data-edge-bottom] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+
+/* Library and More fold open in place. */
+.studio-rail-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  flex-shrink: 0;
+  transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.studio-rail-fold[data-open] {
+  grid-template-rows: 1fr;
+}
+.studio-rail-fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+[data-studio-menu-panel] .studio-rail-sub,
+[data-studio-menu-panel] .studio-rail-fold button {
+  height: 34px;
+  padding-inline-start: 42px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-rail-mark,
+  .studio-rail-fold {
+    transition: none;
+  }
+}
+
+/* ───────────────────────── The classic menu ─────────────────────────
+   Harbor's old sidebar: full height, solid, a line on its inner edge. Same pages and lists as the
+   panel, so only the surface, the lettering and the row sizes are its own. */
+:root[data-studio-menu="classic"][data-studio-panel="shown"] {
+  --studio-rail-w: 240px;
+}
+:root[data-studio-menu="classic"] {
+  --studio-rail-row: 44px;
+  --studio-rail-gap: 2px;
+}
+@media (max-height: 860px) {
+  :root[data-studio-menu="classic"] {
+    --studio-rail-row: 40px;
+  }
+}
+@media (max-height: 740px) {
+  :root[data-studio-menu="classic"] {
+    --studio-rail-row: 34px;
+  }
+}
+[data-studio-menu-panel="classic"] {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 240px;
+  border-radius: 0;
+  border-inline-end: 1px solid var(--color-edge-soft);
+}
+[data-studio-menu-panel="classic"] > [data-panel-glass],
+:root[data-in-browser] [data-studio-menu-panel="classic"] > [data-panel-glass] {
+  background: var(--color-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+[data-studio-menu-panel="classic"][data-away] {
+  translate: -250px 0;
+}
+[dir="rtl"] [data-studio-menu-panel="classic"][data-away] {
+  translate: 250px 0;
+}
+:root[data-studio-menu="classic"] .studio-panel-dots {
+  translate: 4px 4px;
+}
+[dir="rtl"]:root[data-studio-menu="classic"] .studio-panel-dots {
+  translate: -4px 4px;
+}
+[data-studio-menu-panel="classic"] .studio-rail-item:not(.rounded-full) {
+  gap: 16px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+/* The old menu's small gaps between its groups. */
+[data-studio-menu-panel="classic"]:not([data-rail-editing]) .studio-rail-list :is([data-harbor-nav="discover"], [data-rail-group="library"]) {
+  margin-top: 12px;
+}
+[data-studio-menu-panel="classic"] .studio-rail-mark {
+  border-radius: 8px;
+  background: var(--color-elevated);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+}
+[data-studio-menu-panel="classic"] [data-harbor-search] {
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+[data-studio-menu-panel="classic"] .studio-rail-sub,
+[data-studio-menu-panel="classic"] .studio-rail-fold button {
+  padding-inline-start: 50px;
+}
+
+/* Home's banner runs on under the panel; its rows keep their place beside it. Home is the one page
+   that sets --studio-home-x on its scroller. */
+:root[data-studio-panel] main[style*="--studio-home-x"] {
+  margin-inline-start: calc(-1 * var(--studio-rail-w));
+  padding-inline-start: calc(var(--studio-rail-w) + var(--studio-home-x));
+}
+:root[data-studio-panel] [data-studio-hero] {
+  width: calc(100% + var(--studio-rail-w));
+  margin-inline-start: calc(-1 * var(--studio-rail-w));
+}
+:root[data-studio-panel] [data-studio-hero] > .absolute.bottom-0 {
+  padding-inline-start: calc(var(--studio-rail-w) + var(--studio-home-x));
+}
+/* The classic menu is solid, so the banner starts beside it. */
+:root[data-studio-menu="classic"][data-studio-panel="shown"] main[style*="--studio-home-x"] {
+  margin-inline-start: 0;
+  padding-inline-start: var(--studio-home-x);
+}
+:root[data-studio-menu="classic"][data-studio-panel="shown"] [data-studio-hero] {
+  width: 100%;
+  margin-inline-start: 0;
+}
+:root[data-studio-menu="classic"][data-studio-panel="shown"] [data-studio-hero] > .absolute.bottom-0 {
+  padding-inline-start: var(--studio-home-x);
+}
+
+/* ───────────────────────── Chrome under the Studio layout ───────────────────────── */
+
+[data-theme-layout="studio"] body {
+  background: var(--color-canvas);
+}
+
+[data-theme-layout="studio"] [data-studio-rail] {
+  scrollbar-width: none;
+}
+
+[data-theme-layout="studio"] * {
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 16%, transparent) transparent;
+}
+
+/* ───────────────────────── Reduced motion ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-anim-fade-in,
+  .studio-anim-fade-up,
+  .studio-anim-pop,
+  .studio-anim-panel,
+  .studio-anim-panel-out,
+  .studio-anim-drawer,
+  .studio-anim-drawer-end,
+  .studio-anim-scrim,
+  .studio-anim-scrim-out,
+  .studio-anim-badge,
+  .studio-stagger > *,
+  .studio-tooltip {
+    animation: none !important;
+  }
+  .studio-skeleton,
+  .studio-skeleton[data-shimmer] {
+    animation: none;
+  }
+  .studio-card-media,
+  .studio-card-play,
+  .studio-rail-item,
+  .studio-progress > span {
+    transition: none;
+  }
+  .studio-card:hover .studio-card-media {
+    transform: none;
+  }
+  .studio-rail-item:active {
+    transform: none;
+  }
+}
+
+/* Set by useWindowButtonsOver while a drawer or the music player starts at the rail. */
+:root[data-window-buttons-over] [data-studio-mac-dots] {
+  z-index: 121;
+}

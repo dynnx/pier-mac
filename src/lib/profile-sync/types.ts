@@ -7,6 +7,7 @@ export const PROFILE_SECTIONS = [
   "collrows",
   "services",
   "manga",
+  "ebook",
   "detail",
   "lists",
   "page.movies",

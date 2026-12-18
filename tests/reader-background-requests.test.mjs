@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import * as sourceFailure from "../src/lib/manga/source-failure.ts";
 
 function load(path, mocks) {
   const { outputText } = ts.transpileModule(
@@ -38,6 +39,7 @@ test("background plugin lookups cannot use the interactive text transport", asyn
       },
     },
     "@/lib/privacy/blocklist": { isBlockedUrl: () => false },
+    "@/lib/server/info": { harborServer: () => null },
     "@/lib/subtitles/provider-url": { SUBTITLE_PUBLIC_NETWORK_HEADER: "x-test-public" },
     "@/lib/same-site-host": { sameSiteHost: (a, b) => a === b },
   });
@@ -46,6 +48,14 @@ test("background plugin lookups cannot use the interactive text transport", asyn
   assert.equal(calls[0][0], "quiet");
   assert.equal(calls[0][3], 20_000);
   assert.equal(calls[0][4], 8 * 1024 * 1024);
+  for (const [maxBytes, allowed] of [
+    [12, 12],
+    [99, 16],
+  ]) {
+    const policy = { publicOnly: true, maxBytes: maxBytes * 1024 * 1024 };
+    await runPluginHttp("https://source.example/catalog", {}, policy);
+    assert.equal(calls.pop()[4], allowed * 1024 * 1024);
+  }
   await runPluginHttp("https://source.example/chapter", {});
   assert.equal(calls[1][0], "interactive");
 });
@@ -62,6 +72,7 @@ test("manga detail recommendations use the title source and retain routed result
   const { searchMangaForTitleSource } = load("src/lib/manga/api.ts", {
     "./catalogue-title": { isCatalogueId: () => false },
     "./portable-title": { isPortableMangaId: () => false },
+    "./source-failure": sourceFailure,
     "@/lib/storage-recovery": {},
     "./sources": {
       ensureMangaSources: async () => {},
@@ -179,7 +190,7 @@ test("ebook catalog subscriptions only run while browsing and invalidate late re
   assert.equal(unsubscribed, 2);
 });
 
-test("background ebook searches keep a separate worker from user-selected source requests", async () => {
+async function ebookSearchWorkers(plugin) {
   const path = "src/lib/ebook/providers.ts";
   const source = ts.createSourceFile(
     path,
@@ -196,7 +207,7 @@ test("background ebook searches keep a separate worker from user-selected source
   mocks["./extensions"] = {
     subscribeEBookExtensions() {},
     loadEBookExtensions: async () => {},
-    installedEBookPlugins: () => [{ id: "one", name: "One", enabled: true }],
+    installedEBookPlugins: () => [{ id: "one", name: "One", enabled: true, ...plugin }],
   };
   mocks["./sources"] = { listEBookSources: () => [], subscribeEBookSources: () => () => {} };
   mocks["./api"] = { dedupeEBooks: (items) => items, mergeEBookMetadata: (items) => items };
@@ -213,7 +224,8 @@ test("background ebook searches keep a separate worker from user-selected source
       }
     },
   };
-  // Exercise the actual cache and deadline helpers; this test only isolates the plugin transport.
+  // Exercise the actual cache, deadline and ranking helpers; this test only isolates the plugin transport.
+  mocks["./search-rank"] = load("src/lib/ebook/search-rank.ts", { "./api": {} });
   mocks["./search-performance"] = load("src/lib/ebook/search-performance.ts", {});
   mocks["./local-details"] = { applyLocalEBookDetails: (item) => item };
   const api = load(path, mocks);
@@ -221,13 +233,21 @@ test("background ebook searches keep a separate worker from user-selected source
   await api.searchSourceEBookCatalog("Title", "plugin:one");
   await api.searchSourceEBookCatalog("Another", "all", { background: true });
   assert.equal(workers.length, 2);
-  assert.deepEqual(
-    workers.map((worker) => [worker.background, worker.calls]),
-    [
-      [true, 2],
-      [false, 1],
-    ],
-  );
+  return workers.map((worker) => [worker.background, worker.calls]);
+}
+
+test("background ebook searches keep a separate worker from user-selected source requests", async () => {
+  assert.deepEqual(await ebookSearchWorkers({ format: "lnreader" }), [
+    [true, 2],
+    [false, 1],
+  ]);
+});
+
+test("Harbor's own ebook extensions keep separate workers that never open a site check window", async () => {
+  assert.deepEqual(await ebookSearchWorkers({}), [
+    [true, 2],
+    [true, 1],
+  ]);
 });
 
 test("alternate manga chapters use quiet providers while the opened source remains interactive", async () => {
@@ -249,6 +269,7 @@ test("alternate manga chapters use quiet providers while the opened source remai
     },
   });
   const api = load("src/lib/manga/sources/aggregate.ts", {
+    "@/lib/manga/source-failure": sourceFailure,
     "@/lib/manga/sources": {
       aggregateSubProviders: (background = false) => [
         provider("opened", background),
@@ -306,6 +327,8 @@ test("manga plugin workers isolate background requests and dispose both modes", 
     },
     "./adapter": { toSummaries: (v) => v, toChapters: (v) => v },
     "../seanime/runtime": {},
+    "../source-failure": sourceFailure,
+    "./aidoku": {},
   });
   const plugin = { id: "source", name: "Source" };
   await pluginProvider(plugin, true).search("Title", 0);

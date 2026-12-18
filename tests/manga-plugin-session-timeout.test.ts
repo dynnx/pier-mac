@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import * as sourceFailure from "../src/lib/manga/source-failure.ts";
 
 function loadModule(
   path: string,
@@ -38,8 +39,10 @@ test("foreground plugin calls outlive HTTP verification while background calls k
   }
   const runtime = loadModule("../src/lib/manga/plugins/runtime.ts", {
     "./worker-host": { PluginWorker: WorkerStub, INTERACTIVE_PLUGIN_TIMEOUT_MS: 125_000 },
+    "../source-failure": sourceFailure,
     "./adapter": { toStrings: (value: unknown) => value },
     "../seanime/runtime": {},
+    "./aidoku": {},
   });
   const plugin = { id: "fixture", name: "Protected source" };
   const foreground = runtime.pluginProvider(plugin);
@@ -68,6 +71,7 @@ test("worker uses the host deadline and clears its timer when the plugin respond
   const workerModule = loadModule(
     "../src/lib/manga/plugins/worker-host.ts",
     {
+      "@/lib/server/info": { harborServer: () => false },
       "./sandbox": { SANDBOX_SOURCE: "" },
       "./host-http": { TEXT_CHALLENGE_TIMEOUT: 120_000 },
       "./host-parse": {},
@@ -122,6 +126,7 @@ test("routed chapter requests retain the owning extension's verification deadlin
       "./sources/suwayomi/source-events": {},
       "./sources/suwayomi/source-order": { suwayomiSourceOrderRevision: () => 0 },
       "./library-events": {},
+      "./source-failure": sourceFailure,
       "./lang-filter": {},
       "./reading-prefs": { getMangaReadingPrefs: () => ({ dataSaver: false }) },
       "./model": {},

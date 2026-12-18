@@ -22,7 +22,7 @@
   overflow-y: auto;
   padding-inline-end: 8px;
   color: var(--color-ink-muted);
-  font-size: 13.5px;
+  font-size: var(--music-type-13-5, 13.5px);
   line-height: 1.65;
 }
 .music-consent-body:focus-visible {
@@ -42,7 +42,7 @@
   border-radius: 6px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
 }
 .music-consent-links button:hover {
@@ -58,7 +58,7 @@
 .music-consent-sources legend {
   padding-inline-end: 12px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 650;
 }
 .music-consent-sources label {
@@ -67,7 +67,7 @@
   gap: 9px;
   min-height: 40px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-consent-sources input {
   width: 18px;
@@ -83,13 +83,13 @@
 .music-consent-hint {
   margin-inline-end: auto;
   color: var(--color-ink-subtle);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-consent footer button {
   min-height: 44px;
   padding-inline: 18px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 650;
 }
 .music-consent-cancel {

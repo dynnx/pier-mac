@@ -19,6 +19,7 @@ function harness() {
       },
     },
     "./bundled-release-notes.json": { default: bundled },
+    "./plus-build": { IS_HARBOR_PLUS: false },
   };
   const module = { exports: {} };
   const output = ts.transpileModule(read("src/lib/updater/release-notes.ts"), {

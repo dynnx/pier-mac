@@ -1,4 +1,5 @@
 export const THEME_BEHAVIORS = [
+  { id: "studio", label: "Studio" },
   { id: "sidebar", label: "Sidebar" },
   { id: "topdock", label: "Top dock" },
   { id: "rail", label: "Side rail" },

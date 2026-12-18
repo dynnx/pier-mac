@@ -50,6 +50,7 @@ test("Home builds cards only for activated rows and preserves unchanged row subt
     "@/components/top-rank-card": {},
     "@/components/letterboxd/letterboxd-row-menu": {},
     "@/lib/stremboxd/provider": { useLetterboxd: () => ({}) },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/i18n": { useT: () => (key) => key },
     "@/lib/home-customization": homeCustomization,
     "@/lib/view": { useViewActions: () => ({ openGrid: empty }) },

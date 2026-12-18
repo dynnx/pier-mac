@@ -24,7 +24,7 @@
   max-width: 68ch;
   margin-top: 5px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -34,7 +34,7 @@
   border-radius: 8px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   transition: background-color 160ms ease-out;
 }

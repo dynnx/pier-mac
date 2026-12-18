@@ -1,0 +1,127 @@
+/* Studio pieces shared across music pages. Each rule is gated on [data-studio], which the
+   components set only while the Studio look is on. */
+.music-collection-controls[data-studio] {
+  gap: 10px;
+}
+.music-collection-controls[data-studio] .music-collection-play,
+.music-collection-controls[data-studio] .music-collection-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: auto;
+  block-size: 40px;
+  padding-inline: 16px 20px;
+  border-radius: 999px;
+  font-size: var(--studio-text-body);
+  font-weight: 650;
+}
+.music-collection-controls[data-studio] .music-collection-play {
+  background: var(--studio-primary-bg, #f2f2f2);
+  color: var(--studio-primary-ink, #0f0f0f);
+}
+.music-collection-controls[data-studio] .music-collection-play svg {
+  width: 18px;
+  height: 18px;
+}
+.music-collection-controls[data-studio] .music-collection-shuffle {
+  background: var(--studio-night-raised);
+  color: var(--color-ink);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.music-collection-controls[data-studio] .music-collection-shuffle svg {
+  width: 18px;
+  height: 18px;
+}
+.music-collection-controls[data-studio] .music-collection-shuffle[aria-pressed="true"] {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent) 24%, var(--studio-night-raised));
+}
+.music-collection-controls[data-studio] .music-collection-play:hover:not(:disabled),
+.music-collection-controls[data-studio] .music-collection-shuffle:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.music-collection-controls[data-studio] .music-collection-extra {
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.music-collection-controls[data-studio] .music-collection-extra svg {
+  width: 20px;
+  height: 20px;
+}
+.music-collection-controls[data-studio] .music-collection-extra:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-collection-controls[data-studio] .music-collection-play:hover:not(:disabled),
+  .music-collection-controls[data-studio] .music-collection-shuffle:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Studio library: text-tab views with a raised pill for the current one, sort chips under the
+   bar, and a tighter square grid whose cards lift on hover. */
+.music-library[data-studio] {
+  gap: 18px;
+  animation: studio-fade-up var(--studio-dur-page, 260ms) var(--studio-ease, ease-out) both;
+}
+.music-library[data-studio] .music-library-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.music-library[data-studio] .music-library-views {
+  gap: 4px;
+  padding-bottom: 0;
+}
+.music-library[data-studio] .music-library-views button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: var(--studio-text-meta);
+  font-weight: 600;
+  transition:
+    background-color var(--studio-dur-fast, 150ms) ease,
+    color var(--studio-dur-fast, 150ms) ease;
+}
+.music-library[data-studio] .music-library-views button:hover {
+  background: var(--studio-hover, rgba(255, 255, 255, 0.06));
+}
+.music-library[data-studio] .music-library-views button[aria-current="page"] {
+  background: var(--studio-night-raised);
+  color: var(--color-ink);
+}
+.music-library[data-studio] .music-library-search {
+  border-radius: 999px;
+}
+.studio-library-sorts {
+  margin-top: -6px;
+}
+.music-library[data-studio] .music-collection-grid {
+  gap: 22px 18px;
+}
+.music-library[data-studio] .music-collection-card {
+  border-radius: 12px;
+}
+.music-library[data-studio] .music-collection-art {
+  border-radius: 10px;
+}
+.music-library[data-studio] .music-collection-card[data-round] .music-collection-art {
+  border-radius: 50%;
+}
+.music-library[data-studio] .music-collection-card > strong {
+  font-size: var(--studio-text-meta);
+  font-weight: 600;
+}
+.music-library[data-studio] .music-collection-card > span:last-child {
+  font-size: var(--studio-text-micro);
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-library[data-studio] {
+    animation: none;
+  }
+  .music-library[data-studio] .music-library-views button {
+    transition: none;
+  }
+}

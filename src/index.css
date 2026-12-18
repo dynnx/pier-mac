@@ -116,6 +116,13 @@ html[data-harbor-backdrop][data-os="macos"]:not([data-mpv-embed="1"]) #root {
   background: transparent;
 }
 
+/* The shade at the bottom ends in the flat page colour. Over a theme's gradient or the user's own
+   picture that would draw a line across the page, so there the whole stage fades out instead. */
+html[data-harbor-backdrop] .studio-hero-stage {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
 /* The mpv surface is a native sibling under the transparent webview, so a
    backdrop-filter inside the player can only sample the webview's own pixels:
    over the video it blurs nothing. It still recomposites the page every frame,

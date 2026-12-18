@@ -104,6 +104,10 @@ test("DRM, local tracks and unsupported device protocols never trigger native pl
   await assert.rejects(casting.loadMusicOnSpeaker({ ...track, connectorId: "spotify" }, speaker), {
     key: "music.cast.spotify",
   });
+  await assert.rejects(
+    casting.loadMusicOnSpeaker({ ...track, connectorId: "applemusic" }, speaker),
+    { key: "music.cast.appleMusic" },
+  );
   await assert.rejects(casting.loadMusicOnSpeaker({ ...track, connectorId: "local" }, speaker), {
     key: "music.cast.local",
   });

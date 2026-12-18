@@ -1,6 +1,6 @@
 use super::super::engine::MusicDeckState;
 use super::super::{
-    library, m3u, spotify, MusicState, MusicTrack, ACTIVE_NONE, ACTIVE_SPOTIFY, ACTIVE_STREAM, ACTIVE_MODULE, ACTIVE_MODULE_SPOTIFY, ACTIVE_SOLOIST,
+    library, m3u, spotify, MusicState, MusicTrack, ACTIVE_NONE, ACTIVE_SPOTIFY, ACTIVE_STREAM, ACTIVE_MODULE, ACTIVE_MODULE_SPOTIFY, ACTIVE_SOLOIST, ACTIVE_APPLE_MUSIC,
 };
 use super::search::resolve_track;
 use std::sync::atomic::Ordering;
@@ -19,9 +19,9 @@ pub async fn music_play_track(
         track.connector_id.as_deref().unwrap_or("direct"),
         track.id
     );
-    let is_spotify = track.connector_id.as_deref() == Some("spotify");
+    let explains_itself = matches!(track.connector_id.as_deref(), Some("spotify" | "applemusic"));
     let result = play_track(app, state, track, volume).await.map_err(|error| {
-        if is_spotify { error } else { crate::music::mpv_errors::describe(&error) }
+        if explains_itself { error } else { crate::music::mpv_errors::describe(&error) }
     });
     let outcome = match &result {
         Ok(()) => "ok".to_string(),
@@ -42,6 +42,15 @@ async fn play_track(
 ) -> Result<(), String> {
     let request = state.begin_play_request();
     let volume = volume.unwrap_or(0.82);
+    if track.connector_id.as_deref() == Some("applemusic") {
+        return play_apple_music(&app, state.inner(), request, track, volume).await;
+    }
+    if state.active_engine() == ACTIVE_APPLE_MUSIC {
+        let _commit = state.play_commit.lock().await;
+        if !state.is_current_play_request(request) { return Ok(()); }
+        state.apple_music.stop(&app, false).await?;
+        state.set_active_engine(ACTIVE_NONE);
+    }
     if track.connector_id.as_deref() == Some("spotify") {
         // An explicitly selected remote Spotify Connect device remains independent
         // of the local engine preference.
@@ -193,6 +202,43 @@ async fn play_track(
     Ok(())
 }
 
+/// Music plays its own songs, so whatever Harbor was playing has to stop first.
+async fn play_apple_music(
+    app: &tauri::AppHandle,
+    state: &MusicState,
+    request: u64,
+    track: MusicTrack,
+    volume: f64,
+) -> Result<(), String> {
+    let _commit = state.play_commit.lock().await;
+    if !state.is_current_play_request(request) {
+        return Ok(());
+    }
+    match state.active_engine() {
+        ACTIVE_MODULE => {
+            m3u::module_request_async(serde_json::json!({"command":"mpv_stop","deck":0})).await?;
+        }
+        ACTIVE_MODULE_SPOTIFY => {
+            m3u::module_request_async(serde_json::json!({"command":"spotify_stop"})).await?;
+        }
+        ACTIVE_SPOTIFY => state.spotify.stop(false).await?,
+        ACTIVE_SOLOIST => spotify::soloist::playback::stop(app, false).await?,
+        _ => {}
+    }
+    state.engine.stop(false).await?;
+    if !state.is_current_play_request(request) {
+        return Ok(());
+    }
+    crate::music::trace::log("source=applemusic route=music-app");
+    state.set_active_engine(ACTIVE_APPLE_MUSIC);
+    let result = state.apple_music.play(app, track, volume, 0.0).await;
+    if result.is_err() {
+        let _ = state.apple_music.stop(app, false).await;
+        state.set_active_engine(ACTIVE_NONE);
+    }
+    result
+}
+
 /// Warm the next Spotify track while the current one is still playing. The request is a
 /// no-op unless local Spotify playback owns the output.
 #[tauri::command]
@@ -224,6 +270,7 @@ pub async fn music_engine_pause(
         ACTIVE_SOLOIST => spotify::soloist::playback::pause(&app, paused).await,
         ACTIVE_MODULE_SPOTIFY => m3u::module_request_async(serde_json::json!({"command":"spotify_pause","paused":paused})).await.map(|_|()),
         ACTIVE_STREAM => state.engine.set_paused(paused).await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.set_paused(&app, paused).await,
         ACTIVE_MODULE => {
             state.external_paused_for_video.store(false,Ordering::SeqCst);
             m3u::module_request_async(serde_json::json!({
@@ -243,6 +290,7 @@ pub async fn music_paused_for_video(state: tauri::State<'_, MusicState>) -> Resu
         ACTIVE_SOLOIST => spotify::soloist::playback::paused_for_video(),
         ACTIVE_MODULE_SPOTIFY => state.external_paused_for_video.load(Ordering::SeqCst),
         ACTIVE_STREAM => state.engine.paused_for_video(),
+        ACTIVE_APPLE_MUSIC => state.apple_music.paused_for_video(),
         ACTIVE_MODULE => state.external_paused_for_video.load(Ordering::SeqCst),
         _ => false,
     })
@@ -260,6 +308,7 @@ pub async fn music_resume_after_video(app: tauri::AppHandle, state: tauri::State
             Ok(())
         },
         ACTIVE_STREAM => state.engine.resume_after_video().await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.resume_after_video(&app).await,
         ACTIVE_MODULE => {
             if state.external_paused_for_video.swap(false,Ordering::SeqCst) {
                 m3u::module_request_async(serde_json::json!({
@@ -283,6 +332,7 @@ pub async fn music_engine_seek(
         ACTIVE_SOLOIST => spotify::soloist::playback::seek(&app, position).await,
         ACTIVE_MODULE_SPOTIFY => m3u::module_request_async(serde_json::json!({"command":"spotify_seek","seconds":position})).await.map(|_|()),
         ACTIVE_STREAM => state.engine.seek(position).await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.seek(position).await,
         ACTIVE_MODULE => m3u::module_request_async(serde_json::json!({
             "command":"mpv_seek","deck":0,"seconds":position
         })).await.map(|_| ()) ,
@@ -301,6 +351,7 @@ pub async fn music_engine_set_volume(
         ACTIVE_SOLOIST => spotify::soloist::playback::set_volume(&app, volume).await,
         ACTIVE_MODULE_SPOTIFY => m3u::module_request_async(serde_json::json!({"command":"spotify_volume","volume":volume})).await.map(|_|()),
         ACTIVE_STREAM => state.engine.set_volume(volume).await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.set_volume(volume).await,
         ACTIVE_MODULE => m3u::module_request_async(serde_json::json!({
             "command":"mpv_volume","deck":0,"volume":volume
         })).await.map(|_| ()) ,
@@ -334,6 +385,7 @@ pub async fn music_engine_stop(
             }
         },
         ACTIVE_STREAM => state.engine.stop(unpause).await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.stop(&app, unpause).await,
         ACTIVE_MODULE => {
             if unpause {
                 if state.external_paused_for_video.swap(false,Ordering::SeqCst) {
@@ -385,6 +437,18 @@ pub async fn music_engine_state(
         position_seconds: None,
         duration_seconds: None,
     };
+    if state.active_engine() == ACTIVE_APPLE_MUSIC {
+        snapshot.engine = "applemusic".into();
+        snapshot.connector_id = Some("applemusic".into());
+        if let Some(playback) = state.apple_music.playback() {
+            snapshot.live = playback.live;
+            snapshot.paused = playback.paused;
+            snapshot.track_id = Some(playback.track_id);
+            snapshot.position_seconds = Some(playback.position_seconds);
+            snapshot.duration_seconds = Some(playback.duration_seconds);
+        }
+        return Ok(snapshot);
+    }
     if state.active_engine() == ACTIVE_SOLOIST {
         snapshot.engine = "spotify".into();
         snapshot.connector_id = Some("spotify".into());
@@ -542,6 +606,7 @@ pub async fn music_deck_scratch(
             "command":"mpv_scratch","deck":0,"position":position,"rate":rate,"holding":holding
         })).await?.as_f64().ok_or_else(||"Music scratch returned invalid position".to_string()),
         ACTIVE_SPOTIFY if !holding => state.spotify.seek(position).await.map(|()| position),
+        ACTIVE_APPLE_MUSIC if !holding => state.apple_music.seek(position).await.map(|()| position),
         ACTIVE_SOLOIST if !holding => spotify::soloist::playback::seek(&app, position).await.map(|()| position),
         _ => Ok(position),
     }
@@ -560,6 +625,9 @@ pub async fn music_deck_play(
     }
     if track.connector_id.as_deref() == Some("spotify") {
         return Err("Spotify plays on the main deck only".to_string());
+    }
+    if track.connector_id.as_deref() == Some("applemusic") {
+        return Err("music.appleMusic.outside".to_string());
     }
     let volume = volume.unwrap_or(0.82);
     let stream = resolve_track(&app, state.inner(), &track).await?;

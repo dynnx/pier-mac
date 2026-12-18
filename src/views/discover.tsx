@@ -52,6 +52,9 @@ import { VoyageBanner } from "@/components/voyage/voyage-banner";
 import { SectionEditBar } from "@/views/discover/section-edit-bar";
 import { RowControls } from "@/views/home/row-controls";
 import { useT } from "@/lib/i18n";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioDiscoverPage } from "./discover/studio-discover";
+import { StudioMetaCard, StudioShelf } from "./discover/studio-shelf";
 import {
   applyPageRows,
   hasPageRowChanges,
@@ -102,6 +105,7 @@ export function Discover({ active = true }: { active?: boolean }) {
   const letterboxd = useLetterboxd();
   const t = useT();
   const pageRows = usePageRows("discover");
+  const studio = useIsStudio();
   const [feat, setFeat] = useState<FeaturedResult>({ featured: [], reserve: [], pool: [] });
   const [featReady, setFeatReady] = useState(false);
   const featured = feat.featured;
@@ -454,6 +458,10 @@ export function Discover({ active = true }: { active?: boolean }) {
     return out;
   }, [featured, criticsPickList, rails]);
   const shownFeatured = useHideAnimeMetas(featured);
+  const featuredSources = useMemo(
+    () => new Map(feat.pool.map((it) => [it.meta.id, it.source] as const)),
+    [feat.pool],
+  );
   const shownQueue = useHideAnimeSlides(queue);
   const shownLetterboxdRows = useHideAnimeRows(letterboxdRows);
   const shownSurprisePool = useHideAnimeMetas(surprisePool);
@@ -524,6 +532,133 @@ export function Discover({ active = true }: { active?: boolean }) {
         );
     }
   };
+
+  if (studio) {
+    // Studio keeps every row and edit control above; only the frame and the title rows change.
+    const pad = "mb-[var(--studio-row-gap)] px-[var(--studio-page-x)]";
+    const studioRow = (item: RowItem) => {
+      const row = renderRow(item);
+      if (!isSpecialRow(item.key) || !row) return row;
+      return (
+        <div
+          key={item.key}
+          data-scroll-anchor={`discover:${item.key}`}
+          className={`${pad} empty:hidden`}
+        >
+          {pageRows.editMode ? row : <LazyMount minHeight={340}>{row}</LazyMount>}
+        </div>
+      );
+    };
+    const watchRows = (
+      <>
+        {pageRows.editMode ? (
+          <div className={pad}>
+            <SectionEditBar
+              name={t("Can't decide?")}
+              hidden={hiddenSurprise}
+              onToggle={() =>
+                pageRows.persist(togglePageRowHidden(pageRows.custom, "section-surprise"))
+              }
+            />
+            <div className={hiddenSurprise ? "pointer-events-none opacity-40" : ""}>
+              <SurpriseMe pool={shownSurprisePool} />
+            </div>
+          </div>
+        ) : (
+          !hiddenSurprise && (
+            <div className={`${pad} flex flex-wrap items-stretch gap-x-6 gap-y-4`}>
+              <SurpriseMe pool={shownSurprisePool} />
+            </div>
+          )
+        )}
+        {!pageRows.editMode && voyageBannerPool.length >= 3 && (
+          <div className={pad}>
+            <VoyageBanner pool={voyageBannerPool} />
+          </div>
+        )}
+        {shownLetterboxdRows.map((row, i) => {
+          const catalogId = row.key.replace("letterboxd-", "");
+          return (
+            <StudioShelf
+              key={row.key}
+              anchor={`discover:${row.key}`}
+              title={row.name}
+              caption="Letterboxd"
+              menu={
+                <LetterboxdRowMenu
+                  canMoveUp={i > 0}
+                  canMoveDown={i < shownLetterboxdRows.length - 1}
+                  hidden={letterboxd.hiddenCatalogs.includes(catalogId)}
+                  onMoveUp={() => letterboxd.moveCatalog(catalogId, -1)}
+                  onMoveDown={() => letterboxd.moveCatalog(catalogId, 1)}
+                  onToggleHidden={() => letterboxd.toggleHidden(catalogId)}
+                />
+              }
+            >
+              {row.metas.map((m) => (
+                <StudioMetaCard key={m.id} meta={m} source="Letterboxd" />
+              ))}
+            </StudioShelf>
+          );
+        })}
+        {pageRows.editMode
+          ? editRails.map((item) => {
+              const hidden = pageRows.custom.hidden.includes(item.key);
+              const idx = orderKeys.indexOf(item.key);
+              return (
+                <div key={item.key} data-scroll-anchor={`discover:${item.key}`}>
+                  <div className="px-[var(--studio-page-x)]">
+                    <RowControls
+                      name={item.key in pageRows.custom.renamed ? item.title : t(item.title)}
+                      hidden={hidden}
+                      canMoveUp={idx > 0}
+                      canMoveDown={idx >= 0 && idx < orderKeys.length - 1}
+                      onMoveUp={() =>
+                        pageRows.persist(movePageRow(pageRows.custom, railKeys, item.key, -1))
+                      }
+                      onMoveDown={() =>
+                        pageRows.persist(movePageRow(pageRows.custom, railKeys, item.key, 1))
+                      }
+                      onToggleHidden={() =>
+                        pageRows.persist(togglePageRowHidden(pageRows.custom, item.key))
+                      }
+                      onRename={(label) =>
+                        pageRows.persist(renamePageRow(pageRows.custom, item.key, label))
+                      }
+                      onResetName={() =>
+                        pageRows.persist(renamePageRow(pageRows.custom, item.key, ""))
+                      }
+                      isRenamed={item.key in pageRows.custom.renamed}
+                    />
+                  </div>
+                  {!hidden && studioRow(item)}
+                </div>
+              );
+            })
+          : visibleRails.map(studioRow)}
+      </>
+    );
+    return (
+      <StudioDiscoverPage
+        scrollRef={scrollRef}
+        scrollCb={scrollCb}
+        scrollEl={scrollEl}
+        contentDrag={contentDrag}
+        featured={shownFeatured}
+        featuredSources={featuredSources}
+        featuredReady={featReady}
+        featuredHidden={hiddenFeatured}
+        editMode={pageRows.editMode}
+        hasChanges={hasPageRowChanges(pageRows.custom)}
+        onToggleEdit={() => pageRows.setEditMode((v) => !v)}
+        onReset={() => pageRows.persist(resetPageRows())}
+        onToggleFeatured={() =>
+          pageRows.persist(togglePageRowHidden(pageRows.custom, "section-featured"))
+        }
+        watchRows={watchRows}
+      />
+    );
+  }
 
   return (
     <main ref={scrollCb} className="flex-1 overflow-y-auto overflow-x-hidden px-12 pb-20 pt-28">

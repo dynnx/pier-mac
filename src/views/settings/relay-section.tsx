@@ -1,10 +1,9 @@
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { TogetherDeployModal } from "@/components/together-deploy-modal";
 import { useT } from "@/lib/i18n";
 import { RelayDocs } from "./relay-docs";
 import { TogetherRelayPanel } from "./relay-panel";
 import { Section } from "./shared";
-
-const IS_WEB = typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window);
 
 export type RelayMode = "panel" | "docs" | "deploy";
 
@@ -16,6 +15,8 @@ export function RelaySection({
   onModeChange: (mode: RelayMode) => void;
 }) {
   const t = useT();
+  // Studio already shows this name and line at the top of the page.
+  const studio = useIsStudio();
   if (mode === "panel") {
     return (
       <div
@@ -24,11 +25,10 @@ export function RelaySection({
       >
         <Section
           title={t("Harbor Relay")}
-          subtitle={
-            IS_WEB
-              ? t("Watch Together rooms are routed through Harbor's hosted relay.")
-              : t("A Cloudflare Worker on your own account that hosts your Watch Together rooms.")
-          }
+          bare={studio}
+          subtitle={t(
+            "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.",
+          )}
         >
           <TogetherRelayPanel
             onOpenDocs={() => onModeChange("docs")}

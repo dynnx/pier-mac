@@ -1,3 +1,4 @@
+import { isAppleMusicError, isAppleMusicTrack } from "./apple-music";
 import type { MusicTrack } from "./types";
 
 export function musicSourceName(track: MusicTrack): string {
@@ -11,6 +12,7 @@ export function musicSourceName(track: MusicTrack): string {
     jellyfin: "Jellyfin",
     subsonic: "Subsonic",
     navidrome: "Navidrome",
+    applemusic: "Apple Music",
   };
   return names[track.connectorId ?? ""] ?? "Harbor";
 }
@@ -19,6 +21,7 @@ export function musicRecoveryKey(error: string, track: MusicTrack): string {
   if (track.connectorId === "spotify" && /client.?id|redirect.uri/i.test(error))
     return "music.recovery.setup";
   if (track.connectorId === "spotify" && /premium/i.test(error)) return "music.recovery.premium";
+  if (isAppleMusicError(error)) return error;
   if (track.connectorId === "local") return "music.recovery.local";
   if (/timed? ?out|network|connection|dns|offline/i.test(error)) return "music.recovery.network";
   return "music.recovery.source";
@@ -34,5 +37,6 @@ export function musicProviderSearch(track: MusicTrack): string | null {
   }
   if (track.connectorId === "soundcloud") return `https://soundcloud.com/search/sounds?q=${query}`;
   if (track.connectorId === "spotify") return `https://open.spotify.com/search/${query}`;
+  if (isAppleMusicTrack(track)) return `https://music.apple.com/search?term=${query}`;
   return null;
 }

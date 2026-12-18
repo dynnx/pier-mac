@@ -29,6 +29,7 @@ function loadRows() {
     "@/components/top-rank-card": {},
     "@/components/letterboxd/letterboxd-row-menu": {},
     "@/lib/stremboxd/provider": { useLetterboxd: () => ({}) },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/i18n": { useT: () => (key) => key },
     "@/lib/home-customization": homeCustomization,
     "@/lib/view": { useViewActions: () => ({ openGrid: empty }) },
@@ -130,6 +131,7 @@ function loadBar() {
     "react/jsx-runtime": jsx,
     "lucide-react": { ListPlus: empty, RotateCcw: empty, Plus: empty, SlidersHorizontal: empty },
     "@/components/icons/pencil-outline": { PencilOutlineIcon: empty },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/i18n": { useT: () => (key) => key },
   };
   const code = ts.transpileModule(

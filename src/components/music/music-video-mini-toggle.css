@@ -15,10 +15,10 @@
 }
 .music-video-mini-toggle strong {
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
 }
 .music-video-mini-toggle small {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-muted);
 }

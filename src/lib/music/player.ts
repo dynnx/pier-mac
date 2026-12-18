@@ -790,7 +790,7 @@ function handlePlaybackEvent(payload: MpvEvent): void {
   // notifications from it until an explicit Play opens a fresh session.
   if (
     state.phase === "paused" &&
-    state.current?.connectorId === "spotify" &&
+    (state.current?.connectorId === "spotify" || state.current?.connectorId === "applemusic") &&
     !enginePrimed &&
     recoverPlayback === null
   )
@@ -826,7 +826,7 @@ function handlePlaybackEvent(payload: MpvEvent): void {
   // skip a song, or discard the position. Play will re-prime the same entry.
   if (
     state.phase === "paused" &&
-    state.current?.connectorId === "spotify" &&
+    (state.current?.connectorId === "spotify" || state.current?.connectorId === "applemusic") &&
     (payload.event === "player-failure" ||
       (payload.event === "end-file" && payload.reason === "error"))
   ) {
@@ -1357,7 +1357,10 @@ export async function playMusic(
   else if (!continuing || !state.current || queueTrackKey(state.current) !== queueTrackKey(track))
     explicitSource = null;
   if (explicit) pinSourceFor(track);
-  const chosenByHand = explicitSource !== null && track.connectorId === explicitSource;
+  // Another service standing in for an Apple Music song would hide why Music refused it.
+  const chosenByHand =
+    track.connectorId === "applemusic" ||
+    (explicitSource !== null && track.connectorId === explicitSource);
   const request = ++playRequest;
   clearSpotifyStartupWatchdog();
   // Once admitted, this is the current song. Stopping recommendations leaves it playing;
@@ -1582,7 +1585,12 @@ export async function playMusic(
           if (!replacement) {
             enginePrimed = false;
             recoverPlayback = null;
-            if (skipUnavailable && skipUnavailableTrack(attemptTrack, state.queue)) return;
+            if (
+              skipUnavailable &&
+              !/appleMusic\.(permission|missing|notConnected)/.test(message ?? "") &&
+              skipUnavailableTrack(attemptTrack, state.queue)
+            )
+              return;
             publish({ phase: "error", error: message ?? "music.source.none" });
             if (!skipUnavailable && typeof window !== "undefined")
               window.dispatchEvent(new Event("harbor:music-playback-source-required"));
@@ -1737,7 +1745,9 @@ export async function playMusic(
     }
     if (
       skipUnavailable &&
-      !/STOP_UNCONFIRMED|stopUnconfirmed/i.test(message) &&
+      !/STOP_UNCONFIRMED|stopUnconfirmed|appleMusic\.(permission|missing|notConnected)/i.test(
+        message,
+      ) &&
       skipUnavailableTrack(track, state.queue)
     )
       return;

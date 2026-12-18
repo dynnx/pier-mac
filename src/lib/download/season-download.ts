@@ -1,6 +1,7 @@
 import { selectionContextForMetaType } from "@/lib/streams/selection";
 import type { Addon } from "@/lib/addons";
 import { resolveBestDownload } from "@/lib/auto-download/resolve";
+import { profilesFor } from "@/lib/auto-download/profiles";
 import type { Meta } from "@/lib/cinemeta";
 import type { DebridStore } from "@/lib/debrid/types";
 import { magnetFromHash } from "@/lib/debrid/types";
@@ -279,6 +280,7 @@ export async function downloadSeasonPerEpisode({
           debrids,
           addons,
           signal,
+          profiles: profilesFor("manual"),
         }).catch(() => null);
         if (signal.aborted) return;
         if (!hit) {

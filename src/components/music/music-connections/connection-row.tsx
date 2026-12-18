@@ -16,7 +16,9 @@ import { SpotifySoloistSetup } from "./spotify-soloist";
 import { SpotifyDevicePairing } from "./spotify-setup";
 import { MusicLastFm } from "@/components/music/music-lastfm";
 import { useT } from "@/lib/i18n";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import "@/components/music/music-connect-field.css";
+import { APPLE_MUSIC, isAppleMusicError } from "@/lib/music/apple-music";
 import { connectSource, disconnectSource, scanLocalFolder } from "@/lib/music/catalog";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./buttons";
 import { YouTubeMusicAccount } from "./youtube-account";
@@ -79,7 +81,10 @@ export function MusicConnectionRow({
   onRefresh: () => void;
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const rowRef = useRef<HTMLLIElement>(null);
+  const panelId = useId();
+  const [expanded, setExpanded] = useState(defaultOpen);
   useMusicSourceConsent();
   const [open, setOpen] = useState(
     defaultOpen &&
@@ -95,6 +100,7 @@ export function MusicConnectionRow({
   // "does not support sign in". The panel below owns the real Last.fm handshake.
   const lastFm = connection.id === "lastfm";
   const displayError = (message: string) => {
+    if (isAppleMusicError(message)) return t(message);
     const key = spotifySetup ? spotifySetupErrorKey(message) : null;
     return key ? t(key) : message;
   };
@@ -169,10 +175,22 @@ export function MusicConnectionRow({
       ? t("music.connect.connected", { account: connection.account })
       : null;
 
+  const needsConsent = isGatedMusicSource(connection.id) && !musicSourceAllowed(connection.id);
+  // Studio keeps account setup behind one button, so the list stays a list.
+  const hasPanel =
+    lastFm ||
+    (connection.id === "youtube" && musicSourceAllowed("youtube")) ||
+    (spotifySetup && connection.status === "connected");
+  const panelHidden = studio && !expanded;
+
   return (
-    <li ref={rowRef} className="border-b border-edge-soft last:border-b-0">
-      <div className="grid min-h-24 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4">
-        <span className="grid size-10 place-items-center text-ink-muted">
+    <li
+      ref={rowRef}
+      className="music-source-row border-b border-edge-soft last:border-b-0"
+      data-status={connection.status}
+    >
+      <div className="music-source-line grid min-h-24 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4">
+        <span className="music-source-mark grid size-10 place-items-center text-ink-muted">
           <MusicServiceLogo
             source={connection.id}
             size={32}
@@ -182,15 +200,15 @@ export function MusicConnectionRow({
         <span className="min-w-0">
           <span className="flex min-w-0 flex-wrap items-center gap-2">
             <span
-              className={`size-2 shrink-0 rounded-full ${STATUS_DOT[connection.status]}`}
+              className={`music-source-dot size-2 shrink-0 rounded-full ${STATUS_DOT[connection.status]}`}
               aria-hidden="true"
             />
             <strong className="truncate text-[14px] font-semibold text-ink" title={connection.name}>
               {connection.name}
             </strong>
-            <span className="text-[11px] text-ink-muted">
+            <span className="music-source-state text-[11px] text-ink-muted">
               {t(
-                isGatedMusicSource(connection.id) && !musicSourceAllowed(connection.id)
+                needsConsent
                   ? "music.consent.needed"
                   : connection.anonymous && connection.status === "connected"
                     ? "music.connections.statusAvailable"
@@ -200,7 +218,7 @@ export function MusicConnectionRow({
           </span>
           {(account ?? connection.detail) && (
             <span className="mt-1 block break-words text-[13px] leading-5 text-ink-muted">
-              {account ?? connection.detail}
+              {account ?? displayError(connection.detail ?? "")}
             </span>
           )}
           {spotifySetup && account && connection.detail && (
@@ -238,7 +256,11 @@ export function MusicConnectionRow({
           )}
           {busy === "connect" && handoff && (
             <span className="mt-1 block text-[13px] leading-5 text-ink-subtle">
-              {t("music.connect.browserHandoff")}
+              {t(
+                connection.id === APPLE_MUSIC
+                  ? "music.appleMusic.connecting"
+                  : "music.connect.browserHandoff",
+              )}
             </span>
           )}
           {busy === "scan" && (
@@ -251,7 +273,7 @@ export function MusicConnectionRow({
               {t("music.connect.scanned", { count: scanned })}
             </span>
           )}
-          {connection.capabilities.length > 0 && (
+          {!studio && connection.capabilities.length > 0 && (
             <span className="mt-1.5 flex flex-wrap gap-1.5">
               {connection.capabilities.map((capability) => (
                 <span
@@ -277,42 +299,56 @@ export function MusicConnectionRow({
             onDisconnect={disconnect}
           />
         )}
+        {studio && hasPanel && (
+          <button
+            type="button"
+            className={SECONDARY_BUTTON}
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            aria-label={`${t("common.more")}: ${connection.name}`}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {t("common.more")}
+          </button>
+        )}
       </div>
 
-      {connection.id === "youtube" && musicSourceAllowed("youtube") && (
-        <YouTubeMusicAccount
-          account={connection.status === "connected" ? (connection.account ?? null) : null}
-          onRefresh={onRefresh}
-        />
-      )}
-
-      {lastFm && (
-        <div className="border-t border-edge-soft px-4 py-4">
-          <MusicLastFm embedded />
-        </div>
-      )}
-
-      {spotifySetup && connection.status === "connected" && (
-        <>
-          <SpotifySoloistSetup
-            renderLibrespotSetup={() => <SpotifyLibrespotPairing onPaired={onRefresh} />}
-            renderAfterSetup={() => (
-              <>
-                <SpotifyBrowsingApp
-                  onDone={() => {
-                    onRefresh();
-                    window.dispatchEvent(new Event("harbor:spotify-library-changed"));
-                  }}
-                />
-                <SpotifyPlaybackTarget />
-              </>
-            )}
+      <div id={panelId} hidden={panelHidden} className="music-source-panel">
+        {connection.id === "youtube" && musicSourceAllowed("youtube") && (
+          <YouTubeMusicAccount
+            account={connection.status === "connected" ? (connection.account ?? null) : null}
+            onRefresh={onRefresh}
           />
-        </>
-      )}
+        )}
+
+        {lastFm && (
+          <div className="border-t border-edge-soft px-4 py-4">
+            <MusicLastFm embedded />
+          </div>
+        )}
+
+        {spotifySetup && connection.status === "connected" && (
+          <>
+            <SpotifySoloistSetup
+              renderLibrespotSetup={() => <SpotifyLibrespotPairing onPaired={onRefresh} />}
+              renderAfterSetup={() => (
+                <>
+                  <SpotifyBrowsingApp
+                    onDone={() => {
+                      onRefresh();
+                      window.dispatchEvent(new Event("harbor:spotify-library-changed"));
+                    }}
+                  />
+                  <SpotifyPlaybackTarget />
+                </>
+              )}
+            />
+          </>
+        )}
+      </div>
 
       {open && spotifySetup && connection.status !== "connected" && (
-        <div className="border-t border-edge-soft bg-elevated/25 px-5 py-4">
+        <div className="music-source-panel border-t border-edge-soft bg-elevated/25 px-5 py-4">
           <p className="mb-4 max-w-2xl text-[13px] leading-5 text-ink-muted">
             {t("music.spotifySetup.intro")}
           </p>
@@ -349,7 +385,7 @@ export function MusicConnectionRow({
 
       {open && !spotifySetup && connection.needs.length > 0 && (
         <form
-          className="border-t border-edge-soft bg-elevated/25 px-4 py-4"
+          className="music-source-panel border-t border-edge-soft bg-elevated/25 px-4 py-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (incomplete || busy !== null) return;

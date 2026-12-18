@@ -34,7 +34,7 @@ import {
   type HandoffProbe,
 } from "./handoff";
 import { readLatestRelease, type LatestRelease } from "./latest-release";
-import { RELEASES_URL } from "./release-links";
+import { IS_HARBOR_PLUS, RELEASES_URL } from "./release-links";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
@@ -206,7 +206,8 @@ export function updateChannelLocked(): boolean {
 }
 
 export function setUpdateChannel(channel: UpdateChannel): boolean {
-  if (channel === "experimental" && !currentExperimentalAccess()) return false;
+  // Harbor Plus has only Public and Beta.
+  if (channel === "experimental" && (IS_HARBOR_PLUS || !currentExperimentalAccess())) return false;
   if (updateChannelLocked() || !writeUpdateChannel(channel)) return false;
   clearStagedUpdate();
   return true;
@@ -243,18 +244,24 @@ async function checkLatestRelease(
   probe: HandoffProbe | null,
 ): Promise<{ candidate: UpdateHandle; release: LatestRelease } | null> {
   let candidate: UpdateHandle | null;
+  let plusChannel: "beta" | "stable" | null = null;
   try {
-    candidate = (await check({ timeout: 15_000 })) as UpdateHandle | null;
+    if (IS_HARBOR_PLUS) {
+      // Harbor Plus picks the release for its channel from its own GitHub (./plus).
+      const found = await (await import("./plus")).checkPlusUpdate();
+      candidate = found?.update ?? null;
+      plusChannel = found?.release.beta ? "beta" : "stable";
+    } else {
+      candidate = (await check({ timeout: 15_000 })) as UpdateHandle | null;
+    }
   } catch (error) {
     if ((error instanceof Error ? error.message : String(error)) === RELEASE_NOT_FOUND) return null;
     throw error;
   }
   if (!candidate) return null;
   const notes = typeof candidate.body === "string" ? candidate.body : null;
-  return {
-    candidate,
-    release: readLatestRelease(candidate.rawJson, candidate.version, notes, probe),
-  };
+  const release = readLatestRelease(candidate.rawJson, candidate.version, notes, probe);
+  return { candidate, release: plusChannel ? { ...release, channel: plusChannel } : release };
 }
 
 export async function checkForUpdate(manual = false): Promise<void> {
@@ -265,6 +272,8 @@ export async function checkForUpdate(manual = false): Promise<void> {
   // update and relaunch the user's separately installed release build instead
   // of this one. Never check for updates from a dev build.
   if (import.meta.env.DEV) return;
+  // Harbor Plus checks by itself at most every 6 hours, and never during playback.
+  if (IS_HARBOR_PLUS && !manual && !(await import("./plus")).plusAutoCheckAllowed()) return;
   if (
     state.status === "checking" ||
     state.status === "downloading" ||
@@ -807,7 +816,12 @@ async function detectFailedUpdate(): Promise<boolean> {
   } catch {
     current = null;
   }
-  if (current && cmpVersion(current, pending.version) >= 0) {
+  const installed =
+    current &&
+    (IS_HARBOR_PLUS
+      ? (await import("./plus-channel")).comparePlusVersionStrings(current, pending.version) >= 0
+      : cmpVersion(current, pending.version) >= 0);
+  if (installed) {
     try {
       localStorage.removeItem(PENDING_KEY);
     } catch {
@@ -922,6 +936,10 @@ export function startUpdateWatcher(): void {
   void (async () => {
     const failed = await detectFailedUpdate();
     if (!failed) void checkForUpdate(false);
-    window.setInterval(() => void checkForUpdate(false), CHECK_INTERVAL_MS);
+    // Harbor Plus looks more often but checks only when its 6-hour gate allows it (./plus).
+    window.setInterval(
+      () => void checkForUpdate(false),
+      IS_HARBOR_PLUS ? 30 * 60 * 1000 : CHECK_INTERVAL_MS,
+    );
   })();
 }

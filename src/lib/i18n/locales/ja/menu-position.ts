@@ -1,0 +1,27 @@
+// Settings → Appearance → Menu: Left or Top menu, and the collapsed menu.
+const menuPosition: Record<string, string> = {
+  Menu: "メニュー",
+  "Where the main menu sits, and whether it is folded down to icons.":
+    "メインメニューの位置と、アイコンだけに折りたたむかどうか。",
+  "Menu position": "メニューの位置",
+  "Put the menu down the left side, or across the top of the window.":
+    "メニューを左側か、ウィンドウの上部に置きます。",
+  "Put the menu down the left side, or across the top of the screen.":
+    "メニューを左側か、画面の上部に置きます。",
+  Left: "左",
+  Top: "上",
+  "Collapse menu": "メニューを折りたたむ",
+  "Fold the menu down to icons only. Point at an icon to see its name.":
+    "メニューをアイコンだけで表示します。アイコンにポインタを合わせると名前が出ます。",
+  "Show only icons until you move onto the menu.":
+    "メニューに移動するまでアイコンだけを表示します。",
+  "Use each theme's own layout": "テーマごとのレイアウトを使う",
+  "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.": "オフの場合、どのテーマも Harbor の新しい見た目の色だけを変え、配置は動きません。オンの場合、テーマ独自のメニューとページに戻ります。Harbor classic は常に以前のデザインのままです。",
+  "Menu style": "メニューのスタイル",
+  "Classic is Harbor's old full-height menu. Both have the same pages.": "クラシックは以前の Harbor の縦いっぱいのメニューです。ページはどちらも同じです。",
+  "Classic": "クラシック",
+  "Floating": "フローティング",
+  "Classic menu": "クラシックメニュー",
+};
+
+export default menuPosition;

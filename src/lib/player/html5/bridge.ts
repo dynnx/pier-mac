@@ -33,6 +33,10 @@ import type { SubTrack } from "./types";
 import type { SubtitleLoadMetadata } from "@/lib/subtitles/types";
 import { bufferedAhead, keepTracks, readAudioTracks, videoAudio } from "./audio-tracks";
 import { createExoVideo, exoAvailable, isExoVideo } from "../exo-video";
+import { harborServer } from "@/lib/server/info";
+import { isWeb } from "@/lib/platform";
+import { browserCastCaps } from "@/lib/cast/system-cast";
+import { createServerVideo, isServerVideo, readsEmbedded } from "@/lib/server/video";
 import { mapErrorCode } from "./error-map";
 import { noteSubtitleOrigin } from "@/lib/subtitles/subtitle-memory";
 import { mountCustomPip } from "./pip";
@@ -175,10 +179,10 @@ export function createHtml5Bridge(): PlayerBridge {
     }));
   };
 
-  // Subtitles inside the file. Only ExoPlayer (Android TV) can read them; it
-  // sends the current line and everything else treats them like any other track.
+  // Subtitles inside the file. Only ExoPlayer (Android TV) and Harbor Server can read
+  // them; they send the current line and everything else treats them like any other track.
   const readEmbeddedSubtitleTracks = (): TrackInfo[] => {
-    if (!isExoVideo(video)) return [];
+    if (!readsEmbedded(video)) return [];
     return video.embeddedSubtitles().map((t) => ({
       id: t.id,
       label: t.title || (t.lang ? t.lang.toUpperCase() : "Subtitle"),
@@ -195,7 +199,7 @@ export function createHtml5Bridge(): PlayerBridge {
   };
 
   const isEmbeddedSubtitle = (id: string | null): boolean =>
-    id !== null && isExoVideo(video) && video.embeddedSubtitles().some((t) => t.id === id);
+    id !== null && readsEmbedded(video) && video.embeddedSubtitles().some((t) => t.id === id);
 
   const readCustomSubtitleTracks = (): TrackInfo[] => {
     const added = subTracks.map((t) => ({
@@ -247,8 +251,8 @@ export function createHtml5Bridge(): PlayerBridge {
     const t = (Number.isFinite(video.currentTime) ? video.currentTime : 0) - subDelaySec;
     let changed = false;
     const track = subTracks.find((s) => s.id === activeSubId);
-    if (isEmbeddedSubtitle(activeSubId) && isExoVideo(video)) {
-      const cue = video.embeddedCue();
+    if (isEmbeddedSubtitle(activeSubId) && readsEmbedded(video)) {
+      const cue = video.embeddedCue(t);
       const text = hideSdh ? stripSdhText(cue.text) : cue.text;
       if (text !== snap.subText) {
         snap.subText = text;
@@ -703,7 +707,7 @@ export function createHtml5Bridge(): PlayerBridge {
       );
       if (settlement.current) {
         activeSubId = settlement.selectedId;
-        if (isExoVideo(video)) video.selectEmbeddedSubtitle(null);
+        if (readsEmbedded(video)) video.selectEmbeddedSubtitle(null);
         lastCueId = "";
       }
       refreshSnapshot();
@@ -755,7 +759,11 @@ export function createHtml5Bridge(): PlayerBridge {
   return {
     attach(h) {
       host = h;
-      const v = exoAvailable() ? createExoVideo() : document.createElement("video");
+      const v = exoAvailable()
+        ? createExoVideo()
+        : harborServer()
+          ? createServerVideo()
+          : document.createElement("video");
       v.playsInline = true;
       v.preload = "auto";
       v.style.width = "100%";
@@ -765,6 +773,9 @@ export function createHtml5Bridge(): PlayerBridge {
       h.appendChild(v);
       video = v;
       bind();
+    },
+    mediaElement() {
+      return video && !isExoVideo(video) ? video : null;
     },
     detach() {
       mediaRevision += 1;
@@ -823,6 +834,12 @@ export function createHtml5Bridge(): PlayerBridge {
       video.muted = false;
       if (video.volume === 0) video.volume = 1;
 
+      if (isServerVideo(video)) {
+        const openRevision = mediaRevision;
+        const served = await video.viaServer(src);
+        if (!served || !video || openRevision !== mediaRevision) return;
+        src = served;
+      }
       const bare = src.url.toLowerCase().split("?")[0];
       const lowerUrl = src.url.toLowerCase();
       const isHls =
@@ -860,6 +877,7 @@ export function createHtml5Bridge(): PlayerBridge {
         );
         hls.loadSource(src.url);
         hls.attachMedia(video);
+        if (isServerVideo(video)) video.watch(hls, Hls);
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, refreshSnapshot);
         hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, refreshSnapshot);
       } else if (mpegts?.isSupported()) {
@@ -1063,7 +1081,7 @@ export function createHtml5Bridge(): PlayerBridge {
       // The viewer picked (or turned subtitles off) themselves: a translation
       // still being fetched is no longer wanted.
       if (origin === "manual") cancelPendingTranslations();
-      if (isExoVideo(video)) video.selectEmbeddedSubtitle(isEmbeddedSubtitle(id) ? id : null);
+      if (readsEmbedded(video)) video.selectEmbeddedSubtitle(isEmbeddedSubtitle(id) ? id : null);
       if (id != null && isEmbeddedSubtitle(id)) {
         mainSubtitleSelection.invalidate();
         activeSubId = id;
@@ -1317,16 +1335,16 @@ export function createHtml5Bridge(): PlayerBridge {
       }
     },
     capabilities(): PlayerCapabilities {
+      const browserCast = browserCastCaps(isWeb());
       const nativePiP =
         "pictureInPictureEnabled" in document ? document.pictureInPictureEnabled : false;
       const docPiP = "documentPictureInPicture" in window;
       return {
         engine: "html5",
         pictureInPicture: !!nativePiP || docPiP,
-        airplay:
-          typeof (window as { WebKitPlaybackTargetAvailabilityEvent?: unknown })
-            .WebKitPlaybackTargetAvailabilityEvent !== "undefined",
-        chromecast: false,
+        airplay: browserCast.airplay,
+        // Only a browser has a Google Cast picker; the desktop app casts through cast.rs.
+        chromecast: browserCast.googleCast,
         hdrPassthrough: false,
         hardwareDecode: true,
       };

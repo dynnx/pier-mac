@@ -1,6 +1,7 @@
 import { musicGenreName } from "@/lib/music/genre-catalog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HoverTooltip } from "@/components/hover-tooltip";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useFloatingBackShown } from "@/chrome/floating-back";
 import { ChevronLeft } from "@/components/icons/music-icons";
 import { MusicCatalogRow } from "@/components/music/music-catalog-row";
@@ -69,7 +70,10 @@ export function MusicGenres({
   onWatch,
   onPlay,
   active = true,
+  bands,
 }: {
+  /** Studio places the listening rows between the charts and the videos. */
+  bands?: ReactNode;
   onBillboard?: (chartId?: string) => void;
   onTastes: () => void;
   onWatch: (track: MusicTrack, queue: MusicTrack[]) => void;
@@ -84,6 +88,7 @@ export function MusicGenres({
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
     [retry, setRetry] = useState(0);
+  const studio = useIsStudio();
   const root = useRef<HTMLElement>(null);
   const floatingBack = useFloatingBackShown();
   useEffect(() => {
@@ -202,7 +207,7 @@ export function MusicGenres({
             </div>
           </header>
         </>
-      ) : (
+      ) : studio ? null : (
         <>
           <header className="music-explore-heading">
             <h2>{t("music.discover")}</h2>
@@ -319,6 +324,19 @@ export function MusicGenres({
               onPlay={onPlay}
             />
           )}
+        </>
+      ) : studio ? (
+        <>
+          <section className="flex flex-col gap-4" data-explore-genres>
+            <MusicSectionHead title={t("music.explore.genres")} />
+            <MusicGenreBrowser onSelect={selectGenre} preview={12} />
+          </section>
+          <MusicExploreRecommendations active={active} onOpen={onOpen} />
+          {bands}
+          <MusicBillboardCharts onOpen={onOpen} onBrowse={onBillboard} />
+          <MusicVideoDiscovery active={active} onWatch={onWatch} />
+          <MusicEventDiscovery onWatch={onWatch} active={active} />
+          <MusicPerformanceSpotlight onWatch={onWatch} active={active} />
         </>
       ) : (
         <>

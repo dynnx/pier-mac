@@ -88,7 +88,7 @@ export function ColorThemeBody({
   return (
     <div
       id="harbor-theme-editor-anchor"
-      className="animate-fade-in grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
+      className="sset-swatches animate-fade-in grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
     >
       {Object.values(THEME_PRESETS)
         .filter((p) => !LAYOUT_PRESET_IDS.has(p.id))

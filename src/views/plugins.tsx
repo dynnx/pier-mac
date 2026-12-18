@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ChevronRight, Puzzle, Search, X, ListOrdered } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -22,6 +22,8 @@ import { PluginPicker, ALL_PLUGINS } from "./plugins/plugin-picker";
 import { PluginHero } from "./plugins/plugin-hero";
 import { PluginArrange } from "./plugins/plugin-arrange";
 import { forFilter, readOrder, type SectionOrder } from "./plugins/section-order";
+import { StudioPlugins } from "./plugins/studio/studio-plugins";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 
 /** The plugin the tab was last left on, kept the way the other views keep a small choice. */
 const PLUGIN_FILTER_KEY = "harbor.plugins.filter";
@@ -33,6 +35,25 @@ function pluginCatalogs(all: BrowseCatalog[]): BrowseCatalog[] {
 }
 
 export function Plugins({ active = true }: { active?: boolean }) {
+  const studio = useIsStudio();
+  return studio ? (
+    <StudioPlugins
+      active={active}
+      renderCatalogs={() => <PluginCatalogs active={active} embedded />}
+    />
+  ) : (
+    <PluginCatalogs active={active} />
+  );
+}
+
+/** The rows plugins stand up. `embedded` drops the page frame so the Studio page can host it. */
+function PluginCatalogs({
+  active = true,
+  embedded = false,
+}: {
+  active?: boolean;
+  embedded?: boolean;
+}) {
   const t = useT();
   const { authKey } = useAuth();
   const { openSettings, openGrid } = useView();
@@ -55,7 +76,7 @@ export function Plugins({ active = true }: { active?: boolean }) {
   const genRef = useRef(0);
   const searchGen = useRef(0);
   const scrollRef = useRef<HTMLElement>(null);
-  useScrollMemory("plugins", scrollRef, active);
+  useScrollMemory("plugins", scrollRef, active && !embedded);
 
   const load = useCallback(() => {
     const gen = ++genRef.current;
@@ -165,9 +186,13 @@ export function Plugins({ active = true }: { active?: boolean }) {
 
   const searchingShelf = { id: "plugin-search", title: t("Results for {q}", { q: asked }) };
 
+  const Root = embedded ? "div" : "main";
   return (
-    <main ref={scrollRef} className="flex-1 overflow-y-auto px-12 pb-24 pt-28">
-      <div {...contentDrag} className="flex flex-col gap-8">
+    <Root
+      ref={scrollRef as RefObject<HTMLDivElement>}
+      className={embedded ? "" : "flex-1 overflow-y-auto px-12 pb-24 pt-28"}
+    >
+      <div {...(embedded ? {} : contentDrag)} className="flex flex-col gap-8">
         <header className="flex items-center justify-end gap-6">
           {!loading && catalogs.length > 0 && (
             <>
@@ -338,7 +363,7 @@ export function Plugins({ active = true }: { active?: boolean }) {
           onClose={() => setArranging(false)}
         />
       )}
-    </main>
+    </Root>
   );
 }
 

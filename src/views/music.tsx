@@ -1,8 +1,14 @@
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { MusicQuickListenIcon } from "@/components/music/music-quick-listen-icon";
 import { MusicSurpriseButton } from "@/components/music/music-surprise-button";
+import "@/components/music/studio-music-type.css";
 import "@/components/music/music-quick-listen.css";
 import "./music/music-page-system.css";
+import "./music/studio-music-look.css";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioMusicMenu } from "@/components/music/studio-music-menu";
+import { StudioAppleRecent, StudioMusicPicks } from "./music/studio-music-picks";
+import { APPLE_MUSIC } from "@/lib/music/apple-music";
 import { reopenMusicMix } from "@/lib/music/recent-context";
 import { MusicBillboardPage } from "@/components/music/music-billboard-page";
 import { MusicGenres, type MusicGenreEntry } from "./music/music-genres";
@@ -65,6 +71,7 @@ import {
   useMusicSourcePicker,
 } from "@/components/music/music-source-picker";
 import {
+  MUSIC_TAB_LABEL_KEY,
   MusicTabs,
   musicTabButtonId,
   musicTabPanelId,
@@ -257,6 +264,11 @@ function MusicViewContent({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active) setQuickListen(null);
   }, [active]);
+  const studio = useIsStudio();
+  const [librarySlot, setLibrarySlot] = useState<HTMLElement | null>(null);
+  const appleConnected = connections.some(
+    (connection) => connection.id === APPLE_MUSIC && connection.status === "connected",
+  );
   const [tab, setTab] = useSessionState<MusicTabId>("music.tab", "forYou");
   // Source-specific setup requests use the Sources tab, while retaining their
   // origin for Back. Audio settings and speakers remain separate inner pages.
@@ -606,9 +618,21 @@ function MusicViewContent({ active }: { active: boolean }) {
                     : `tab:${tab}`;
   useMusicScrollContinuity(scrollRef, layerKey);
 
+  const layered = !!(
+    connectionsPage ||
+    ytm ||
+    watch ||
+    similar ||
+    detail ||
+    search ||
+    discoveryPage ||
+    collectionPage
+  );
   const changeTab = (next: MusicTabId) => {
-    if (next === visibleTab) return;
-    if (sourceRequest) {
+    // Studio keeps the tabs in view on every page, so a tab also leads out of an open page.
+    const leaving = !!sourceRequest || (studio && layered);
+    if (next === visibleTab && !leaving) return;
+    if (leaving) {
       // Explicit tab selection leaves the setup shortcut instead of reopening
       // the nested page that originally requested it.
       connectionOrigin.current = null;
@@ -1328,7 +1352,8 @@ function MusicViewContent({ active }: { active: boolean }) {
   if (data.homeStatus !== "ready" || slots.newReleases.length) bands.push(catalog.newReleases);
   if (personal.fresh) bands.push(personal.fresh);
   if (player.recents.length || data.library?.artists.length) bands.push(personal.artists);
-  if (catalog.charts && (data.homeStatus !== "ready" || slots.charts.length))
+  // Studio already opens on this chart as a row of covers.
+  if (!studio && catalog.charts && (data.homeStatus !== "ready" || slots.charts.length))
     bands.push(catalog.charts);
   bands.push({
     key: "music:billboard",
@@ -1399,11 +1424,23 @@ function MusicViewContent({ active }: { active: boolean }) {
     );
   }
 
+  const exploreBands = (
+    <MusicExploreBands
+      recents={player.recents}
+      liked={player.likedTracks}
+      active={active}
+      genre={genre}
+      onPlay={playTrack}
+      onOpen={openItem}
+    />
+  );
+
   return (
     <MusicNavigateProvider value={navigate}>
       <main
         ref={scrollCb}
         data-music-view
+        data-studio={studio || undefined}
         data-music-opening={openingDetail === resolveGeneration.current || undefined}
         aria-busy={openingDetail === resolveGeneration.current || undefined}
         // A WS_CHILD webview is not clipped by a scrolling ancestor, so while YouTube Music is
@@ -1421,6 +1458,7 @@ function MusicViewContent({ active }: { active: boolean }) {
               <MusicMast
                 initialQuery={search && search.mode !== "genre" ? search.query : ""}
                 videoSearch={watch !== null && !sourceRequest}
+                leading={studio ? <MusicTabs value={visibleTab} onChange={changeTab} /> : undefined}
                 onSubmit={runSearch}
                 onClear={clearSearch}
                 onPick={(item, siblings) => {
@@ -1616,9 +1654,17 @@ function MusicViewContent({ active }: { active: boolean }) {
               >
                 <section
                   data-scroll-anchor="tabs"
-                  className="music-navigation flex flex-wrap items-center justify-between gap-3"
+                  className={
+                    studio
+                      ? "studio-music-title"
+                      : "music-navigation flex flex-wrap items-center justify-between gap-3"
+                  }
                 >
-                  <MusicTabs className="min-w-0 flex-1" value={visibleTab} onChange={changeTab} />
+                  {studio ? (
+                    <h1 tabIndex={-1}>{t(MUSIC_TAB_LABEL_KEY[visibleTab])}</h1>
+                  ) : (
+                    <MusicTabs className="min-w-0 flex-1" value={visibleTab} onChange={changeTab} />
+                  )}
                   {visibleTab === "forYou" && (
                     <HoverTooltip label={t("music.quickListen.title")}>
                       <button
@@ -1654,17 +1700,61 @@ function MusicViewContent({ active }: { active: boolean }) {
                       onChooseTastes={() => openDiscovery("tastes")}
                     />
                   )}
-                  <HoverTooltip label={t("music.audio.title")} align="end">
-                    <button
-                      type="button"
-                      className="music-quick-entry"
-                      aria-label={t("music.audio.title")}
-                      onClick={() => openConnections("__audio")}
-                    >
-                      <MusicGlyph name="audio-settings" size={20} aria-hidden="true" />
-                    </button>
-                  </HoverTooltip>
-                  {visibleTab === "forYou" && (
+                  {studio && visibleTab === "library" && (
+                    <div ref={setLibrarySlot} className="studio-music-slot" />
+                  )}
+                  {studio && visibleTab !== "library" && (
+                    <StudioMusicMenu
+                      entries={[
+                        ...(visibleTab === "sources"
+                          ? []
+                          : [
+                              {
+                                id: "tastes",
+                                label: t("music.taste.choose"),
+                                onSelect: () => openDiscovery("tastes"),
+                              },
+                              {
+                                id: "playlists",
+                                label: t("music.taste.playlists"),
+                                onSelect: () => openDiscovery("playlists"),
+                              },
+                              {
+                                id: "folder",
+                                label: t("music.home.addFolder"),
+                                onSelect: () => openConnections("local"),
+                              },
+                            ]),
+                        {
+                          id: "audio",
+                          label: t("music.audio.title"),
+                          onSelect: () => openConnections("__audio"),
+                        },
+                        ...(visibleTab === "forYou" && !pageRows.editMode
+                          ? [
+                              {
+                                id: "customize",
+                                label: t("Customize"),
+                                onSelect: () => pageRows.setEditMode(true),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  )}
+                  {!studio && (
+                    <HoverTooltip label={t("music.audio.title")} align="end">
+                      <button
+                        type="button"
+                        className="music-quick-entry"
+                        aria-label={t("music.audio.title")}
+                        onClick={() => openConnections("__audio")}
+                      >
+                        <MusicGlyph name="audio-settings" size={20} aria-hidden="true" />
+                      </button>
+                    </HoverTooltip>
+                  )}
+                  {visibleTab === "forYou" && (!studio || pageRows.editMode) && (
                     <CatalogCustomizeBar
                       editMode={pageRows.editMode}
                       hasChanges={hasPageRowChanges(pageRows.custom)}
@@ -1679,9 +1769,23 @@ function MusicViewContent({ active }: { active: boolean }) {
                   role="tabpanel"
                   aria-labelledby={musicTabButtonId(visibleTab)}
                   tabIndex={0}
-                  className="flex flex-col gap-8 outline-none"
+                  className="music-tabpanel flex flex-col gap-8 outline-none"
                 >
-                  {visibleTab === "forYou" && (
+                  {visibleTab === "forYou" && studio && appleConnected && (
+                    <StudioAppleRecent
+                      active={active}
+                      onOpen={openItem}
+                      onViewAll={() => changeTab("library")}
+                    />
+                  )}
+                  {visibleTab === "forYou" && studio && !stalled && (
+                    <StudioMusicPicks
+                      rows={data.homeRows}
+                      loading={data.homeStatus === "loading"}
+                      onOpen={openItem}
+                    />
+                  )}
+                  {visibleTab === "forYou" && !studio && (
                     <section data-scroll-anchor="hero">
                       <MusicHomeHero
                         rows={data.homeRows}
@@ -1706,15 +1810,9 @@ function MusicViewContent({ active }: { active: boolean }) {
                         onWatch={openVideo}
                         onPlay={playTrack}
                         active={active}
+                        bands={studio && !genre ? exploreBands : undefined}
                       />
-                      <MusicExploreBands
-                        recents={player.recents}
-                        liked={player.likedTracks}
-                        active={active}
-                        genre={genre}
-                        onPlay={playTrack}
-                        onOpen={openItem}
-                      />
+                      {(!studio || genre) && exploreBands}
                     </>
                   )}
                   {visibleTab === "sources" ? (
@@ -1743,6 +1841,7 @@ function MusicViewContent({ active }: { active: boolean }) {
                         onCollection={openCollection}
                         onTastes={() => openDiscovery("tastes")}
                         initialView={libraryTarget?.view}
+                        actionsSlot={librarySlot}
                         initialSpotifyKind={libraryTarget?.spotifyKind}
                         initialSpotifyPlaylistId={libraryTarget?.playlistId}
                         onSpotifyFocused={() =>
@@ -1786,6 +1885,7 @@ function MusicNotice({ notice, onDismiss }: { notice: Notice; onDismiss: () => v
     <div
       role={error ? "alert" : "status"}
       aria-live={error ? "assertive" : "polite"}
+      data-music-notice
       className={`flex items-center gap-3 rounded-md border px-4 py-2.5 text-[13px] ${
         error
           ? "border-danger/40 bg-danger/5 text-danger"
@@ -1810,7 +1910,10 @@ function MusicNotice({ notice, onDismiss }: { notice: Notice; onDismiss: () => v
 function MusicStalled({ message, onRetry }: { message: string; onRetry: () => void }) {
   const t = useT();
   return (
-    <section className="grid min-h-64 place-items-center rounded-xl border border-edge-soft bg-surface px-6 py-10 text-center">
+    <section
+      data-music-message
+      className="grid min-h-64 place-items-center rounded-xl border border-edge-soft bg-surface px-6 py-10 text-center"
+    >
       <div className="max-w-md">
         <Music2 size={26} className="mx-auto text-ink-muted" aria-hidden="true" />
         <h2 className="mt-4 font-display text-2xl text-ink">{t("music.offline.title")}</h2>

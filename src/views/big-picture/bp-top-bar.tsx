@@ -24,7 +24,7 @@ import { useHarborLogo } from "@/lib/harbor-logo";
 import { goBigPictureTab, type BigPictureTabKind } from "@/lib/big-picture";
 import type { NavItemId } from "@/chrome/nav-items";
 
-function useClock(): string {
+export function useClock(): string {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 20000);
@@ -33,7 +33,7 @@ function useClock(): string {
   return now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-type BpTab = {
+export type BpTab = {
   kind: BigPictureTabKind;
   label: string;
   icon: (active: boolean) => React.ReactNode;
@@ -194,7 +194,7 @@ const KID_TABS: BpTab[] = [
   },
 ];
 
-function visibleTabs(gate: BpTabGate): BpTab[] {
+export function visibleTabs(gate: BpTabGate): BpTab[] {
   if (gate.kid) return KID_TABS;
   const shown = TABS.filter((tab) => {
     if (tab.hiddenByAnime && gate.animeHidden) return false;
@@ -260,7 +260,7 @@ function BpTabHint({ hint }: { hint: BpHint }) {
         aria-hidden
         className="absolute left-1/2 top-[clamp(2px,0.3vh,6px)] h-[9px] w-[9px] -translate-x-1/2 rotate-45 rounded-[2px] border-s border-t border-[var(--bp-edge-2)] bg-[var(--bp-panel-2)]"
       />
-      <span className="relative block whitespace-nowrap rounded-[var(--bp-r-sm)] border border-[var(--bp-edge-2)] bg-[var(--bp-panel-2)] px-[clamp(10px,0.9vw,17px)] py-[clamp(4px,0.6vh,9px)] text-[clamp(12px,1.55vh,17px)] font-semibold text-ink shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+      <span className="relative block whitespace-nowrap rounded-[var(--bp-r-sm)] border border-[var(--bp-edge-2)] bg-[var(--bp-panel-2)] px-[clamp(10px,0.9vw,17px)] py-[clamp(4px,0.6vh,9px)] text-[clamp(13px,1.55vh,17px)] font-semibold text-ink shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
         {hint?.label ?? ""}
       </span>
     </span>
@@ -314,7 +314,7 @@ function BpShoulderHint({ label }: { label: string }) {
   return (
     <span
       aria-hidden
-      className={`hidden min-[1400px]:flex ${ITEM_HEIGHT} min-w-[clamp(44px,5vh,58px)] shrink-0 items-center justify-center rounded-[var(--bp-r-sm)] border border-[var(--bp-edge-2)] px-2 text-[clamp(11px,1.5vh,16px)] font-bold tracking-wide text-ink-muted`}
+      className={`hidden min-[1400px]:flex ${ITEM_HEIGHT} min-w-[clamp(44px,5vh,58px)] shrink-0 items-center justify-center rounded-[var(--bp-r-sm)] border border-[var(--bp-edge-2)] px-2 text-[clamp(13px,1.5vh,16px)] font-bold tracking-wide text-ink-muted`}
     >
       {label}
     </span>

@@ -1,15 +1,18 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type Dispatch,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type SetStateAction,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   Bookmark,
   BookOpen,
@@ -23,7 +26,11 @@ import {
   Highlighter,
   Languages,
   Link2,
+  List,
   Loader2,
+  Maximize,
+  Minimize,
+  NotebookPen,
   MessageSquareText,
   Moon,
   Pause,
@@ -31,6 +38,7 @@ import {
   Search,
   Settings2,
   SkipBack,
+  SlidersHorizontal,
   SkipForward,
   Sun,
   Trash2,
@@ -44,12 +52,19 @@ import {
 import { useReaderBackground } from "./reader-background";
 import { readerBackgroundStyle } from "@/components/reader-background/use-reader-background";
 import { useT } from "@/lib/i18n";
+import { harborServer } from "@/lib/server/info";
 import { copyText } from "@/lib/clipboard-text";
 import type { EBookChapter, EBookChapterContent } from "@/lib/ebook/providers";
 import { ebookTextIdentity } from "@/lib/ebook/chapter-locations";
-import { createEBookFlipPages, type EBookFlipPages } from "@/lib/ebook/book-pages";
+import {
+  createEBookFlipPages,
+  type EBookFlipPages,
+} from "@/lib/ebook/book-pages";
 import { PdfDocumentError, pdfPageCount } from "@/lib/ebook/pdf";
-import { zoomPdfView, type PdfViewSettings } from "@/lib/ebook/pdf-view-settings";
+import {
+  zoomPdfView,
+  type PdfViewSettings,
+} from "@/lib/ebook/pdf-view-settings";
 import { PdfViewToolbar } from "./pdf-view-toolbar";
 import { PdfContinuousView, type PdfScrollApi } from "./pdf-continuous-view";
 import {
@@ -75,14 +90,42 @@ import { translateEBookChapter } from "@/lib/ebook/translation";
 import { BookFlip, type BookApi } from "@/views/manga/manga-reader/book-view";
 import { useCustomFonts } from "@/lib/custom-fonts";
 import { Flag } from "@/components/flag";
+import { ChapterPicture } from "./chapter-picture";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Select } from "@/components/studio";
+import {
+  getWindowFullscreen,
+  subscribeFullscreen,
+  toggleWindowFullscreen,
+} from "@/lib/fullscreen-state";
+import {
+  StudioFlowPopover,
+  StudioReaderBottomBar,
+  StudioReaderIcon,
+  StudioReaderPanel,
+  StudioReaderPill,
+  StudioReaderRow,
+  StudioReaderSlider,
+  StudioReaderTopBar,
+  type StudioReaderKey,
+} from "./studio-reader-kit";
+import { StudioFlowSettings } from "./studio-flow-settings";
 import {
   cancelNarration,
   clearNarrationCache,
   fetchEdgeNarrationVoices,
   narrationWordCount,
+  narrationErrorText,
   synthesizeNarration,
   type EdgeNarrationVoice,
 } from "@/lib/ebook/narration";
+import {
+  narrationBudget,
+  NARRATION_PIECES_AHEAD,
+  narrationWindow,
+  type NarrationPosition,
+  type NarrationWindow,
+} from "@/lib/ebook/narration-window";
 
 type Props = {
   profile: string;
@@ -117,7 +160,9 @@ type EBookFlipLayer = {
 
 const releaseFlipPages = (pages: EBookFlipPages) => {
   releasePdfFlipbookPageUrls(pages.urls);
-  pages.urls.forEach((url) => url.startsWith("blob:") && URL.revokeObjectURL(url));
+  pages.urls.forEach(
+    (url) => url.startsWith("blob:") && URL.revokeObjectURL(url),
+  );
 };
 
 const fontFamily = {
@@ -134,6 +179,32 @@ const paper = {
   dark: { desk: "#090a0c", page: "#17181b", ink: "#e9e3d8", muted: "#8f8b84" },
   dim: { desk: "#17130f", page: "#2d261e", ink: "#eadbc5", muted: "#aa9a86" },
   light: { desk: "#c8c0b3", page: "#f4eddf", ink: "#29251f", muted: "#776f64" },
+  sepia: { desk: "#d9ccb0", page: "#f3e7cc", ink: "#3d3122", muted: "#83705a" },
+};
+
+/** Studio: the page fills the window, so desk and page share one color. */
+const studioPaper: Record<keyof typeof paper, (typeof paper)["dark"]> = {
+  dark: { desk: "#121212", page: "#121212", ink: "#e4e4e4", muted: "#8a8a8a" },
+  dim: { desk: "#2a241d", page: "#2a241d", ink: "#e9dcc6", muted: "#a8998a" },
+  light: { desk: "#ffffff", page: "#ffffff", ink: "#1b1b1b", muted: "#6e6e6e" },
+  sepia: { desk: "#f4ecd8", page: "#f4ecd8", ink: "#3b2f22", muted: "#86735d" },
+};
+
+/** The bottom bar sits on a dark gradient, so its extras use the Studio ink. */
+const studioChromeColors = {
+  desk: "#161616",
+  page: "#1f1f1f",
+  ink: "#f2f2f2",
+  muted: "#a1a1a1",
+};
+
+const darkScheme = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+const subscribeScheme = (fn: () => void) => {
+  const query = window.matchMedia?.("(prefers-color-scheme: dark)");
+  query?.addEventListener("change", fn);
+  return () => query?.removeEventListener("change", fn);
 };
 
 const inks = [
@@ -157,33 +228,151 @@ const trackerColors = [
   "#b4cfa2",
 ];
 const narrationVoices = [
-  { id: "en-US-AvaNeural", label: "Ava", tone: "American · Female", locale: "en-US" },
-  { id: "en-US-AndrewNeural", label: "Andrew", tone: "American · Male", locale: "en-US" },
-  { id: "en-US-AriaNeural", label: "Aria", tone: "American · Female", locale: "en-US" },
-  { id: "en-US-GuyNeural", label: "Guy", tone: "American · Male", locale: "en-US" },
-  { id: "en-US-JennyNeural", label: "Jenny", tone: "American · Female", locale: "en-US" },
-  { id: "en-GB-SoniaNeural", label: "Sonia", tone: "British · Female", locale: "en-GB" },
-  { id: "en-GB-RyanNeural", label: "Ryan", tone: "British · Male", locale: "en-GB" },
-  { id: "en-GB-LibbyNeural", label: "Libby", tone: "British · Female", locale: "en-GB" },
-  { id: "en-AU-NatashaNeural", label: "Natasha", tone: "Australian · Female", locale: "en-AU" },
-  { id: "en-AU-WilliamNeural", label: "William", tone: "Australian · Male", locale: "en-AU" },
-  { id: "en-CA-ClaraNeural", label: "Clara", tone: "Canadian · Female", locale: "en-CA" },
-  { id: "en-CA-LiamNeural", label: "Liam", tone: "Canadian · Male", locale: "en-CA" },
-  { id: "ar-SA-ZariyahNeural", label: "زارية", tone: "Saudi · Female", locale: "ar-SA" },
-  { id: "ar-SA-HamedNeural", label: "حامد", tone: "Saudi · Male", locale: "ar-SA" },
-  { id: "ar-EG-SalmaNeural", label: "سلمى", tone: "Egyptian · Female", locale: "ar-EG" },
-  { id: "ar-EG-ShakirNeural", label: "شاكر", tone: "Egyptian · Male", locale: "ar-EG" },
-  { id: "ar-AE-FatimaNeural", label: "فاطمة", tone: "Emirati · Female", locale: "ar-AE" },
-  { id: "ar-AE-HamdanNeural", label: "حمدان", tone: "Emirati · Male", locale: "ar-AE" },
-  { id: "ar-KW-NouraNeural", label: "نورة", tone: "Kuwaiti · Female", locale: "ar-KW" },
-  { id: "ar-KW-FahedNeural", label: "فهد", tone: "Kuwaiti · Male", locale: "ar-KW" },
+  {
+    id: "en-US-AvaNeural",
+    label: "Ava",
+    tone: "American · Female",
+    locale: "en-US",
+  },
+  {
+    id: "en-US-AndrewNeural",
+    label: "Andrew",
+    tone: "American · Male",
+    locale: "en-US",
+  },
+  {
+    id: "en-US-AriaNeural",
+    label: "Aria",
+    tone: "American · Female",
+    locale: "en-US",
+  },
+  {
+    id: "en-US-GuyNeural",
+    label: "Guy",
+    tone: "American · Male",
+    locale: "en-US",
+  },
+  {
+    id: "en-US-JennyNeural",
+    label: "Jenny",
+    tone: "American · Female",
+    locale: "en-US",
+  },
+  {
+    id: "en-GB-SoniaNeural",
+    label: "Sonia",
+    tone: "British · Female",
+    locale: "en-GB",
+  },
+  {
+    id: "en-GB-RyanNeural",
+    label: "Ryan",
+    tone: "British · Male",
+    locale: "en-GB",
+  },
+  {
+    id: "en-GB-LibbyNeural",
+    label: "Libby",
+    tone: "British · Female",
+    locale: "en-GB",
+  },
+  {
+    id: "en-AU-NatashaNeural",
+    label: "Natasha",
+    tone: "Australian · Female",
+    locale: "en-AU",
+  },
+  {
+    id: "en-AU-WilliamNeural",
+    label: "William",
+    tone: "Australian · Male",
+    locale: "en-AU",
+  },
+  {
+    id: "en-CA-ClaraNeural",
+    label: "Clara",
+    tone: "Canadian · Female",
+    locale: "en-CA",
+  },
+  {
+    id: "en-CA-LiamNeural",
+    label: "Liam",
+    tone: "Canadian · Male",
+    locale: "en-CA",
+  },
+  {
+    id: "ar-SA-ZariyahNeural",
+    label: "زارية",
+    tone: "Saudi · Female",
+    locale: "ar-SA",
+  },
+  {
+    id: "ar-SA-HamedNeural",
+    label: "حامد",
+    tone: "Saudi · Male",
+    locale: "ar-SA",
+  },
+  {
+    id: "ar-EG-SalmaNeural",
+    label: "سلمى",
+    tone: "Egyptian · Female",
+    locale: "ar-EG",
+  },
+  {
+    id: "ar-EG-ShakirNeural",
+    label: "شاكر",
+    tone: "Egyptian · Male",
+    locale: "ar-EG",
+  },
+  {
+    id: "ar-AE-FatimaNeural",
+    label: "فاطمة",
+    tone: "Emirati · Female",
+    locale: "ar-AE",
+  },
+  {
+    id: "ar-AE-HamdanNeural",
+    label: "حمدان",
+    tone: "Emirati · Male",
+    locale: "ar-AE",
+  },
+  {
+    id: "ar-KW-NouraNeural",
+    label: "نورة",
+    tone: "Kuwaiti · Female",
+    locale: "ar-KW",
+  },
+  {
+    id: "ar-KW-FahedNeural",
+    label: "فهد",
+    tone: "Kuwaiti · Male",
+    locale: "ar-KW",
+  },
 ] as const;
-type ReaderNarrationVoice = EdgeNarrationVoice & { label: string; tone: string };
-const fallbackNarrationVoices: ReaderNarrationVoice[] = narrationVoices.map((voice) => ({
-  ...voice,
-  name: voice.label,
-  gender: voice.tone.includes("Female") ? "Female" : "Male",
-}));
+type ReaderNarrationVoice = EdgeNarrationVoice & {
+  label: string;
+  tone: string;
+};
+const fallbackNarrationVoices: ReaderNarrationVoice[] = narrationVoices.map(
+  (voice) => ({
+    ...voice,
+    name: voice.label,
+    gender: voice.tone.includes("Female") ? "Female" : "Male",
+  }),
+);
+
+/** Harbor Server runs in a browser, so books are read by the voices of the device showing it. */
+const deviceNarration = () => Boolean(harborServer());
+const deviceVoice = (id: string) =>
+  window.speechSynthesis?.getVoices().find((voice) => voice.voiceURI === id);
+/** The chosen voice, or else the device's usual one, best in the reader's own language. */
+const usableDeviceVoice = (voices: ReaderNarrationVoice[], id: string) =>
+  voices.find((voice) => voice.id === id) ??
+  voices.find((voice) => deviceVoice(voice.id)?.default) ??
+  voices.find((voice) => voice.locale === navigator.language) ??
+  voices[0];
+const voiceDetail = (voice: ReaderNarrationVoice) =>
+  [voice.locale, voice.gender].filter(Boolean).join(" · ");
 
 const VOICE_SAMPLE_TEXT: Record<string, string> = {
   ar: "مرحباً، هذا نموذج قصير لاختبار نبرة الصوت ووضوح القراءة في هاربور.",
@@ -201,7 +390,8 @@ const VOICE_SAMPLE_TEXT: Record<string, string> = {
   tr: "Harbor'a hoş geldiniz. Bu kısa örnek ses tonunu ve okuma netliğini karşılaştırır.",
 };
 const VOICE_SAMPLE_BY_LOCALE: Record<string, string> = {
-  "ar-SA": "هلا والله، كيف حالك؟ إن شاء الله أمورك طيبة. هذا صوت تجريبي من هاربور.",
+  "ar-SA":
+    "هلا والله، كيف حالك؟ إن شاء الله أمورك طيبة. هذا صوت تجريبي من هاربور.",
   "ar-EG": "أهلاً وسهلاً، إزيّك؟ النهارده هنجرب الصوت ده ونشوف وضوحه ونبرته.",
   "ar-AE": "مرحبا الساع، شحالك؟ عساك بخير. خلّنا نجرّب هالصوت ونسمع نبرته.",
   "ar-KW": "هلا والله، شلونك؟ عساك بخير. خلّنا نسمع هالصوت ونجرب نبرته.",
@@ -211,7 +401,8 @@ const VOICE_SAMPLE_BY_LOCALE: Record<string, string> = {
   "ar-JO": "أهلاً وسهلاً، كيفك؟ إن شاء الله تمام. خلّينا نجرّب هالصوت ونسمع نبرته.",
   "ar-LB": "أهلا وسهلا، كيفك اليوم؟ خلّينا نجرّب هالصوت ونسمع نبرته ووضوحه.",
   "ar-LY": "أهلاً بيك، شن حالك؟ إن شاء الله تمام. خلّينا نجربوا الصوت هذا.",
-  "ar-MA": "مرحبا، كيداير؟ لاباس عليك؟ اليوم غادي نجربو هاد الصوت ونسمعو النبرة ديالو.",
+  "ar-MA":
+    "مرحبا، كيداير؟ لاباس عليك؟ اليوم غادي نجربو هاد الصوت ونسمعو النبرة ديالو.",
   "ar-OM": "مرحبا، كيف حالك؟ عساك طيب. خلّنا نجرّب هذا الصوت ونسمع نبرته.",
   "ar-QA": "مرحبا، شلونك؟ عساك بخير. خلّنا نجرّب هالصوت ونسمع نبرته بوضوح.",
   "ar-SY": "أهلاً وسهلاً، شلونك اليوم؟ خلّينا نجرّب هالصوت ونسمع نبرته.",
@@ -242,7 +433,15 @@ function VoicePicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
-  const selected = voices.find((voice) => voice.id === value) ?? fallbackNarrationVoices[0];
+  const menu = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{
+    left: number;
+    bottom: number;
+    width: number;
+    listHeight: number;
+  } | null>(null);
+  const selected =
+    voices.find((voice) => voice.id === value) ?? fallbackNarrationVoices[0];
   const selectedLanguage = selected.locale.split("-")[0].toLocaleLowerCase();
   const [activeLanguage, setActiveLanguage] = useState(selectedLanguage);
   const languageGroups = useMemo(() => {
@@ -253,7 +452,9 @@ function VoicePicker({
       group.push(voice);
       groups.set(code, group);
     }
-    const displayNames = new Intl.DisplayNames([navigator.language || "en"], { type: "language" });
+    const displayNames = new Intl.DisplayNames([navigator.language || "en"], {
+      type: "language",
+    });
     return [...groups.entries()]
       .map(([code, items]) => ({
         code,
@@ -267,10 +468,12 @@ function VoicePicker({
       });
   }, [selectedLanguage, voices]);
   const selectedLanguageName =
-    languageGroups.find((group) => group.code === selectedLanguage)?.name ?? selectedLanguage;
+    languageGroups.find((group) => group.code === selectedLanguage)?.name ??
+    selectedLanguage;
   const filtered = useMemo(() => {
     const languageVoices =
-      languageGroups.find((group) => group.code === activeLanguage)?.voices ?? voices;
+      languageGroups.find((group) => group.code === activeLanguage)?.voices ??
+      voices;
     const needle = query.trim().toLocaleLowerCase();
     if (!needle) return languageVoices;
     return languageVoices.filter((voice) =>
@@ -283,10 +486,48 @@ function VoicePicker({
   useEffect(() => {
     if (!open) return;
     const close = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!root.current?.contains(target) && !menu.current?.contains(target))
+        setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setOpen(false);
     };
     window.addEventListener("pointerdown", close);
-    return () => window.removeEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
+  // The button sits near the window's edge, so the menu is placed by hand and
+  // kept inside the window instead of hanging off the button.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const button = root.current?.getBoundingClientRect();
+      if (!button) return;
+      const edge = 12;
+      const width = Math.min(520, window.innerWidth - edge * 2);
+      const centered = button.left + button.width / 2 - width / 2;
+      setPlace({
+        left: Math.max(
+          edge,
+          Math.min(centered, window.innerWidth - width - edge),
+        ),
+        bottom: window.innerHeight - button.top + 10,
+        width,
+        // Room above the button, less the search box and padding.
+        listHeight: Math.max(120, Math.min(310, button.top - 10 - edge - 68)),
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, [open]);
 
   useEffect(() => {
@@ -303,20 +544,27 @@ function VoicePicker({
         onClick={() => setOpen((current) => !current)}
         className="flex h-10 min-w-[168px] max-w-[220px] items-center gap-2 rounded-xl border px-2.5 text-start transition hover:border-accent/60 hover:bg-white/[.04] disabled:cursor-wait disabled:opacity-50"
         style={{ borderColor: `${colors.muted}45` }}
-        title={t("Choose an Edge TTS voice before generating audio")}
+        title={
+          deviceNarration()
+            ? undefined
+            : t("Choose an Edge TTS voice before generating audio")
+        }
       >
         <span className="grid h-7 w-8 shrink-0 place-items-center rounded-lg bg-white/[.04]">
           <Flag language={selectedLanguageName} size="sm" showLabel={false} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-semibold" style={{ color: colors.ink }}>
+          <span
+            className="block truncate text-xs font-semibold"
+            style={{ color: colors.ink }}
+          >
             {selected.label}
           </span>
           <span
             className="block truncate text-[9px] uppercase tracking-[.12em]"
             style={{ color: colors.muted }}
           >
-            {selected.locale} · {selected.gender}
+            {voiceDetail(selected)}
           </span>
         </span>
         <ChevronDown
@@ -324,132 +572,160 @@ function VoicePicker({
           className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && (
-        <div
-          className="absolute bottom-[calc(100%+10px)] start-0 z-[140] w-[520px] overflow-hidden rounded-2xl border bg-[#111214]/[.98] p-2 shadow-2xl backdrop-blur-xl"
-          style={{ borderColor: `${colors.muted}38` }}
-        >
+      {open &&
+        place &&
+        createPortal(
           <div
-            className="mb-2 flex items-center gap-2 rounded-xl border bg-black/20 px-3"
-            style={{ borderColor: `${colors.muted}30` }}
+            ref={menu}
+            data-voice-menu
+            className="fixed z-[140] overflow-hidden rounded-2xl border bg-[#111214]/[.98] p-2 text-white shadow-2xl backdrop-blur-xl"
+            style={{
+              borderColor: `${colors.muted}38`,
+              left: place.left,
+              bottom: place.bottom,
+              width: place.width,
+            }}
+            onClick={(event) => event.stopPropagation()}
+            onMouseUp={(event) => event.stopPropagation()}
           >
-            <Search size={14} style={{ color: colors.muted }} />
-            <input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("Search {language}", {
-                language:
-                  languageGroups.find((group) => group.code === activeLanguage)?.name ??
-                  t("voices"),
-              })}
-              className="h-10 min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
-            />
-            <span className="text-[10px] tabular-nums text-white/35">{filtered.length}</span>
-          </div>
-          <div className="grid min-h-[280px] grid-cols-[158px_minmax(0,1fr)] gap-2">
-            <nav
-              aria-label={t("Voice languages")}
-              className="max-h-[310px] space-y-1 overflow-y-auto overscroll-contain border-e border-white/[.07] pe-2"
-            >
-              <div className="mb-1 flex items-center gap-2 px-2 py-1 text-[9px] font-bold uppercase tracking-[.17em] text-white/30">
-                <Languages size={12} /> {t("Language")}
-              </div>
-              {languageGroups.map((group) => {
-                const active = group.code === activeLanguage;
-                return (
-                  <button
-                    key={group.code}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setActiveLanguage(group.code);
-                      setQuery("");
-                    }}
-                    className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-start transition ${active ? "bg-accent/15 text-accent" : "text-white/60 hover:bg-white/[.05] hover:text-white"}`}
-                  >
-                    <span className="grid h-7 w-8 shrink-0 place-items-center rounded-lg bg-white/[.05]">
-                      <Flag language={group.name} size="sm" showLabel={false} />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
-                      {group.name}
-                    </span>
-                    <span className="text-[9px] tabular-nums opacity-45">
-                      {group.voices.length}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
             <div
-              role="listbox"
-              aria-label={t("{language} voices", {
-                language:
-                  languageGroups.find((group) => group.code === activeLanguage)?.name ?? "Edge TTS",
-              })}
-              className="max-h-[310px] space-y-1 overflow-y-auto overscroll-contain pe-1"
+              className="mb-2 flex items-center gap-2 rounded-xl border bg-black/20 px-3"
+              style={{ borderColor: `${colors.muted}30` }}
             >
-              {filtered.map((voice) => {
-                const active = voice.id === value;
-                const previewing = previewingVoice === voice.id;
-                return (
-                  <div
-                    key={voice.id}
-                    role="option"
-                    aria-selected={active}
-                    className={`flex w-full items-center gap-1 rounded-xl pe-1 transition ${active ? "bg-accent/15 text-accent" : "text-white/85 hover:bg-white/[.06]"}`}
-                  >
+              <Search size={14} style={{ color: colors.muted }} />
+              <input
+                autoFocus
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t("Search {language}", {
+                  language:
+                    languageGroups.find(
+                      (group) => group.code === activeLanguage,
+                    )?.name ?? t("voices"),
+                })}
+                className="h-10 min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
+              />
+              <span className="text-[10px] tabular-nums text-white/35">
+                {filtered.length}
+              </span>
+            </div>
+            <div
+              className="grid grid-cols-[158px_minmax(0,1fr)] gap-2"
+              style={{ height: place.listHeight }}
+            >
+              <nav
+                aria-label={t("Voice languages")}
+                className="min-h-0 space-y-1 overflow-y-auto overscroll-contain border-e border-white/[.07] pe-2"
+              >
+                <div className="mb-1 flex items-center gap-2 px-2 py-1 text-[9px] font-bold uppercase tracking-[.17em] text-white/30">
+                  <Languages size={12} /> {t("Language")}
+                </div>
+                {languageGroups.map((group) => {
+                  const active = group.code === activeLanguage;
+                  return (
                     <button
+                      key={group.code}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
-                        onChange(voice.id);
-                        setOpen(false);
+                        setActiveLanguage(group.code);
                         setQuery("");
                       }}
-                      className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-start"
+                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-start transition ${active ? "bg-accent/15 text-accent" : "text-white/60 hover:bg-white/[.05] hover:text-white"}`}
                     >
-                      <span className="grid h-8 min-w-10 shrink-0 place-items-center rounded-lg bg-white/[.05] px-1.5 text-[9px] font-bold uppercase">
-                        {voice.locale}
+                      <span className="grid h-7 w-8 shrink-0 place-items-center rounded-lg bg-white/[.05]">
+                        <Flag
+                          language={group.name}
+                          size="sm"
+                          showLabel={false}
+                        />
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold">{voice.label}</span>
-                        <span className="mt-0.5 block truncate text-[10px] text-white/40">
-                          {voice.locale} · {voice.gender}
+                      <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
+                        {group.name}
+                      </span>
+                      <span className="text-[9px] tabular-nums opacity-45">
+                        {group.voices.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+              <div
+                role="listbox"
+                aria-label={t("{language} voices", {
+                  language:
+                    languageGroups.find(
+                      (group) => group.code === activeLanguage,
+                    )?.name ?? "Edge TTS",
+                })}
+                className="min-h-0 space-y-1 overflow-y-auto overscroll-contain pe-1"
+              >
+                {filtered.map((voice) => {
+                  const active = voice.id === value;
+                  const previewing = previewingVoice === voice.id;
+                  return (
+                    <div
+                      key={voice.id}
+                      role="option"
+                      aria-selected={active}
+                      className={`flex w-full items-center gap-1 rounded-xl pe-1 transition ${active ? "bg-accent/15 text-accent" : "text-white/85 hover:bg-white/[.06]"}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChange(voice.id);
+                          setOpen(false);
+                          setQuery("");
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-start"
+                      >
+                        <span className="grid h-8 min-w-10 shrink-0 place-items-center rounded-lg bg-white/[.05] px-1.5 text-[9px] font-bold uppercase">
+                          {voice.locale}
                         </span>
-                      </span>
-                      {active && <Check size={15} className="shrink-0" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onPreview(voice)}
-                      aria-label={
-                        previewing
-                          ? t("Stop {voice} sample", { voice: voice.label })
-                          : t("Play {voice} sample", { voice: voice.label })
-                      }
-                      title={previewing ? t("Stop sample") : t("Test this voice")}
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${previewing ? "bg-accent text-black" : "bg-white/[.05] text-white/55 hover:bg-white/[.1] hover:text-white"}`}
-                    >
-                      {previewing && previewLoading ? (
-                        <Loader2 size={13} className="animate-spin" />
-                      ) : previewing ? (
-                        <X size={13} strokeWidth={2.5} />
-                      ) : (
-                        <Play size={12} fill="currentColor" />
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-              {!filtered.length && (
-                <p className="px-3 py-8 text-center text-xs text-white/40">
-                  {t("No matching voices")}
-                </p>
-              )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-semibold">
+                            {voice.label}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10px] text-white/40">
+                            {voiceDetail(voice)}
+                          </span>
+                        </span>
+                        {active && <Check size={15} className="shrink-0" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPreview(voice)}
+                        aria-label={
+                          previewing
+                            ? t("Stop {voice} sample", { voice: voice.label })
+                            : t("Play {voice} sample", { voice: voice.label })
+                        }
+                        title={
+                          previewing ? t("Stop sample") : t("Test this voice")
+                        }
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${previewing ? "bg-accent text-black" : "bg-white/[.05] text-white/55 hover:bg-white/[.1] hover:text-white"}`}
+                      >
+                        {previewing && previewLoading ? (
+                          <Loader2 size={13} className="animate-spin" />
+                        ) : previewing ? (
+                          <X size={13} strokeWidth={2.5} />
+                        ) : (
+                          <Play size={12} fill="currentColor" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+                {!filtered.length && (
+                  <p className="px-3 py-8 text-center text-xs text-white/40">
+                    {t("No matching voices")}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -466,7 +742,8 @@ const trackerRect = (rect: DOMRect) => ({
   height: rect.height + 4,
 });
 const marks = /[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g;
-const stripMarks = (value: string) => value.normalize("NFD").replace(marks, "").toLocaleLowerCase();
+const stripMarks = (value: string) =>
+  value.normalize("NFD").replace(marks, "").toLocaleLowerCase();
 const textDirection = (text: string, fallback: "ltr" | "rtl") => {
   const rtl = text.match(/[\u0600-\u06ff\u0750-\u077f]/g)?.length ?? 0;
   const ltr = text.match(/[A-Za-z]/g)?.length ?? 0;
@@ -488,8 +765,20 @@ const pageForParagraph = (starts: number[], target: number) => {
 function TranslationSpinner() {
   return (
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" opacity=".2" />
-      <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        opacity=".2"
+      />
+      <path
+        d="M12 3a9 9 0 0 1 9 9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      >
         <animateTransform
           attributeName="transform"
           type="rotate"
@@ -522,7 +811,11 @@ const referenceRanges = (text: string, phrase: string) => {
     const bounded =
       (!word.test(needle[0]) || !word.test(normalized[start - 1] ?? "")) &&
       (!word.test(needle.at(-1) ?? "") || !word.test(normalized[end] ?? ""));
-    if (bounded) matches.push({ start: offsets[start] ?? 0, end: offsets[end] ?? text.length });
+    if (bounded)
+      matches.push({
+        start: offsets[start] ?? 0,
+        end: offsets[end] ?? text.length,
+      });
     start = end;
   }
   return matches;
@@ -562,7 +855,9 @@ export function PdfPageView({
   const host = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(800);
-  const [availableHeight, setAvailableHeight] = useState(() => window.innerHeight);
+  const [availableHeight, setAvailableHeight] = useState(
+    () => window.innerHeight,
+  );
   const { fit, zoom } = view;
   const [scale, setScale] = useState(1);
 
@@ -588,24 +883,38 @@ export function PdfPageView({
     if (!node) return;
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.altKey) return;
-      if (!(event.target instanceof Node) || !node.contains(event.target)) return;
+      if (!(event.target instanceof Node) || !node.contains(event.target))
+        return;
       // WebView2 performs its own page zoom if Ctrl+wheel reaches the default
       // handler. Capture it before other window listeners and WebView zoom.
       event.preventDefault();
       event.stopImmediatePropagation();
-      onViewChange((value) => zoomPdfView(value, event.deltaY < 0 ? 0.1 : -0.1));
+      onViewChange((value) =>
+        zoomPdfView(value, event.deltaY < 0 ? 0.1 : -0.1),
+      );
     };
-    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    return () => window.removeEventListener("wheel", onWheel, { capture: true });
+    window.addEventListener("wheel", onWheel, {
+      capture: true,
+      passive: false,
+    });
+    return () =>
+      window.removeEventListener("wheel", onWheel, { capture: true });
   }, [onViewChange]);
 
-  const aspect = pdf.width > 0 && pdf.height > 0 ? pdf.width / pdf.height : 0.75;
-  const pageWidth = Math.min(availableWidth, Math.max(280, availableHeight - 360) * aspect);
-  const width = Math.round((fit === "page" ? pageWidth : availableWidth) * zoom);
+  const aspect =
+    pdf.width > 0 && pdf.height > 0 ? pdf.width / pdf.height : 0.75;
+  const pageWidth = Math.min(
+    availableWidth,
+    Math.max(280, availableHeight - 360) * aspect,
+  );
+  const width = Math.round(
+    (fit === "page" ? pageWidth : availableWidth) * zoom,
+  );
   useEffect(() => {
     const node = root.current;
     if (!node || pdf.width <= 0) return;
-    const update = () => setScale(node.getBoundingClientRect().width / pdf.width);
+    const update = () =>
+      setScale(node.getBoundingClientRect().width / pdf.width);
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
@@ -618,11 +927,17 @@ export function PdfPageView({
       data-pdf-page-view
       className="mx-auto flex w-full min-w-0 flex-col items-center gap-4"
     >
-      <PdfViewToolbar view={view} onViewChange={onViewChange} visible={chromeVisible} />
+      <PdfViewToolbar
+        view={view}
+        onViewChange={onViewChange}
+        visible={chromeVisible}
+      />
       <div data-pdf-viewport className="w-full min-w-0 overflow-x-auto pb-6">
         <div
           className="flex w-full"
-          style={{ justifyContent: width > availableWidth ? "flex-start" : "center" }}
+          style={{
+            justifyContent: width > availableWidth ? "flex-start" : "center",
+          }}
         >
           <div
             ref={root}
@@ -630,7 +945,12 @@ export function PdfPageView({
             className="relative shrink-0 bg-white shadow-[0_18px_65px_rgba(0,0,0,.38)]"
             style={{ width: `${width}px` }}
           >
-            <img src={image} alt="" className="block h-auto w-full" draggable={false} />
+            <img
+              src={image}
+              alt=""
+              className="block h-auto w-full"
+              draggable={false}
+            />
             {pdf.textLayer && (
               <div
                 className="pdf-text-layer"
@@ -670,15 +990,40 @@ export function HarborReader({
   };
   const readerBackground = useReaderBackground();
   const [prefs, setPrefs] = useState<EBookReaderPrefs>(loadEBookReaderPrefs);
-  const [availableNarrationVoices, setAvailableNarrationVoices] =
-    useState<ReaderNarrationVoice[]>(fallbackNarrationVoices);
-  const [panel, setPanel] = useState<"settings" | "search" | "bookmarks" | "annotations" | null>(
-    null,
-  );
+  const studio = useIsStudio();
+  const studioChromeHover = useRef(false);
+  const [availableNarrationVoices, setAvailableNarrationVoices] = useState<
+    ReaderNarrationVoice[]
+  >(() => (deviceNarration() ? [] : fallbackNarrationVoices));
+  // Some browsers have no voices at all, and then there is nothing to offer.
+  const canReadAloud =
+    !deviceNarration() || availableNarrationVoices.length > 0;
+  const [panel, setPanel] = useState<
+    "settings" | "search" | "bookmarks" | "annotations" | null
+  >(null);
   const [chaptersOpen, setChaptersOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
+    if (deviceNarration()) {
+      const speech = window.speechSynthesis;
+      if (!speech) return;
+      // Browsers hand over their voices late, and say so with this event.
+      const list = () =>
+        setAvailableNarrationVoices(
+          speech.getVoices().map((voice) => ({
+            id: voice.voiceURI,
+            locale: voice.lang.replace("_", "-"),
+            gender: "",
+            name: voice.name,
+            label: voice.name.replace(/^(Microsoft|Google)\s+/i, ""),
+            tone: voice.lang,
+          })),
+        );
+      list();
+      speech.addEventListener?.("voiceschanged", list);
+      return () => speech.removeEventListener?.("voiceschanged", list);
+    }
     void fetchEdgeNarrationVoices()
       .then((voices) => {
         if (!active || !voices.length) return;
@@ -686,12 +1031,15 @@ export function HarborReader({
           voices
             .map((voice) => ({
               ...voice,
-              label: voice.name.replace(/^Microsoft\s+/i, "").replace(/\s+Online.*$/i, ""),
+              label: voice.name
+                .replace(/^Microsoft\s+/i, "")
+                .replace(/\s+Online.*$/i, ""),
               tone: `${voice.locale} · ${voice.gender}`,
             }))
             .sort(
               (left, right) =>
-                left.locale.localeCompare(right.locale) || left.label.localeCompare(right.label),
+                left.locale.localeCompare(right.locale) ||
+                left.label.localeCompare(right.label),
             ),
         );
       })
@@ -702,13 +1050,22 @@ export function HarborReader({
   }, []);
   const [volumeMenuOpen, setVolumeMenuOpen] = useState(false);
   const currentVolume =
-    volumes.find((volume) => volume.chapters.some((item) => item.id === chapter.id)) ?? volumes[0];
-  const [sidebarVolume, setSidebarVolume] = useState(currentVolume?.volume ?? "");
-  const shownVolume = volumes.find((volume) => volume.volume === sidebarVolume) ?? currentVolume;
+    volumes.find((volume) =>
+      volume.chapters.some((item) => item.id === chapter.id),
+    ) ?? volumes[0];
+  const [sidebarVolume, setSidebarVolume] = useState(
+    currentVolume?.volume ?? "",
+  );
+  const shownVolume =
+    volumes.find((volume) => volume.volume === sidebarVolume) ?? currentVolume;
   const shownChapters = shownVolume?.chapters ?? [];
-  const bookChapters = useMemo(() => volumes.flatMap((volume) => volume.chapters), [volumes]);
+  const bookChapters = useMemo(
+    () => volumes.flatMap((volume) => volume.chapters),
+    [volumes],
+  );
   const chapterIndex = bookChapters.findIndex((item) => item.id === chapter.id);
-  const firstPosition = chapterIndex >= 0 ? chapterIndex : (chapter.position ?? -1);
+  const firstPosition =
+    chapterIndex >= 0 ? chapterIndex : (chapter.position ?? -1);
 
   const [query, setQuery] = useState("");
   const [showFutureResults, setShowFutureResults] = useState(false);
@@ -727,17 +1084,24 @@ export function HarborReader({
   const voicePreviewRequestId = useRef("");
   const voicePreviewRun = useRef(0);
   const [voicePreviewId, setVoicePreviewId] = useState("");
+  // A voice sample stops the reading; picking a voice then carries on.
+  const readingBeforePreview = useRef(false);
   const [voicePreviewLoading, setVoicePreviewLoading] = useState(false);
   const narrationRun = useRef(0);
   const narrationRequestId = useRef("");
   const narrationLine = useRef(-1);
   const narrationStep = useRef(0);
-  const narrationAhead = useRef<{
-    start: number;
-    end: number;
-    voice: string;
-    promise: ReturnType<typeof synthesizeNarration>;
-  } | null>(null);
+  /** The next pieces being prepared, in reading order. */
+  const narrationAhead = useRef<
+    Array<{
+      start: NarrationPosition;
+      window: NarrationWindow;
+      voice: string;
+      requestId: string;
+      percent: number;
+      promise: ReturnType<typeof synthesizeNarration>;
+    }>
+  >([]);
   const [readerText, setReaderText] = useState(content.text ?? "");
   const originalTitle = chapter.title || bookTitle;
   const pdfPage = Boolean(content.pdf);
@@ -749,7 +1113,8 @@ export function HarborReader({
     () => (pdfPage ? pdfChapterSource(chapter.id) : null),
     [pdfPage, chapter.id],
   );
-  const readingMode = pdfSource && prefs.pdfContinuous ? "continuous" : prefs.mode;
+  const readingMode =
+    pdfSource && prefs.pdfContinuous ? "continuous" : prefs.mode;
   const [scrollPage, setScrollPage] = useState(pdfSource?.page ?? 1);
   const pdfChapters = useMemo(() => {
     const pages = new Map<number, EBookChapter>();
@@ -767,15 +1132,21 @@ export function HarborReader({
   const [scrollCount, setScrollCount] = useState(knownPdfCount);
   const pdfScrollApi = useRef<PdfScrollApi>(null);
   const activeChapter =
-    readingMode === "continuous" ? (pdfChapters.get(scrollPage) ?? chapter) : chapter;
+    readingMode === "continuous"
+      ? (pdfChapters.get(scrollPage) ?? chapter)
+      : chapter;
   const activeChapterIndex =
     readingMode === "continuous"
       ? bookChapters.findIndex((item) => item.id === activeChapter.id)
       : chapterIndex;
-  const activePosition = activeChapterIndex >= 0 ? activeChapterIndex : firstPosition;
-  const previousChapter = activePosition > 0 ? bookChapters[activePosition - 1] : undefined;
+  const activePosition =
+    activeChapterIndex >= 0 ? activeChapterIndex : firstPosition;
+  const previousChapter =
+    activePosition > 0 ? bookChapters[activePosition - 1] : undefined;
   const nextChapter = activeChapter.legacyNext
-    ? bookChapters.find((item) => item.id === activeChapter.legacyNext?.chapterId)
+    ? bookChapters.find(
+        (item) => item.id === activeChapter.legacyNext?.chapterId,
+      )
     : activeChapterIndex >= 0
       ? bookChapters[activeChapterIndex + 1]
       : undefined;
@@ -784,25 +1155,36 @@ export function HarborReader({
     setScrollCount(count);
     if (!pdfSource) return;
     const item = pdfChapters.get(page);
-    const index = item ? bookChapters.findIndex((value) => value.id === item.id) : -1;
+    const index = item
+      ? bookChapters.findIndex((value) => value.id === item.id)
+      : -1;
     saveEBookResume(profile, bookId, {
       chapterId: item?.id ?? JSON.stringify([pdfSource.path, "pdf:" + page]),
       chapterTitle: item?.title ?? "Page " + page,
       chapterLabel: item?.chapter,
       volumeLabel:
         item?.volumeTitle ||
-        (item?.volume ? t("Volume {volume}", { volume: item.volume }) : undefined),
+        (item?.volume
+          ? t("Volume {volume}", { volume: item.volume })
+          : undefined),
       chapterProgress: 100,
       bookProgress: Math.round(
         (index >= 0 ? (index + 1) / bookChapters.length : page / count) * 100,
       ),
-      ...(index >= 0 ? { chapterIndex: index, totalChapters: bookChapters.length } : {}),
+      ...(index >= 0
+        ? { chapterIndex: index, totalChapters: bookChapters.length }
+        : {}),
     });
   };
-  const [readerTitle, setReaderTitle] = useState(content.translatedTitle ?? originalTitle);
+  const [readerTitle, setReaderTitle] = useState(
+    content.translatedTitle ?? originalTitle,
+  );
   const [translation, setTranslation] = useState(() =>
     content.translated
-      ? { title: content.translatedTitle ?? originalTitle, text: content.text ?? "" }
+      ? {
+          title: content.translatedTitle ?? originalTitle,
+          text: content.text ?? "",
+        }
       : null,
   );
   const [showOriginal, setShowOriginal] = useState(false);
@@ -817,8 +1199,12 @@ export function HarborReader({
   const [pdfChromeManuallyHidden, setPdfChromeManuallyHidden] = useState(false);
   const chromeVisible = chrome && !(pdfPage && pdfChromeManuallyHidden);
   const pdfTap = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [bookmarks, setBookmarks] = useState(() => loadEBookBookmarks(profile, bookId));
-  const [annotations, setAnnotations] = useState(() => loadEBookAnnotations(profile, bookId));
+  const [bookmarks, setBookmarks] = useState(() =>
+    loadEBookBookmarks(profile, bookId),
+  );
+  const [annotations, setAnnotations] = useState(() =>
+    loadEBookAnnotations(profile, bookId),
+  );
   const [selection, setSelection] = useState<ReaderSelection | null>(null);
   const [editing, setEditing] = useState<EBookAnnotation | null>(null);
   const [trace, setTrace] = useState<{
@@ -835,23 +1221,33 @@ export function HarborReader({
   const smartTarget = useRef<number | null>(null);
   const chromeTimer = useRef<number | undefined>(undefined);
   const traceFrame = useRef(0);
+  const traceShown = useRef(false);
+  traceShown.current = trace !== null;
   const traceY = useRef<number | null>(null);
   const annotationHoverTimer = useRef<number | undefined>(undefined);
   const annotationHideTimer = useRef<number | undefined>(undefined);
   const bookApi = useRef<BookApi | null>(null);
-  const [flipPages, setFlipPages] = useState<EBookFlipPages>({ urls: [], paragraphStarts: [] });
+  const [flipPages, setFlipPages] = useState<EBookFlipPages>({
+    urls: [],
+    paragraphStarts: [],
+  });
   const flipPagesRef = useRef<EBookFlipPages>(flipPages);
   const [flipLayers, setFlipLayers] = useState<EBookFlipLayer[]>([]);
   const flipLayersRef = useRef<EBookFlipLayer[]>([]);
   const flipLayerSequence = useRef(0);
-  const [activeFlipLayerId, setActiveFlipLayerId] = useState<number | null>(null);
+  const [activeFlipLayerId, setActiveFlipLayerId] = useState<number | null>(
+    null,
+  );
   const activeFlipLayerIdRef = useRef<number | null>(null);
   const [flipFailed, setFlipFailed] = useState(false);
   const flipLayerRetireTimer = useRef<number | undefined>(undefined);
   const flipGeneration = useRef(0);
   const [flipPage, setFlipPage] = useState(0);
   const progressId = `${chapter.id}:harbor`;
-  const textIdentity = useMemo(() => ebookTextIdentity(readerText), [readerText]);
+  const textIdentity = useMemo(
+    () => ebookTextIdentity(readerText),
+    [readerText],
+  );
   const paragraphs = useMemo(
     () =>
       pdfPage
@@ -871,7 +1267,9 @@ export function HarborReader({
   const paragraphProgress = pdfPage ? 1 : Math.max(1, paragraphs.length);
   const resumeVolumeLabel =
     chapter.volumeTitle ||
-    (chapter.volume ? t("Volume {volume}", { volume: chapter.volume }) : undefined);
+    (chapter.volume
+      ? t("Volume {volume}", { volume: chapter.volume })
+      : undefined);
   const persistReadingPosition = useCallback(
     (line: number) => {
       if (
@@ -883,7 +1281,9 @@ export function HarborReader({
         return;
       const safeLine = Math.max(0, Math.min(paragraphs.length - 1, line));
       const chapterProgress =
-        paragraphs.length <= 1 ? 100 : Math.round((safeLine / (paragraphs.length - 1)) * 100);
+        paragraphs.length <= 1
+          ? 100
+          : Math.round((safeLine / (paragraphs.length - 1)) * 100);
       const bookProgress = Math.round(
         ((chapterIndex + chapterProgress / 100) / bookChapters.length) * 100,
       );
@@ -913,9 +1313,28 @@ export function HarborReader({
       readingMode,
     ],
   );
-  const colors = paper[prefs.background];
+  const systemDark = useSyncExternalStore(
+    subscribeScheme,
+    darkScheme,
+    () => true,
+  );
+  const fullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    getWindowFullscreen,
+    () => false,
+  );
+  const resolvedBackground =
+    prefs.background === "system"
+      ? systemDark
+        ? "dark"
+        : "light"
+      : prefs.background;
+  const colors =
+    (studio ? studioPaper : paper)[resolvedBackground] ?? paper.dark;
   const effectiveDirection =
-    prefs.direction === "auto" ? textDirection(readerText, direction) : prefs.direction;
+    prefs.direction === "auto"
+      ? textDirection(readerText, direction)
+      : prefs.direction;
 
   const replaceFlipPages = useCallback(
     (
@@ -925,7 +1344,8 @@ export function HarborReader({
       resumePage?: number,
       pageAspectRatio?: number,
     ) => {
-      const page = resumePage ?? pageForParagraph(next.paragraphStarts, targetParagraph);
+      const page =
+        resumePage ?? pageForParagraph(next.paragraphStarts, targetParagraph);
       const layer: EBookFlipLayer = {
         id: ++flipLayerSequence.current,
         pages: next,
@@ -1006,7 +1426,11 @@ export function HarborReader({
         // Keep only lightweight page identifiers; PDF textures are rendered on demand.
         void pdfPageCount(pdfSource.path, controller.signal)
           .then((count) => {
-            if (controller.signal.aborted || generation !== flipGeneration.current) return;
+            if (
+              controller.signal.aborted ||
+              generation !== flipGeneration.current
+            )
+              return;
             const urls = createPdfFlipbookPageUrls(pdfSource.path, count);
             replaceFlipPages(
               { urls, paragraphStarts: urls.map(() => 0) },
@@ -1036,7 +1460,9 @@ export function HarborReader({
     }
     const active = flipPagesRef.current;
     const saved = loadEBookProgress(profile, bookId, progressId);
-    const targetParagraph = active.urls.length ? Math.max(0, tracedLine.current) : saved;
+    const targetParagraph = active.urls.length
+      ? Math.max(0, tracedLine.current)
+      : saved;
     const timer = window.setTimeout(
       () => {
         void createEBookFlipPages({
@@ -1054,8 +1480,13 @@ export function HarborReader({
           signal: controller.signal,
         })
           .then((next) => {
-            if (controller.signal.aborted || generation !== flipGeneration.current) {
-              next.urls.forEach((url) => url.startsWith("blob:") && URL.revokeObjectURL(url));
+            if (
+              controller.signal.aborted ||
+              generation !== flipGeneration.current
+            ) {
+              next.urls.forEach(
+                (url) => url.startsWith("blob:") && URL.revokeObjectURL(url),
+              );
               return;
             }
             replaceFlipPages(next, targetParagraph, {
@@ -1064,7 +1495,10 @@ export function HarborReader({
             });
           })
           .catch((error) => {
-            if (!(error instanceof DOMException) || error.name !== "AbortError") {
+            if (
+              !(error instanceof DOMException) ||
+              error.name !== "AbortError"
+            ) {
               console.warn("[ebook/book-pages]", error);
               if (generation === flipGeneration.current) setFlipFailed(true);
             }
@@ -1105,14 +1539,22 @@ export function HarborReader({
     setReaderTitle(content.translatedTitle ?? originalTitle);
     setTranslation(
       content.translated
-        ? { title: content.translatedTitle ?? originalTitle, text: content.text ?? "" }
+        ? {
+            title: content.translatedTitle ?? originalTitle,
+            text: content.text ?? "",
+          }
         : null,
     );
     setShowOriginal(false);
     setTranslated(Boolean(content.translated));
     setTranslationError("");
     setTranslationProgress({ percent: 0, etaMs: null });
-  }, [content.text, content.translated, content.translatedTitle, originalTitle]);
+  }, [
+    content.text,
+    content.translated,
+    content.translatedTitle,
+    originalTitle,
+  ]);
 
   const updateTrace = useCallback(
     (mouseY?: number) => {
@@ -1146,22 +1588,32 @@ export function HarborReader({
           const anchor = blocks.current.find(
             (node) => node && node.getBoundingClientRect().bottom > top + 72,
           );
-          const walker = anchor && document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+          const walker =
+            anchor && document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
           let textNode = walker?.nextNode();
-          while (textNode && !textNode.textContent?.trim()) textNode = walker?.nextNode();
+          while (textNode && !textNode.textContent?.trim())
+            textNode = walker?.nextNode();
           if (textNode?.textContent) {
             const first = document.createRange();
             const offset = textNode.textContent.search(/\S/);
             first.setStart(textNode, Math.max(0, offset));
-            first.setEnd(textNode, Math.min(textNode.textContent.length, Math.max(0, offset) + 1));
+            first.setEnd(
+              textNode,
+              Math.min(textNode.textContent.length, Math.max(0, offset) + 1),
+            );
             const firstRect = first.getClientRects()[0];
-            if (firstRect) traceY.current = firstRect.top + firstRect.height / 2;
+            if (firstRect)
+              traceY.current = firstRect.top + firstRect.height / 2;
           }
         }
-        const y = traceY.current ?? Math.min(window.innerHeight * 0.3, pageRect.bottom - 24);
+        const y =
+          traceY.current ??
+          Math.min(window.innerHeight * 0.3, pageRect.bottom - 24);
         const x = pageRect.left + pageRect.width / 2;
         const range = (
-          document as Document & { caretRangeFromPoint?: (x: number, y: number) => Range | null }
+          document as Document & {
+            caretRangeFromPoint?: (x: number, y: number) => Range | null;
+          }
         ).caretRangeFromPoint?.(x, y);
         if (!range) return;
         const paragraph = (
@@ -1174,7 +1626,8 @@ export function HarborReader({
         if (!lineRect && range.startContainer.nodeType === Node.TEXT_NODE) {
           const probe = range.cloneRange();
           const length = range.startContainer.textContent?.length ?? 0;
-          if (range.startOffset < length) probe.setEnd(range.startContainer, range.startOffset + 1);
+          if (range.startOffset < length)
+            probe.setEnd(range.startContainer, range.startOffset + 1);
           else if (range.startOffset > 0)
             probe.setStart(range.startContainer, range.startOffset - 1);
           lineRect = probe.getClientRects()[0];
@@ -1214,8 +1667,14 @@ export function HarborReader({
     if (pdfPage && pdfChromeManuallyHidden) return;
     setChrome(true);
     window.clearTimeout(chromeTimer.current);
-    if (prefs.focusMode) chromeTimer.current = window.setTimeout(() => setChrome(false), 2200);
-  }, [pdfPage, pdfChromeManuallyHidden, prefs.focusMode]);
+    if (prefs.focusMode)
+      chromeTimer.current = window.setTimeout(() => setChrome(false), 2200);
+    // Studio hides its chrome after a short rest, unless the pointer is on it.
+    else if (studio)
+      chromeTimer.current = window.setTimeout(() => {
+        if (!studioChromeHover.current) setChrome(false);
+      }, 2800);
+  }, [pdfPage, pdfChromeManuallyHidden, prefs.focusMode, studio]);
 
   const startPdfTap = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!pdfPage) return;
@@ -1236,7 +1695,8 @@ export function HarborReader({
     const tap = pdfTap.current;
     if (
       tap &&
-      (tap.id !== event.pointerId || Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 6)
+      (tap.id !== event.pointerId ||
+        Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 6)
     ) {
       pdfTap.current = null;
     }
@@ -1276,7 +1736,8 @@ export function HarborReader({
     setPdfChromeManuallyHidden(chromeVisible);
     if (!chromeVisible) {
       setChrome(true);
-      if (prefs.focusMode) chromeTimer.current = window.setTimeout(() => setChrome(false), 2200);
+      if (prefs.focusMode)
+        chromeTimer.current = window.setTimeout(() => setChrome(false), 2200);
     }
   };
 
@@ -1297,11 +1758,20 @@ export function HarborReader({
         return;
       }
       smartTarget.current = next;
-      blocks.current[next]?.scrollIntoView({ block: "center", behavior: "smooth" });
+      blocks.current[next]?.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      });
       tracedLine.current = next;
       setCurrent(next);
     },
-    [flipPages.paragraphStarts, flipPages.urls.length, paragraphs.length, pdfPage, readingMode],
+    [
+      flipPages.paragraphStarts,
+      flipPages.urls.length,
+      paragraphs.length,
+      pdfPage,
+      readingMode,
+    ],
   );
 
   useEffect(() => {
@@ -1313,7 +1783,15 @@ export function HarborReader({
       updateTrace();
     }, 80);
     return () => window.clearTimeout(timer);
-  }, [bookId, goTo, persistReadingPosition, profile, progressId, readingMode, updateTrace]);
+  }, [
+    bookId,
+    goTo,
+    persistReadingPosition,
+    profile,
+    progressId,
+    readingMode,
+    updateTrace,
+  ]);
 
   useEffect(() => {
     const root = scroller.current;
@@ -1339,11 +1817,14 @@ export function HarborReader({
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        if (!traceShown.current) return;
         if (tracedLine.current >= 0) smartTarget.current = tracedLine.current;
         updateTrace();
       });
     });
     observer.observe(page);
+    // The column moves sideways with the window even when its own width stays.
+    if (scroller.current) observer.observe(scroller.current);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -1358,7 +1839,12 @@ export function HarborReader({
     const onWheel = (event: WheelEvent) => {
       // PDF pages have no rendered paragraph blocks, even when text extraction succeeded.
       // Keep native wheel scrolling instead of intercepting events we cannot navigate.
-      if (pdfPage || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || !paragraphs.length) return;
+      if (
+        pdfPage ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        !paragraphs.length
+      )
+        return;
       event.preventDefault();
       wheel += event.deltaY;
       window.clearTimeout(reset);
@@ -1396,7 +1882,13 @@ export function HarborReader({
       root.removeEventListener("wheel", onWheel);
       window.clearTimeout(reset);
     };
-  }, [paragraphs.length, pdfPage, persistReadingPosition, readingMode, updateTrace]);
+  }, [
+    paragraphs.length,
+    pdfPage,
+    persistReadingPosition,
+    readingMode,
+    updateTrace,
+  ]);
 
   useEffect(() => {
     const root = scroller.current;
@@ -1420,7 +1912,9 @@ export function HarborReader({
         event.pointerType !== "mouse" ||
         event.button !== 0 ||
         article.current?.contains(event.target as Node) ||
-        (event.target as Element).closest("button,input,textarea,select,a,[contenteditable=true]")
+        (event.target as Element).closest(
+          "button,input,textarea,select,a,[contenteditable=true]",
+        )
       )
         return;
       pointer = event.pointerId;
@@ -1459,7 +1953,8 @@ export function HarborReader({
       if (dragging) {
         suppressClick = true;
         updateTrace();
-        if (root.hasPointerCapture(pointer)) root.releasePointerCapture(pointer);
+        if (root.hasPointerCapture(pointer))
+          root.releasePointerCapture(pointer);
       }
       pointer = -1;
       dragging = false;
@@ -1493,8 +1988,13 @@ export function HarborReader({
       window.clearTimeout(annotationHideTimer.current);
       cancelAnimationFrame(traceFrame.current);
       window.speechSynthesis?.cancel();
-      if (narrationRequestId.current) void cancelNarration(narrationRequestId.current);
-      if (voicePreviewRequestId.current) void cancelNarration(voicePreviewRequestId.current);
+      if (narrationRequestId.current)
+        void cancelNarration(narrationRequestId.current);
+      for (const piece of narrationAhead.current)
+        void cancelNarration(piece.requestId);
+      narrationRun.current += 1;
+      if (voicePreviewRequestId.current)
+        void cancelNarration(voicePreviewRequestId.current);
       audio.current?.pause();
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
       voicePreviewAudio.current?.pause();
@@ -1504,10 +2004,12 @@ export function HarborReader({
 
   const stopVoicePreview = () => {
     voicePreviewRun.current += 1;
-    if (voicePreviewRequestId.current) void cancelNarration(voicePreviewRequestId.current);
+    if (voicePreviewRequestId.current)
+      void cancelNarration(voicePreviewRequestId.current);
     voicePreviewRequestId.current = "";
     voicePreviewAudio.current?.pause();
     voicePreviewAudio.current = null;
+    if (deviceNarration() && voicePreviewId) window.speechSynthesis?.cancel();
     if (voicePreviewUrl.current) URL.revokeObjectURL(voicePreviewUrl.current);
     voicePreviewUrl.current = "";
     setVoicePreviewId("");
@@ -1517,8 +2019,12 @@ export function HarborReader({
   const stopSpeech = () => {
     stopVoicePreview();
     narrationRun.current += 1;
-    if (narrationRequestId.current) void cancelNarration(narrationRequestId.current);
+    if (narrationRequestId.current)
+      void cancelNarration(narrationRequestId.current);
     narrationRequestId.current = "";
+    for (const piece of narrationAhead.current)
+      void cancelNarration(piece.requestId);
+    narrationAhead.current = [];
     audio.current?.pause();
     audio.current = null;
     if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
@@ -1527,19 +2033,27 @@ export function HarborReader({
     setSpeaking(false);
     setNarrationPaused(false);
     setNarrationLoading(false);
+    setNarrationNotice("");
     setGenerationPercent(0);
     setAudioPosition(0);
     setAudioDuration(0);
     narrationLine.current = -1;
+    readingBeforePreview.current = false;
     if (!prefs.mouseLineTrack) setTrace(null);
   };
+
+  const isReadingAloud = () =>
+    readingBeforePreview.current ||
+    ((speaking || narrationLoading) && !narrationPaused);
 
   const previewVoice = async (voice: ReaderNarrationVoice) => {
     if (voicePreviewId === voice.id) {
       stopVoicePreview();
       return;
     }
+    const wasReading = isReadingAloud();
     stopSpeech();
+    readingBeforePreview.current = wasReading;
     const language = voice.locale.split("-")[0].toLocaleLowerCase();
     const sample =
       VOICE_SAMPLE_BY_LOCALE[voice.locale] ??
@@ -1551,6 +2065,18 @@ export function HarborReader({
         .slice(0, 320);
     if (!sample) return;
     const run = ++voicePreviewRun.current;
+    if (deviceNarration()) {
+      const utterance = new SpeechSynthesisUtterance(sample);
+      utterance.voice = deviceVoice(voice.id) ?? null;
+      utterance.lang = voice.locale;
+      utterance.onend = utterance.onerror = () => {
+        if (run === voicePreviewRun.current) stopVoicePreview();
+      };
+      setVoicePreviewId(voice.id);
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utterance);
+      return;
+    }
     const requestId = `voice-preview-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     voicePreviewRequestId.current = requestId;
     setVoicePreviewId(voice.id);
@@ -1574,9 +2100,24 @@ export function HarborReader({
       player.onerror = stopVoicePreview;
       await player.play();
     } catch {
-      if (run === voicePreviewRun.current) stopVoicePreview();
+      if (run !== voicePreviewRun.current) return;
+      stopVoicePreview();
+      setNarrationNotice(
+        t(
+          "{voice} isn't answering right now. Try again, or pick another voice.",
+          {
+            voice: voice.label,
+          },
+        ),
+      );
     }
   };
+
+  useEffect(() => {
+    if (!narrationNotice) return;
+    const timer = window.setTimeout(() => setNarrationNotice(""), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [narrationNotice]);
 
   const toggleNarrationPause = () => {
     if (narrationPaused) {
@@ -1607,7 +2148,9 @@ export function HarborReader({
       setShowOriginal(false);
       setTranslated(true);
     } catch (error) {
-      setTranslationError(error instanceof Error ? error.message : t("Translation failed"));
+      setTranslationError(
+        error instanceof Error ? error.message : t("Translation failed"),
+      );
     } finally {
       setTranslating(false);
     }
@@ -1623,7 +2166,8 @@ export function HarborReader({
 
   const selectChapter = (target?: EBookChapter) => {
     if (!target) return;
-    const source = readingMode === "continuous" ? pdfChapterSource(target.id) : null;
+    const source =
+      readingMode === "continuous" ? pdfChapterSource(target.id) : null;
     if (source && source.path === pdfSource?.path && pdfScrollApi.current) {
       pdfScrollApi.current.goToPage(source.page);
       setChaptersOpen(false);
@@ -1633,7 +2177,12 @@ export function HarborReader({
     setSelection(null);
     setEditing(null);
     if (target.id === chapter.legacyNext?.chapterId)
-      saveEBookProgress(profile, bookId, `${target.id}:harbor`, chapter.legacyNext.line);
+      saveEBookProgress(
+        profile,
+        bookId,
+        `${target.id}:harbor`,
+        chapter.legacyNext.line,
+      );
     onSelectChapter(target);
   };
 
@@ -1666,74 +2215,111 @@ export function HarborReader({
     else setPrefs(next);
   };
 
-  const NARRATION_BUDGETS = [700, 1500, 3000, 4000];
-  const narrationBudget = (step: number) =>
-    NARRATION_BUDGETS[Math.min(step, NARRATION_BUDGETS.length - 1)];
-
-  const narrationWindowEnd = (start: number, budget: number) => {
-    let end = start;
-    let chars = 0;
-    while (end < paragraphs.length) {
-      const size = paragraphs[end].length + 2;
-      if (chars && chars + size > budget) break;
-      chars += size;
-      end += 1;
-    }
-    return end;
-  };
-
-  const speakWithDevice = (index = current) => {
+  const speakWithDevice = (
+    index: number,
+    locale: string,
+    offset = 0,
+    voiceId = "",
+  ) => {
     if (!("speechSynthesis" in window) || !paragraphs.length) return;
     window.speechSynthesis.cancel();
+    const run = ++narrationRun.current;
+    const chosen = voiceId ? deviceVoice(voiceId) : undefined;
+    // A pause outlives what was being read, and would hold back the next words.
+    if (deviceNarration()) window.speechSynthesis.resume();
     speechIndex.current = index;
     setSpeaking(true);
     setNarrationPaused(false);
     const next = () => {
-      const text = paragraphs[speechIndex.current];
-      if (!text) return setSpeaking(false);
+      // Stopping can also report "end", which must not start the next paragraph.
+      if (run !== narrationRun.current) return;
+      const text = paragraphs[speechIndex.current]?.slice(
+        speechIndex.current === index ? offset : 0,
+      );
+      if (text === undefined) return setSpeaking(false);
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = effectiveDirection === "rtl" ? "ar" : "en";
+      utterance.lang = locale;
+      if (chosen) utterance.voice = chosen;
       utterance.rate = 0.95;
-      utterance.onstart = () => goTo(speechIndex.current);
+      utterance.onstart = () => {
+        if (run === narrationRun.current) goTo(speechIndex.current);
+      };
       utterance.onend = () => {
+        if (run !== narrationRun.current) return;
         speechIndex.current += 1;
         next();
       };
-      utterance.onerror = () => setSpeaking(false);
+      utterance.onerror = () => {
+        if (run === narrationRun.current) setSpeaking(false);
+      };
       window.speechSynthesis.speak(utterance);
     };
     next();
   };
 
-  const speakFrom = async (index = current): Promise<void> => {
+  const speakFrom = async (
+    start: NarrationPosition = { index: current, offset: 0 },
+    voiceId = prefs.narrationVoice,
+  ): Promise<void> => {
+    if (deviceNarration()) {
+      const voice = usableDeviceVoice(availableNarrationVoices, voiceId);
+      stopSpeech();
+      if (voice)
+        speakWithDevice(start.index, voice.locale, start.offset, voice.id);
+      return;
+    }
+    const [ahead, ...later] = narrationAhead.current;
+    const ready =
+      ahead &&
+      ahead.start.index === start.index &&
+      ahead.start.offset === start.offset &&
+      ahead.voice === voiceId
+        ? ahead
+        : null;
+    // Stopping cancels what is waiting, so pieces still needed are kept aside.
+    if (ready) narrationAhead.current = [];
+    else narrationStep.current = 0;
     stopSpeech();
+    if (ready) narrationAhead.current = later;
     const run = ++narrationRun.current;
     const requestId =
+      ready?.requestId ??
       globalThis.crypto?.randomUUID?.() ??
       `reader-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     narrationRequestId.current = requestId;
-    const ready = narrationAhead.current;
-    const usePrefetched = !!ready && ready.start === index;
-    if (!usePrefetched) narrationStep.current = 0;
-    const windowEnd = usePrefetched ? ready!.end : narrationWindowEnd(index, narrationBudget(0));
-    const chapterText = paragraphs.slice(index, windowEnd).join("\n\n").trim();
-    if (!chapterText) {
-      setNarrationNotice("There is nothing to read aloud on this page.");
+    const { parts, next } =
+      ready?.window ??
+      narrationWindow(
+        paragraphs,
+        start,
+        narrationBudget(narrationStep.current),
+      );
+    const textOf = (window: NarrationWindow) =>
+      window.parts
+        .map((part) => part.text)
+        .join("\n\n")
+        .trim();
+    if (!parts.length) {
+      setNarrationNotice(t("There is nothing to read aloud on this page."));
       return;
     }
     const selectedVoice =
-      availableNarrationVoices.find((voice) => voice.id === prefs.narrationVoice) ??
-      fallbackNarrationVoices.find((voice) => voice.id === prefs.narrationVoice) ??
+      availableNarrationVoices.find((voice) => voice.id === voiceId) ??
+      fallbackNarrationVoices.find((voice) => voice.id === voiceId) ??
       fallbackNarrationVoices[0];
-    const spokenParagraphs = paragraphs.slice(index, windowEnd);
-    const spokenWeights = spokenParagraphs.map((text) => Math.max(1, text.trim().length));
-    const totalWeight = spokenWeights.reduce((total, weight) => total + weight, 0);
+    const spokenWeights = parts.map(({ text }) =>
+      Math.max(1, text.trim().length),
+    );
+    const totalWeight = spokenWeights.reduce(
+      (total, weight) => total + weight,
+      0,
+    );
     const spokenWordEnds: number[] = [];
-    spokenParagraphs.reduce((total, text) => {
-      const count = Math.max(1, narrationWordCount(text, selectedVoice.locale));
-      const next = total + count;
-      spokenWordEnds.push(next);
-      return next;
+    parts.reduce((total, { text }) => {
+      const end =
+        total + Math.max(1, narrationWordCount(text, selectedVoice.locale));
+      spokenWordEnds.push(end);
+      return end;
     }, 0);
     const paragraphForTime = (
       position: number,
@@ -1750,39 +2336,91 @@ export function HarborReader({
           else high = middle;
         }
         const spokenWord = Math.max(0, low - 1);
-        const paragraphOffset = spokenWordEnds.findIndex((end) => spokenWord < end);
-        if (paragraphOffset >= 0) return index + paragraphOffset;
+        const part = spokenWordEnds.findIndex((end) => spokenWord < end);
+        if (part >= 0) return parts[part].index;
       }
-      if (!duration || !totalWeight) return index;
-      const target = Math.min(1, Math.max(0, position / duration)) * totalWeight;
+      if (!duration || !totalWeight) return parts[0].index;
+      const target =
+        Math.min(1, Math.max(0, position / duration)) * totalWeight;
       let accumulated = 0;
-      for (let offset = 0; offset < spokenWeights.length; offset += 1) {
-        accumulated += spokenWeights[offset];
-        if (target <= accumulated) return index + offset;
+      for (let part = 0; part < spokenWeights.length; part += 1) {
+        accumulated += spokenWeights[part];
+        if (target <= accumulated) return parts[part].index;
       }
-      return windowEnd - 1;
+      return parts[parts.length - 1].index;
     };
     setSpeaking(true);
     setNarrationPaused(false);
     setNarrationLoading(true);
-    setGenerationPercent(1);
-    setNarrationNotice("");
+    setGenerationPercent(Math.max(1, ready?.percent ?? 1));
+    const prepareAhead = () => {
+      const queue = narrationAhead.current;
+      while (queue.length < NARRATION_PIECES_AHEAD) {
+        const from = queue.length ? queue[queue.length - 1].window.next : next;
+        if (!from) return;
+        const aheadWindow = narrationWindow(
+          paragraphs,
+          from,
+          narrationBudget(narrationStep.current + queue.length + 1),
+        );
+        if (!aheadWindow.parts.length) return;
+        const aheadId = `${requestId.slice(0, 60)}-${from.index}-${from.offset}`;
+        const piece = {
+          start: from,
+          window: aheadWindow,
+          voice: voiceId,
+          requestId: aheadId,
+          percent: 1,
+          promise: synthesizeNarration(
+            aheadId,
+            textOf(aheadWindow),
+            selectedVoice.id,
+            selectedVoice.locale,
+            (progress) => {
+              piece.percent = progress.percent;
+              if (narrationRequestId.current === aheadId)
+                setGenerationPercent(progress.percent);
+            },
+          ),
+        };
+        queue.push(piece);
+        // A failed piece is asked for again when its turn comes.
+        piece.promise.catch(() => {
+          const waiting = narrationAhead.current;
+          const at = waiting.indexOf(piece);
+          if (at < 0) return;
+          for (const dropped of waiting.splice(at).slice(1))
+            void cancelNarration(dropped.requestId);
+        });
+      }
+    };
+    const slowTimer = window.setTimeout(() => {
+      if (run === narrationRun.current)
+        setNarrationNotice(
+          t("The voice service is slow right now. Still trying…"),
+        );
+    }, 7_000);
+    let played = false;
     try {
-      const ahead = narrationAhead.current;
-      narrationAhead.current = null;
-      const pending =
-        ahead && ahead.start === index && ahead.voice === selectedVoice.id
-          ? ahead.promise
-          : synthesizeNarration(
-              requestId,
-              chapterText,
-              selectedVoice.id,
-              selectedVoice.locale,
-              (progress) => setGenerationPercent(progress.percent),
-            );
-      const { blob, boundaries } = await pending;
+      const generated =
+        ready?.promise ??
+        synthesizeNarration(
+          requestId,
+          textOf({ parts, next }),
+          selectedVoice.id,
+          selectedVoice.locale,
+          (progress) => {
+            if (run === narrationRun.current)
+              setGenerationPercent(progress.percent);
+          },
+        );
+      prepareAhead();
+      const { blob, boundaries } = await generated;
       if (run !== narrationRun.current) return;
-      if (narrationRequestId.current === requestId) narrationRequestId.current = "";
+      window.clearTimeout(slowTimer);
+      setNarrationNotice("");
+      if (narrationRequestId.current === requestId)
+        narrationRequestId.current = "";
       setGenerationPercent(100);
       const url = URL.createObjectURL(blob);
       audioUrl.current = url;
@@ -1791,77 +2429,70 @@ export function HarborReader({
       setAudioPosition(0);
       setAudioDuration(0);
       player.ondurationchange = () =>
-        setAudioDuration(Number.isFinite(player.duration) ? player.duration : 0);
+        setAudioDuration(
+          Number.isFinite(player.duration) ? player.duration : 0,
+        );
       player.ontimeupdate = () => {
         setAudioPosition(player.currentTime);
-        const line = paragraphForTime(player.currentTime, player.duration, boundaries);
+        const line = paragraphForTime(
+          player.currentTime,
+          player.duration,
+          boundaries,
+        );
         if (line === narrationLine.current) return;
         narrationLine.current = line;
         goTo(line);
         window.requestAnimationFrame(() => updateTrace());
       };
-      goTo(index);
+      goTo(parts[0].index);
       setNarrationLoading(false);
-      if (windowEnd < paragraphs.length) {
-        const aheadEnd = narrationWindowEnd(windowEnd, narrationBudget(narrationStep.current + 1));
-        const aheadText = paragraphs.slice(windowEnd, aheadEnd).join("\n\n").trim();
-        if (aheadText) {
-          const promise = synthesizeNarration(
-            `${requestId}-ahead`,
-            aheadText,
-            selectedVoice.id,
-            selectedVoice.locale,
-            () => {},
-          );
-          promise.catch(() => {
-            if (narrationAhead.current?.promise === promise) narrationAhead.current = null;
-          });
-          narrationAhead.current = {
-            start: windowEnd,
-            end: aheadEnd,
-            voice: selectedVoice.id,
-            promise,
-          };
-        }
-      }
       await new Promise<void>((resolve, reject) => {
         player.onended = () => resolve();
-        player.onerror = () => reject(new Error(t("The generated audio could not be played")));
+        player.onerror = () =>
+          reject(new Error(t("The generated audio could not be played")));
         void player.play().catch(reject);
       });
+      played = true;
       URL.revokeObjectURL(url);
       audioUrl.current = "";
-      if (run === narrationRun.current && windowEnd < paragraphs.length) {
+      if (run !== narrationRun.current) return;
+      if (next) {
         narrationStep.current += 1;
-        void speakFrom(windowEnd).catch(() => setSpeaking(false));
+        void speakFrom(next, voiceId).catch(() => setSpeaking(false));
         return;
       }
-      if (run === narrationRun.current) {
-        setSpeaking(false);
-        setGenerationPercent(0);
-        narrationLine.current = -1;
-        if (!prefs.mouseLineTrack) setTrace(null);
-      }
-    } catch (error) {
-      if (run !== narrationRun.current) return;
       setSpeaking(false);
-      setNarrationLoading(false);
       setGenerationPercent(0);
-      narrationAhead.current = null;
-      const message = error instanceof Error ? error.message : t("Edge TTS failed");
-      if (/desktop app/i.test(message)) {
+      narrationLine.current = -1;
+      if (!prefs.mouseLineTrack) setTrace(null);
+    } catch (error) {
+      if (run !== narrationRun.current || played) return;
+      const message = narrationErrorText(error);
+      stopSpeech();
+      if ("speechSynthesis" in window) {
         setNarrationNotice(
-          t("Edge voices need the Harbor desktop app. Reading with the device voice."),
+          /desktop app/i.test(message)
+            ? t(
+                "Edge voices need the Harbor desktop app. Reading with the device voice.",
+              )
+            : t(
+                "{voice} isn't answering right now, so your device's own voice is reading.",
+                {
+                  voice: selectedVoice.label,
+                },
+              ),
         );
-        speakWithDevice(index);
+        speakWithDevice(start.index, selectedVoice.locale, start.offset);
         return;
       }
       setNarrationNotice(
         t("{voice} could not be generated. {message}", {
-          voice: selectedVoice?.label ?? t("That voice"),
+          voice: selectedVoice.label,
           message,
         }),
       );
+    } finally {
+      window.clearTimeout(slowTimer);
     }
   };
 
@@ -1871,7 +2502,8 @@ export function HarborReader({
         bookId,
         chapterId: chapter.id,
         chapterTitle:
-          chapter.title || t("Chapter {chapter}", { chapter: chapter.chapter ?? "" }).trim(),
+          chapter.title ||
+          t("Chapter {chapter}", { chapter: chapter.chapter ?? "" }).trim(),
         chapterLabel: chapter.chapter
           ? t("Chapter {chapter}", { chapter: chapter.chapter })
           : chapter.title || t("Chapter"),
@@ -1897,7 +2529,9 @@ export function HarborReader({
 
   useEffect(() => setShowFutureResults(false), [query]);
   useEffect(() => {
-    const owner = volumes.find((volume) => volume.chapters.some((item) => item.id === chapter.id));
+    const owner = volumes.find((volume) =>
+      volume.chapters.some((item) => item.id === chapter.id),
+    );
     if (owner) setSidebarVolume(owner.volume);
   }, [chapter.id, volumes]);
   useEffect(() => {
@@ -1917,7 +2551,13 @@ export function HarborReader({
       setTrace(null);
     }
     updateTrace();
-  }, [prefs.mouseLineTrack, prefs.fontSize, prefs.lineHeight, prefs.width, updateTrace]);
+  }, [
+    prefs.mouseLineTrack,
+    prefs.fontSize,
+    prefs.lineHeight,
+    prefs.width,
+    updateTrace,
+  ]);
 
   useEffect(() => {
     if (readingMode !== "harbor") return;
@@ -1935,7 +2575,8 @@ export function HarborReader({
 
   const captureSelection = (event: React.MouseEvent<HTMLElement>) => {
     const selected = window.getSelection();
-    if (!selected || selected.isCollapsed || !selected.rangeCount) return setSelection(null);
+    if (!selected || selected.isCollapsed || !selected.rangeCount)
+      return setSelection(null);
     const source = selected.getRangeAt(0);
     const ranges = blocks.current.flatMap((paragraph, line) => {
       if (!paragraph || !source.intersectsNode(paragraph)) return [];
@@ -1964,7 +2605,10 @@ export function HarborReader({
     event.stopPropagation();
   };
 
-  const draftAnnotation = (reference = false, color = inks[0]): EBookAnnotation | null =>
+  const draftAnnotation = (
+    reference = false,
+    color = inks[0],
+  ): EBookAnnotation | null =>
     selection && {
       id: `an${Date.now().toString(36)}`,
       chapterId: chapter.id,
@@ -1999,14 +2643,19 @@ export function HarborReader({
     : undefined;
   const applyInk = (color: string) => {
     if (!selectedAnnotation) return quickHighlight(color);
-    setAnnotations(saveEBookAnnotation(profile, bookId, { ...selectedAnnotation, color }));
+    setAnnotations(
+      saveEBookAnnotation(profile, bookId, { ...selectedAnnotation, color }),
+    );
     setSelection(null);
   };
-  const cancelAnnotationDismiss = () => window.clearTimeout(annotationHideTimer.current);
+  const cancelAnnotationDismiss = () =>
+    window.clearTimeout(annotationHideTimer.current);
   const scheduleAnnotationDismiss = (annotationId: string) => {
     cancelAnnotationDismiss();
     annotationHideTimer.current = window.setTimeout(() => {
-      setSelection((current) => (current?.annotationId === annotationId ? null : current));
+      setSelection((current) =>
+        current?.annotationId === annotationId ? null : current,
+      );
     }, 1500);
   };
 
@@ -2049,7 +2698,10 @@ export function HarborReader({
               cancelAnnotationDismiss();
               annotationHoverTimer.current = window.setTimeout(() => {
                 const selected = window.getSelection();
-                if (!target.isConnected || (!selected?.isCollapsed && selected?.toString().trim()))
+                if (
+                  !target.isConnected ||
+                  (!selected?.isCollapsed && selected?.toString().trim())
+                )
                   return;
                 const rect = target.getBoundingClientRect();
                 setSelection({
@@ -2081,6 +2733,713 @@ export function HarborReader({
     return output;
   };
 
+  const progressPercent = Math.round(
+    readingMode === "continuous"
+      ? (scrollPage / Math.max(1, scrollCount)) * 100
+      : readingMode === "book"
+        ? ((flipPage + 1) / Math.max(1, flipPages.urls.length)) * 100
+        : ((current + 1) / paragraphProgress) * 100,
+  );
+
+  // Studio chrome. The panel reuses the classic `panel` and `chaptersOpen` state, so every path
+  // that opens bookmarks, search or chapters keeps working: chapters are Contents, search is
+  // Search, and bookmarks plus notes are Marks. The settings panel becomes the Flow popover.
+  type StudioTab = "contents" | "search" | "marks";
+  const studioTab: StudioTab = chaptersOpen
+    ? "contents"
+    : panel === "search"
+      ? "search"
+      : "marks";
+  const studioPanelOpen =
+    studio &&
+    (chaptersOpen ||
+      panel === "search" ||
+      panel === "bookmarks" ||
+      panel === "annotations");
+  const flowOpen = studio && panel === "settings";
+  const searchAvailable = textAvailable && readingMode !== "continuous";
+  const marksAvailable = textAvailable && !pdfPage;
+  const closeStudioPanel = () => {
+    setChaptersOpen(false);
+    setVolumeMenuOpen(false);
+    setPanel(null);
+  };
+  const openStudioTab = (tab: StudioTab) => {
+    setVolumeMenuOpen(false);
+    if (tab === "contents") {
+      setPanel(null);
+      setChaptersOpen(true);
+      return;
+    }
+    setChaptersOpen(false);
+    setPanel(
+      tab === "search"
+        ? "search"
+        : panel === "annotations"
+          ? "annotations"
+          : "bookmarks",
+    );
+  };
+  const toggleStudioTab = (tab: StudioTab) =>
+    studioPanelOpen && studioTab === tab
+      ? closeStudioPanel()
+      : openStudioTab(tab);
+  const toggleFlow = () => {
+    setChaptersOpen(false);
+    setPanel((value) => (value === "settings" ? null : "settings"));
+  };
+  const closeReader = () => {
+    stopSpeech();
+    onClose();
+  };
+  const bookmarkedHere = bookmarks.some(
+    (bookmark) =>
+      bookmark.chapterId === chapter.id && bookmark.line === current,
+  );
+  const [studioSeek, setStudioSeek] = useState<number | null>(null);
+  const studioSlider =
+    readingMode === "continuous"
+      ? { value: scrollPage, min: 1, max: Math.max(1, scrollCount) }
+      : readingMode === "book"
+        ? {
+            value: flipPage,
+            min: 0,
+            max: Math.max(0, flipPages.urls.length - 1),
+          }
+        : { value: current, min: 0, max: Math.max(0, paragraphs.length - 1) };
+  const seekStudio = (value: number) => {
+    setStudioSeek(null);
+    if (readingMode === "continuous") pdfScrollApi.current?.goToPage(value);
+    else if (readingMode === "book") bookApi.current?.goToPage(value + 1);
+    else goTo(value);
+  };
+  const studioCounter = (value: number) =>
+    readingMode === "continuous"
+      ? `${value} / ${Math.max(1, scrollCount)}`
+      : readingMode === "book"
+        ? `${value + 1} / ${Math.max(1, flipPages.urls.length)}`
+        : `${value + 1} / ${paragraphProgress}`;
+  const modKey =
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad/.test(navigator.platform)
+      ? "⌘"
+      : "Ctrl";
+  const studioKeys: StudioReaderKey[] = [
+    { keys: ["["], label: t("Previous chapter") },
+    { keys: ["]"], label: t("Next chapter") },
+    ...(readingMode === "book"
+      ? [
+          { keys: ["←"], label: t("Previous page") },
+          { keys: ["→"], label: t("Next page") },
+        ]
+      : []),
+    { keys: ["C"], label: t("Contents") },
+    ...(searchAvailable
+      ? [{ keys: [modKey, "F"], label: t("Search chapter") }]
+      : []),
+    ...(marksAvailable
+      ? [
+          { keys: ["B"], label: t("Bookmark current passage") },
+          { keys: ["M"], label: t("Marks") },
+        ]
+      : []),
+    { keys: ["S"], label: t("Reader settings") },
+    { keys: ["F"], label: t("Fullscreen") },
+    { keys: ["Esc"], label: t("Close panel") },
+  ];
+  const studioKeyHandler = useRef<(event: KeyboardEvent) => void>(
+    () => undefined,
+  );
+  studioKeyHandler.current = (event) => {
+    if (event.defaultPrevented || editing) return;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (
+      target?.closest(
+        "input, textarea, select, [contenteditable=true], [data-tv-text-field], [role=listbox], [role=menu]",
+      )
+    )
+      return;
+    const key = event.key.toLowerCase();
+    const take = () => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    if (event.metaKey || event.ctrlKey) {
+      if (key === "f" && searchAvailable && !event.altKey && !event.shiftKey) {
+        take();
+        openStudioTab("search");
+      }
+      return;
+    }
+    if (event.altKey) return;
+    const rtl = effectiveDirection === "rtl";
+    if (event.key === "[") {
+      if (previousChapter) selectChapter(previousChapter);
+    } else if (event.key === "]") {
+      if (nextChapter) selectChapter(nextChapter);
+    } else if (
+      readingMode === "book" &&
+      (event.key === "ArrowLeft" || event.key === "ArrowRight")
+    ) {
+      if ((event.key === "ArrowRight") !== rtl) bookApi.current?.next();
+      else bookApi.current?.prev();
+    } else if (key === "c") toggleStudioTab("contents");
+    else if (key === "m" && marksAvailable) toggleStudioTab("marks");
+    else if (key === "b" && marksAvailable) addBookmark();
+    else if (key === "s") toggleFlow();
+    else if (key === "f") void toggleWindowFullscreen();
+    else return;
+    take();
+    revealChrome();
+  };
+  useEffect(() => {
+    if (!studio) return;
+    const onKey = (event: KeyboardEvent) => studioKeyHandler.current(event);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [studio]);
+  // While a Studio panel or popover is open the chrome stays up.
+  const studioChromeVisible = chromeVisible || studioPanelOpen || flowOpen;
+
+  const bookmarkPassageButton = textAvailable && !pdfPage && (
+    <button
+      className="reader-icon"
+      onClick={() => addBookmark()}
+      aria-label={t("Bookmark current passage")}
+    >
+      <Bookmark size={18} />
+    </button>
+  );
+
+  const extrasColors = studio ? studioChromeColors : colors;
+  const narrationExtras = (
+    <>
+      {readingMode === "book" && (
+        <>
+          <button
+            className="reader-icon"
+            disabled={flipPage <= 0}
+            onClick={() => bookApi.current?.prev()}
+            aria-label={t("Previous page")}
+          >
+            {effectiveDirection === "rtl" ? (
+              <ChevronRight size={20} />
+            ) : (
+              <ChevronLeft size={20} />
+            )}
+          </button>
+          <button
+            className="reader-icon"
+            disabled={flipPage >= flipPages.urls.length - 1}
+            onClick={() => bookApi.current?.next()}
+            aria-label={t("Next page")}
+          >
+            {effectiveDirection === "rtl" ? (
+              <ChevronLeft size={20} />
+            ) : (
+              <ChevronRight size={20} />
+            )}
+          </button>
+        </>
+      )}
+      {textAvailable && !pdfPage && (
+        <>
+          <button
+            className={`reader-icon ${translation ? "reader-icon-accent reader-language-toggle" : translationError ? "text-red-400" : ""}`}
+            disabled={translating}
+            onClick={
+              translation ? toggleTranslation : () => void translateChapter()
+            }
+            aria-label={
+              translation
+                ? showOriginal
+                  ? t("Show translation")
+                  : t("Show original language")
+                : t("Translate chapter")
+            }
+            title={
+              translationError ||
+              (translation
+                ? showOriginal
+                  ? t("Show translation")
+                  : t("Show original language")
+                : t("Translate chapter"))
+            }
+          >
+            {translating ? (
+              <TranslationSpinner />
+            ) : (
+              <>
+                <Languages size={18} />
+                {translation && (
+                  <span>{showOriginal ? t("Translation") : t("Original")}</span>
+                )}
+              </>
+            )}
+          </button>
+          {translating && (
+            <div
+              className="flex items-center gap-1 whitespace-nowrap pe-2 text-[11px] tabular-nums"
+              style={{ color: extrasColors.muted }}
+            >
+              <strong className="text-current">
+                ≈{translationProgress.percent}%
+              </strong>
+              <span>·</span>
+              <span>
+                {translationProgress.etaMs == null
+                  ? t("Estimating…")
+                  : formatEtaLabel(translationProgress.etaMs)}
+              </span>
+            </div>
+          )}
+        </>
+      )}
+      {textAvailable && readingMode !== "continuous" && canReadAloud && (
+        <>
+          <VoicePicker
+            voices={availableNarrationVoices}
+            value={
+              deviceNarration()
+                ? usableDeviceVoice(
+                    availableNarrationVoices,
+                    prefs.narrationVoice,
+                  ).id
+                : prefs.narrationVoice
+            }
+            disabled={false}
+            colors={extrasColors}
+            onChange={(voice) => {
+              const wasReading = isReadingAloud();
+              stopSpeech();
+              patchPrefs({ narrationVoice: voice });
+              // Switching voice mid-read carries on from here in the new one.
+              if (wasReading)
+                void speakFrom({ index: current, offset: 0 }, voice);
+            }}
+            previewingVoice={voicePreviewId}
+            previewLoading={voicePreviewLoading}
+            onPreview={(voice) => void previewVoice(voice)}
+          />
+          <button
+            className={`reader-icon ${narrationLoading ? "reader-icon-cancel" : "reader-icon-accent"}`}
+            onClick={
+              narrationLoading
+                ? stopSpeech
+                : speaking
+                  ? toggleNarrationPause
+                  : () => void speakFrom()
+            }
+            aria-label={
+              narrationLoading
+                ? t("Cancel Edge TTS generation")
+                : speaking
+                  ? narrationPaused
+                    ? t("Resume narration")
+                    : t("Pause narration")
+                  : deviceNarration()
+                    ? t("Play")
+                    : t("Read chapter with Edge TTS")
+            }
+            title={
+              narrationLoading
+                ? t("Cancel audio generation")
+                : deviceNarration()
+                  ? t("Play")
+                  : t("Read the complete chapter with Edge TTS")
+            }
+          >
+            {narrationLoading ? (
+              <X size={18} strokeWidth={2.5} />
+            ) : speaking && !narrationPaused ? (
+              <Pause size={18} fill="currentColor" />
+            ) : (
+              <Play size={18} fill="currentColor" />
+            )}
+          </button>
+          {narrationLoading && (
+            <div
+              className="flex items-center gap-1.5 pe-2 text-[11px] font-semibold tabular-nums"
+              style={{ color: extrasColors.muted }}
+              title={t("Preparing narration audio")}
+            >
+              <Loader2
+                size={13}
+                className="animate-spin motion-reduce:animate-none"
+              />
+              <span>
+                {generationPercent > 1
+                  ? `${generationPercent}%`
+                  : t("Preparing")}
+              </span>
+            </div>
+          )}
+          {((speaking && !deviceNarration()) || audioDuration > 0) && (
+            <div className="flex w-[clamp(170px,19vw,280px)] items-center gap-2 px-2">
+              <span
+                className="w-9 text-end text-[10px] tabular-nums"
+                style={{ color: extrasColors.muted }}
+              >
+                {formatAudioTime(audioPosition)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(audioDuration, 0.01)}
+                step={0.05}
+                value={Math.min(audioPosition, Math.max(audioDuration, 0.01))}
+                disabled={!audio.current || !audioDuration}
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  if (!audio.current || !Number.isFinite(next)) return;
+                  audio.current.currentTime = next;
+                  setAudioPosition(next);
+                }}
+                aria-label={t("Audio position")}
+                className="ebook-audio-seeker h-5 min-w-0 flex-1 cursor-pointer disabled:cursor-wait disabled:opacity-35"
+                style={
+                  {
+                    "--audio-progress": `${audioDuration ? (audioPosition / audioDuration) * 100 : 0}%`,
+                  } as React.CSSProperties
+                }
+              />
+              <span
+                className="w-9 text-[10px] tabular-nums"
+                style={{ color: extrasColors.muted }}
+              >
+                -{formatAudioTime(Math.max(0, audioDuration - audioPosition))}
+              </span>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+
+  const chapterName = (item: EBookChapter, index: number) =>
+    item.title ||
+    t("Chapter {chapter}", { chapter: item.chapter ?? index + 1 });
+  const savedChapterFor = (chapterId: string) => {
+    const savedVolume = volumes.find((volume) =>
+      volume.chapters.some((item) => item.id === chapterId),
+    );
+    return {
+      savedVolume,
+      savedChapter:
+        savedVolume?.chapters.find((item) => item.id === chapterId) ??
+        savedChapters.find((item) => item.id === chapterId),
+    };
+  };
+  const studioMeta =
+    "mt-1 flex flex-wrap gap-x-2 text-[11.5px] text-ink-subtle";
+
+  const renderStudioPanel = () => (
+    <StudioReaderPanel<StudioTab>
+      open
+      onClose={closeStudioPanel}
+      title={t("Reader")}
+      tab={studioTab}
+      onTab={openStudioTab}
+      tabs={[
+        { id: "contents", label: t("Contents") },
+        { id: "search", label: t("Search"), disabled: !searchAvailable },
+        { id: "marks", label: t("Marks") },
+      ]}
+    >
+      {studioTab === "contents" && (
+        <div key="contents" className="studio-anim-fade-in">
+          {volumes.length > 1 && (
+            <div className="px-2 pb-3">
+              <Select
+                label={t("Volume")}
+                width={400}
+                value={`volume:${shownVolume?.volume ?? ""}`}
+                options={volumes.map((volume) => ({
+                  value: `volume:${volume.volume}`,
+                  label: `${volume.label} · ${volume.chapters.length}`,
+                }))}
+                onChange={(value) => setSidebarVolume(value.slice(7))}
+              />
+            </div>
+          )}
+          <div className="flex items-center justify-between px-3 pb-2 text-[12px] text-ink-subtle">
+            <span>
+              {shownChapters.length === 1
+                ? t("{count} chapter", { count: shownChapters.length })
+                : t("{count} chapters", { count: shownChapters.length })}
+            </span>
+            <span className="tabular-nums">
+              {shownChapters.some((item) => item.id === activeChapter.id)
+                ? `${shownChapters.findIndex((item) => item.id === activeChapter.id) + 1} / ${shownChapters.length}`
+                : t("Select a chapter")}
+            </span>
+          </div>
+          <div className="space-y-0.5">
+            {shownChapters.map((item, index) => {
+              const active = item.id === activeChapter.id;
+              return (
+                <StudioReaderRow
+                  key={item.id}
+                  active={active}
+                  onClick={() => !active && selectChapter(item)}
+                >
+                  <span className="flex items-baseline gap-3">
+                    <span className="w-6 shrink-0 text-end text-[12px] tabular-nums text-ink-subtle">
+                      {index + 1}
+                    </span>
+                    <span className="line-clamp-2 min-w-0">
+                      {chapterName(item, index)}
+                    </span>
+                  </span>
+                </StudioReaderRow>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {studioTab === "search" && (
+        <div key="search" className="studio-anim-fade-in px-2">
+          <label className="flex h-9 items-center gap-2 rounded-full bg-elevated px-3 text-ink-muted focus-within:ring-1 focus-within:ring-white/25">
+            <Search size={15} />
+            <input
+              autoFocus
+              data-tv-text-field
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-subtle"
+              placeholder={t("Find a word or passage")}
+              aria-label={t("Search chapter")}
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label={t("Clear")}
+                onClick={() => setQuery("")}
+                className="grid h-5 w-5 place-items-center rounded-full text-ink-subtle hover:text-ink"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </label>
+          <p className="px-1 pb-2 pt-2 text-[11.5px] text-ink-subtle">
+            {t("Diacritic-insensitive · results ahead stay sealed")}
+          </p>
+          <div className="-mx-2 space-y-0.5">
+            {shownResults.map((result) => (
+              <StudioReaderRow
+                key={result.index}
+                onClick={() => {
+                  goTo(result.index);
+                  closeStudioPanel();
+                }}
+              >
+                <span className="block text-[11px] text-ink-subtle">
+                  {t("Passage {passage}", { passage: result.index + 1 })}
+                </span>
+                <span className="line-clamp-3 text-[13px]">
+                  {result.text.slice(0, 220)}
+                </span>
+              </StudioReaderRow>
+            ))}
+          </div>
+          {hiddenResults > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowFutureResults(true)}
+              className="mt-2 w-full rounded-lg border border-dashed border-edge px-3 py-3 text-start text-[13px] text-ink transition-colors duration-150 hover:bg-elevated"
+            >
+              <strong className="block font-medium">
+                {hiddenResults === 1
+                  ? t("{count} match ahead", { count: hiddenResults })
+                  : t("{count} matches ahead", { count: hiddenResults })}
+              </strong>
+              <span className="text-[12px] text-ink-muted">
+                {t("Show them anyway")}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+      {studioTab === "marks" && (
+        <div key="marks" className="studio-anim-fade-in">
+          <div className="flex flex-wrap items-center gap-1.5 px-2 pb-3">
+            <StudioReaderPill
+              active={panel !== "annotations"}
+              onClick={() => setPanel("bookmarks")}
+              icon={<Bookmark size={13} />}
+            >
+              {t("Bookmarks")}{" "}
+              <span className="opacity-60">{bookmarks.length}</span>
+            </StudioReaderPill>
+            <StudioReaderPill
+              active={panel === "annotations"}
+              onClick={() => setPanel("annotations")}
+              icon={<Highlighter size={13} />}
+            >
+              {t("Notes & highlights")}{" "}
+              <span className="opacity-60">{annotations.length}</span>
+            </StudioReaderPill>
+          </div>
+          {panel === "annotations" ? (
+            <div className="space-y-0.5">
+              {!annotations.length && (
+                <p className="px-3 py-2 text-[13px] text-ink-muted">
+                  {t(
+                    "Select a passage to add a highlight, note, or reference.",
+                  )}
+                </p>
+              )}
+              {annotations.map((annotation) => {
+                const { savedVolume, savedChapter } = savedChapterFor(
+                  annotation.chapterId,
+                );
+                const chapterLabel =
+                  annotation.chapterLabel ??
+                  (savedChapter?.chapter
+                    ? t("Chapter {chapter}", { chapter: savedChapter.chapter })
+                    : savedChapter?.title || t("Chapter"));
+                return (
+                  <StudioReaderRow
+                    key={annotation.id}
+                    onClick={() => {
+                      if (
+                        savedChapter?.legacy &&
+                        savedChapter.id !== chapter.id
+                      ) {
+                        saveEBookProgress(
+                          profile,
+                          bookId,
+                          `${savedChapter.id}:harbor`,
+                          annotation.ranges[0]?.line ?? 0,
+                        );
+                        onSelectChapter(savedChapter);
+                      } else setEditing(annotation);
+                    }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{
+                          background: annotation.color,
+                          opacity: Math.max(0.35, annotation.density / 100),
+                        }}
+                      />
+                      <span className="truncate font-medium text-ink">
+                        {annotation.title ||
+                          (annotation.reference
+                            ? t("Reference")
+                            : annotation.body
+                              ? t("Note")
+                              : t("Highlight"))}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 block text-[12.5px]">
+                      {annotation.text}
+                    </span>
+                    <span className={studioMeta}>
+                      <span>
+                        {annotation.volumeLabel ??
+                          savedVolume?.label ??
+                          t("Chapters")}
+                      </span>
+                      <span>{chapterLabel}</span>
+                      <span>
+                        {t("Line {line}", {
+                          line: (annotation.ranges[0]?.line ?? 0) + 1,
+                        })}
+                      </span>
+                      {annotation.tags.length > 0 && (
+                        <span>{annotation.tags.join(" · ")}</span>
+                      )}
+                    </span>
+                  </StudioReaderRow>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {marksAvailable && (
+                <div className="px-2 pb-2">
+                  <StudioReaderPill
+                    onClick={() => addBookmark()}
+                    icon={<Bookmark size={13} />}
+                  >
+                    {t("Bookmark current passage")}
+                  </StudioReaderPill>
+                </div>
+              )}
+              {!bookmarks.length && (
+                <p className="px-3 py-2 text-[13px] text-ink-muted">
+                  {t("No saved passages yet.")}
+                </p>
+              )}
+              {bookmarks.map((bookmark) => {
+                const { savedVolume, savedChapter } = savedChapterFor(
+                  bookmark.chapterId,
+                );
+                const chapterLabel =
+                  bookmark.chapterLabel ??
+                  (savedChapter?.chapter
+                    ? t("Chapter {chapter}", { chapter: savedChapter.chapter })
+                    : bookmark.chapterTitle);
+                return (
+                  <StudioReaderRow
+                    key={bookmark.id}
+                    onClick={() => {
+                      if (!savedChapter) return;
+                      if (savedChapter.id === chapter.id) goTo(bookmark.line);
+                      else {
+                        saveEBookProgress(
+                          profile,
+                          bookId,
+                          `${savedChapter.id}:harbor`,
+                          bookmark.line,
+                        );
+                        onSelectChapter(savedChapter);
+                      }
+                      closeStudioPanel();
+                    }}
+                    trailing={
+                      <button
+                        type="button"
+                        data-tv-nav-cell
+                        onClick={() =>
+                          setBookmarks(
+                            removeEBookBookmark(profile, bookId, bookmark.id),
+                          )
+                        }
+                        className="me-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-subtle opacity-0 transition-[opacity,color] duration-150 hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100"
+                        aria-label={t("Delete bookmark")}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    }
+                  >
+                    <span className="line-clamp-2 block text-[13px]">
+                      {bookmark.preview}
+                    </span>
+                    <span className={studioMeta}>
+                      <span>
+                        {bookmark.volumeLabel ??
+                          savedVolume?.label ??
+                          t("Chapters")}
+                      </span>
+                      <span>{chapterLabel}</span>
+                      <span>
+                        {t("Line {line}", { line: bookmark.line + 1 })}
+                      </span>
+                    </span>
+                  </StudioReaderRow>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </StudioReaderPanel>
+  );
+
   return (
     <div
       className="fixed inset-0 z-[90] overflow-hidden transition-colors duration-300"
@@ -2105,7 +3464,10 @@ export function HarborReader({
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
-          style={readerBackgroundStyle(readerBackground.image, readerBackground.transform)}
+          style={readerBackgroundStyle(
+            readerBackground.image,
+            readerBackground.transform,
+          )}
         />
       )}
       {readerBackground.input}
@@ -2114,119 +3476,243 @@ export function HarborReader({
           {readerBackground.error}
         </div>
       )}
-      <div
-        data-tauri-drag-region
-        data-pdf-reader-controls
-        inert={!chromeVisible}
-        className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b px-5 backdrop-blur-xl transition duration-300 ${chromeVisible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
-        style={{ background: `${colors.desk}df`, borderColor: `${colors.muted}35` }}
-      >
-        <div className="flex items-center gap-1">
-          <button
-            className="reader-icon"
-            onClick={() => {
-              stopSpeech();
-              onClose();
-            }}
-            aria-label={t("Close reader")}
-          >
-            <X size={20} />
-          </button>
-          <button
-            className={`reader-icon ${chaptersOpen ? "reader-icon-accent" : ""}`}
-            onClick={() => {
-              setChaptersOpen((open) => !open);
-              setVolumeMenuOpen(false);
-              setPanel(null);
-            }}
-            aria-label={t("Chapters")}
-          >
-            <BookOpen size={19} />
-          </button>
+      {studio && (
+        <div
+          data-pdf-reader-controls
+          className="contents"
+          onPointerEnter={() => (studioChromeHover.current = true)}
+          onPointerLeave={() => (studioChromeHover.current = false)}
+        >
+          <StudioReaderTopBar
+            visible={studioChromeVisible}
+            title={bookTitle}
+            subtitle={
+              readingMode === "continuous"
+                ? activeChapter.title || t("Page {page}", { page: scrollPage })
+                : readerTitle !== bookTitle
+                  ? readerTitle
+                  : undefined
+            }
+            backLabel={t("Close reader")}
+            onBack={closeReader}
+            actions={
+              <>
+                <StudioReaderIcon
+                  label={t("Contents")}
+                  shortcut="C"
+                  icon={<List size={18} />}
+                  active={studioPanelOpen && studioTab === "contents"}
+                  onClick={() => toggleStudioTab("contents")}
+                />
+                {searchAvailable && (
+                  <StudioReaderIcon
+                    label={t("Search chapter")}
+                    shortcut={`${modKey} F`}
+                    icon={<Search size={18} />}
+                    active={studioPanelOpen && studioTab === "search"}
+                    onClick={() => toggleStudioTab("search")}
+                  />
+                )}
+                {marksAvailable && (
+                  <>
+                    <StudioReaderIcon
+                      label={t("Marks")}
+                      shortcut="M"
+                      icon={<NotebookPen size={18} />}
+                      active={studioPanelOpen && studioTab === "marks"}
+                      onClick={() => toggleStudioTab("marks")}
+                    />
+                    <StudioReaderIcon
+                      label={t("Bookmark current passage")}
+                      shortcut="B"
+                      icon={
+                        <Bookmark
+                          size={18}
+                          fill={bookmarkedHere ? "currentColor" : "none"}
+                        />
+                      }
+                      pressed={bookmarkedHere}
+                      onClick={() => addBookmark()}
+                    />
+                  </>
+                )}
+                {readingMode === "book" && (
+                  <StudioReaderIcon
+                    label={
+                      prefs.pageTurnSound
+                        ? t("Mute page-turn sound")
+                        : t("Unmute page-turn sound")
+                    }
+                    icon={
+                      prefs.pageTurnSound ? (
+                        <Volume2 size={18} />
+                      ) : (
+                        <VolumeX size={18} />
+                      )
+                    }
+                    onClick={() =>
+                      patchPrefs({ pageTurnSound: !prefs.pageTurnSound })
+                    }
+                  />
+                )}
+                <StudioReaderIcon
+                  label={t("Reader settings")}
+                  shortcut="S"
+                  anchor
+                  icon={<SlidersHorizontal size={18} />}
+                  active={flowOpen}
+                  onClick={toggleFlow}
+                />
+                <StudioReaderIcon
+                  label={fullscreen ? t("Exit fullscreen") : t("Fullscreen")}
+                  shortcut="F"
+                  icon={
+                    fullscreen ? <Minimize size={18} /> : <Maximize size={18} />
+                  }
+                  onClick={() => void toggleWindowFullscreen()}
+                />
+              </>
+            }
+          />
         </div>
-        <div data-tauri-drag-region className="min-w-0 text-center">
-          <div className="truncate text-sm font-semibold">
-            {readingMode === "continuous"
-              ? activeChapter.title || t("Page {page}", { page: scrollPage })
-              : readerTitle}
-          </div>
-          <div className="mt-0.5 text-[11px]" style={{ color: colors.muted }}>
-            {readingMode === "continuous"
-              ? `${scrollPage} / ${scrollCount}`
-              : readingMode === "book"
-                ? `${flipPage + 1} / ${Math.max(1, flipPages.urls.length)}`
-                : `${current + 1} / ${paragraphProgress}`}{" "}
-            · {bookTitle}
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          {textAvailable && readingMode !== "continuous" && (
+      )}
+      {!studio && (
+        <div
+          data-tauri-drag-region
+          data-pdf-reader-controls
+          inert={!chromeVisible}
+          className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b px-5 backdrop-blur-xl transition duration-300 ${chromeVisible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
+          style={{
+            background: `${colors.desk}df`,
+            borderColor: `${colors.muted}35`,
+          }}
+        >
+          <div className="flex items-center gap-1">
             <button
               className="reader-icon"
               onClick={() => {
-                setPanel("search");
-                setChaptersOpen(false);
+                stopSpeech();
+                onClose();
               }}
-              aria-label={t("Search chapter")}
+              aria-label={t("Close reader")}
             >
-              <Search size={18} />
+              <X size={20} />
             </button>
-          )}
-          {textAvailable && !pdfPage && (
-            <>
+            <button
+              className={`reader-icon ${chaptersOpen ? "reader-icon-accent" : ""}`}
+              onClick={() => {
+                setChaptersOpen((open) => !open);
+                setVolumeMenuOpen(false);
+                setPanel(null);
+              }}
+              aria-label={t("Chapters")}
+            >
+              <BookOpen size={19} />
+            </button>
+          </div>
+          <div data-tauri-drag-region className="min-w-0 text-center">
+            <div className="truncate text-sm font-semibold">
+              {readingMode === "continuous"
+                ? activeChapter.title || t("Page {page}", { page: scrollPage })
+                : readerTitle}
+            </div>
+            <div className="mt-0.5 text-[11px]" style={{ color: colors.muted }}>
+              {readingMode === "continuous"
+                ? `${scrollPage} / ${scrollCount}`
+                : readingMode === "book"
+                  ? `${flipPage + 1} / ${Math.max(1, flipPages.urls.length)}`
+                  : `${current + 1} / ${paragraphProgress}`}{" "}
+              · {bookTitle}
+            </div>
+          </div>
+          <div className="flex items-center gap-1">
+            {textAvailable && readingMode !== "continuous" && (
               <button
                 className="reader-icon"
                 onClick={() => {
-                  setPanel("annotations");
+                  setPanel("search");
                   setChaptersOpen(false);
                 }}
-                aria-label={t("Notes and highlights")}
+                aria-label={t("Search chapter")}
               >
-                <Highlighter size={18} />
+                <Search size={18} />
               </button>
+            )}
+            {textAvailable && !pdfPage && (
+              <>
+                <button
+                  className="reader-icon"
+                  onClick={() => {
+                    setPanel("annotations");
+                    setChaptersOpen(false);
+                  }}
+                  aria-label={t("Notes and highlights")}
+                >
+                  <Highlighter size={18} />
+                </button>
+                <button
+                  className="reader-icon"
+                  onClick={() => {
+                    setPanel("bookmarks");
+                    setChaptersOpen(false);
+                  }}
+                  aria-label={t("Bookmarks")}
+                >
+                  <Bookmark size={18} />
+                </button>
+              </>
+            )}
+            {readingMode === "book" && (
               <button
                 className="reader-icon"
-                onClick={() => {
-                  setPanel("bookmarks");
-                  setChaptersOpen(false);
-                }}
-                aria-label={t("Bookmarks")}
+                onClick={() =>
+                  patchPrefs({ pageTurnSound: !prefs.pageTurnSound })
+                }
+                aria-label={
+                  prefs.pageTurnSound
+                    ? t("Mute page-turn sound")
+                    : t("Unmute page-turn sound")
+                }
+                title={
+                  prefs.pageTurnSound
+                    ? t("Mute page-turn sound")
+                    : t("Unmute page-turn sound")
+                }
               >
-                <Bookmark size={18} />
+                {prefs.pageTurnSound ? (
+                  <Volume2 size={18} />
+                ) : (
+                  <VolumeX size={18} />
+                )}
               </button>
-            </>
-          )}
-          {readingMode === "book" && (
+            )}
             <button
               className="reader-icon"
-              onClick={() => patchPrefs({ pageTurnSound: !prefs.pageTurnSound })}
-              aria-label={
-                prefs.pageTurnSound ? t("Mute page-turn sound") : t("Unmute page-turn sound")
-              }
-              title={prefs.pageTurnSound ? t("Mute page-turn sound") : t("Unmute page-turn sound")}
+              onClick={() => {
+                setPanel("settings");
+                setChaptersOpen(false);
+              }}
+              aria-label={t("Reader settings")}
             >
-              {prefs.pageTurnSound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              <Settings2 size={19} />
             </button>
-          )}
-          <button
-            className="reader-icon"
-            onClick={() => {
-              setPanel("settings");
-              setChaptersOpen(false);
-            }}
-            aria-label={t("Reader settings")}
-          >
-            <Settings2 size={19} />
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
-      {readingMode === "continuous" && pdfSource && content.pdf && content.images?.[0] ? (
+      {readingMode === "continuous" &&
+      pdfSource &&
+      content.pdf &&
+      content.images?.[0] ? (
         <PdfContinuousView
           key={pdfSource.path}
           path={pdfSource.path}
           initialPage={pdfSource.page}
-          initialData={{ ...content.pdf, image: content.images[0], text: content.pdf.text ?? "" }}
+          initialData={{
+            ...content.pdf,
+            image: content.images[0],
+            text: content.pdf.text ?? "",
+          }}
           knownCount={knownPdfCount}
           view={pdfView}
           onViewChange={onPdfViewChange}
@@ -2267,7 +3753,8 @@ export function HarborReader({
                   soundEnabled={isActive && prefs.pageTurnSound}
                   onReady={(api) => activateFlipLayer(layer.id, api)}
                   onError={() => {
-                    if (flipLayersRef.current.at(-1)?.id === layer.id) setFlipFailed(true);
+                    if (flipLayersRef.current.at(-1)?.id === layer.id)
+                      setFlipFailed(true);
                   }}
                   onProgress={(page) => {
                     if (activeFlipLayerIdRef.current !== layer.id) return;
@@ -2315,11 +3802,15 @@ export function HarborReader({
             className={
               pdfPage
                 ? "relative mx-auto flex min-h-full w-full flex-col items-center justify-center px-0 py-5"
-                : "relative mx-auto min-h-[calc(100vh-8rem)] select-text rounded-[2px] px-7 py-14 shadow-[0_28px_90px_rgba(0,0,0,.42)] transition-[width,background-color] duration-300 sm:px-14"
+                : studio
+                  ? "relative mx-auto min-h-[calc(100vh-8rem)] select-text px-6 py-8 transition-[width,background-color] duration-300 sm:px-10"
+                  : "relative mx-auto min-h-[calc(100vh-8rem)] select-text rounded-[2px] px-7 py-14 shadow-[0_28px_90px_rgba(0,0,0,.42)] transition-[width,background-color] duration-300 sm:px-14"
             }
             style={
               {
-                width: pdfPage ? "min(100%, 1120px)" : `min(100%, ${prefs.width}px)`,
+                width: pdfPage
+                  ? "min(100%, 1120px)"
+                  : `min(100%, ${prefs.width}px)`,
                 background: pdfPage ? "transparent" : colors.page,
                 color: colors.ink,
                 "--reader-read-color": `color-mix(in srgb, ${prefs.lineTrackColor} 62%, ${colors.ink})`,
@@ -2330,9 +3821,13 @@ export function HarborReader({
               } as CSSProperties
             }
             onMouseUp={captureSelection}
-            onMouseMove={(event) => prefs.mouseLineTrack && updateTrace(event.clientY)}
+            onMouseMove={(event) =>
+              prefs.mouseLineTrack && updateTrace(event.clientY)
+            }
           >
-            <div className="pointer-events-none absolute inset-y-0 start-0 w-px bg-gradient-to-b from-transparent via-black/10 to-transparent" />
+            {!studio && (
+              <div className="pointer-events-none absolute inset-y-0 start-0 w-px bg-gradient-to-b from-transparent via-black/10 to-transparent" />
+            )}
             {!pdfPage && chapterIndex === 0 && (internalCover || bookCover) && (
               <section
                 aria-label={t("{title} cover", { title: bookTitle })}
@@ -2347,13 +3842,20 @@ export function HarborReader({
               </section>
             )}
             {!pdfPage && (
-              <header className="mb-12 border-b pb-7" style={{ borderColor: `${colors.muted}35` }}>
-                <div
-                  className="mb-2 text-xs font-semibold uppercase tracking-[.24em]"
-                  style={{ color: colors.muted }}
-                >
-                  {t("Harbor Reader")}
-                </div>
+              <header
+                className={studio ? "mb-10" : "mb-12 border-b pb-7"}
+                style={
+                  studio ? undefined : { borderColor: `${colors.muted}35` }
+                }
+              >
+                {!studio && (
+                  <div
+                    className="mb-2 text-xs font-semibold uppercase tracking-[.24em]"
+                    style={{ color: colors.muted }}
+                  >
+                    {t("Harbor Reader")}
+                  </div>
+                )}
                 <h1 className="text-balance text-[1.85em] font-semibold leading-tight">
                   {readerTitle}
                 </h1>
@@ -2368,7 +3870,10 @@ export function HarborReader({
                     blocks.current[index] = node;
                   }}
                   className={`relative mb-[1.1em] scroll-mt-24 text-pretty transition-colors ${index === current ? "reader-current" : index < current ? "reader-read" : ""}`}
-                  style={{ textAlign: "start" }}
+                  style={{
+                    textAlign: prefs.justify ? "justify" : "start",
+                    hyphens: prefs.hyphenate ? "auto" : undefined,
+                  }}
                   onMouseEnter={() => prefs.mouseLineTrack && setCurrent(index)}
                   onDoubleClick={() => {
                     setCurrent(index);
@@ -2381,7 +3886,10 @@ export function HarborReader({
             {imageOnly && (
               <p
                 className="mb-8 rounded-xl border p-4 text-sm"
-                style={{ borderColor: `${colors.muted}35`, color: colors.muted }}
+                style={{
+                  borderColor: `${colors.muted}35`,
+                  color: colors.muted,
+                }}
               >
                 {t(
                   "This PDF is shown as page images. Text search, translation, and narration are not available.",
@@ -2399,11 +3907,10 @@ export function HarborReader({
             )}
             {!pdfPage &&
               (content.images ?? []).map((src, index) => (
-                <img
+                <ChapterPicture
                   key={src + index}
                   src={src}
-                  className="mx-auto my-10 max-h-[80vh] max-w-full rounded"
-                  alt=""
+                  headers={content.imageHeaders}
                 />
               ))}
           </article>
@@ -2432,7 +3939,9 @@ export function HarborReader({
             utterance.lang = effectiveDirection === "rtl" ? "ar" : "en";
             window.speechSynthesis.speak(utterance);
           }}
-          onNote={() => setEditing(selectedAnnotation ?? draftAnnotation(false))}
+          onNote={() =>
+            setEditing(selectedAnnotation ?? draftAnnotation(false))
+          }
           onReference={() =>
             setEditing(
               selectedAnnotation
@@ -2441,232 +3950,123 @@ export function HarborReader({
             )
           }
           onCopy={async () => {
-            if (!(await copyText(selection.text))) throw new Error("Could not copy selected text.");
+            if (!(await copyText(selection.text)))
+              throw new Error("Could not copy selected text.");
           }}
           onHoverStart={cancelAnnotationDismiss}
           onHoverEnd={() =>
-            selection.annotationId && scheduleAnnotationDismiss(selection.annotationId)
+            selection.annotationId &&
+            scheduleAnnotationDismiss(selection.annotationId)
           }
         />
       )}
 
-      <div
-        data-pdf-reader-controls
-        inert={!chromeVisible}
-        className={`absolute inset-x-0 bottom-5 z-30 mx-auto flex w-fit items-center gap-1 rounded-full border p-1.5 shadow-2xl backdrop-blur-xl transition duration-300 ${chromeVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-20 opacity-0"}`}
-        style={{ background: `${colors.desk}e8`, borderColor: `${colors.muted}45` }}
-      >
-        <button
-          className="reader-icon"
-          disabled={!previousChapter}
-          onClick={() => selectChapter(previousChapter)}
-          aria-label={t("Previous chapter")}
-          title={t("Previous chapter")}
+      {!studio && (
+        <div
+          data-pdf-reader-controls
+          inert={!chromeVisible}
+          className={`absolute inset-x-0 bottom-5 z-30 mx-auto flex w-fit items-center gap-1 rounded-full border p-1.5 shadow-2xl backdrop-blur-xl transition duration-300 ${chromeVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-20 opacity-0"}`}
+          style={{
+            background: `${colors.desk}e8`,
+            borderColor: `${colors.muted}45`,
+          }}
         >
-          <SkipBack size={21} strokeWidth={2} fill="currentColor" />
-        </button>
-        {textAvailable && !pdfPage && (
           <button
             className="reader-icon"
-            onClick={() => addBookmark()}
-            aria-label={t("Bookmark current passage")}
+            disabled={!previousChapter}
+            onClick={() => selectChapter(previousChapter)}
+            aria-label={t("Previous chapter")}
+            title={t("Previous chapter")}
           >
-            <Bookmark size={18} />
+            <SkipBack size={21} strokeWidth={2} fill="currentColor" />
           </button>
-        )}
-        {readingMode === "book" && (
-          <>
-            <button
-              className="reader-icon"
-              disabled={flipPage <= 0}
-              onClick={() => bookApi.current?.prev()}
-              aria-label={t("Previous page")}
-            >
-              {effectiveDirection === "rtl" ? (
-                <ChevronRight size={20} />
-              ) : (
-                <ChevronLeft size={20} />
-              )}
-            </button>
-            <button
-              className="reader-icon"
-              disabled={flipPage >= flipPages.urls.length - 1}
-              onClick={() => bookApi.current?.next()}
-              aria-label={t("Next page")}
-            >
-              {effectiveDirection === "rtl" ? (
-                <ChevronLeft size={20} />
-              ) : (
-                <ChevronRight size={20} />
-              )}
-            </button>
-          </>
-        )}
-        {textAvailable && !pdfPage && (
-          <>
-            <button
-              className={`reader-icon ${translation ? "reader-icon-accent reader-language-toggle" : translationError ? "text-red-400" : ""}`}
-              disabled={translating}
-              onClick={translation ? toggleTranslation : () => void translateChapter()}
-              aria-label={
-                translation
-                  ? showOriginal
-                    ? t("Show translation")
-                    : t("Show original language")
-                  : t("Translate chapter")
-              }
-              title={
-                translationError ||
-                (translation
-                  ? showOriginal
-                    ? t("Show translation")
-                    : t("Show original language")
-                  : t("Translate chapter"))
-              }
-            >
-              {translating ? (
-                <TranslationSpinner />
-              ) : (
-                <>
-                  <Languages size={18} />
-                  {translation && <span>{showOriginal ? t("Translation") : t("Original")}</span>}
-                </>
-              )}
-            </button>
-            {translating && (
-              <div
-                className="flex items-center gap-1 whitespace-nowrap pe-2 text-[11px] tabular-nums"
-                style={{ color: colors.muted }}
-              >
-                <strong className="text-current">≈{translationProgress.percent}%</strong>
-                <span>·</span>
-                <span>
-                  {translationProgress.etaMs == null
-                    ? t("Estimating…")
-                    : formatEtaLabel(translationProgress.etaMs)}
-                </span>
-              </div>
-            )}
-          </>
-        )}
-        {textAvailable && readingMode !== "continuous" && (
-          <>
-            <VoicePicker
-              voices={availableNarrationVoices}
-              value={prefs.narrationVoice}
-              disabled={narrationLoading}
-              colors={colors}
-              onChange={(voice) => {
-                stopSpeech();
-                patchPrefs({ narrationVoice: voice });
-              }}
-              previewingVoice={voicePreviewId}
-              previewLoading={voicePreviewLoading}
-              onPreview={(voice) => void previewVoice(voice)}
-            />
-            <button
-              className={`reader-icon ${narrationLoading ? "reader-icon-cancel" : "reader-icon-accent"}`}
-              onClick={
-                narrationLoading
-                  ? stopSpeech
-                  : speaking
-                    ? toggleNarrationPause
-                    : () => void speakFrom()
-              }
-              aria-label={
-                narrationLoading
-                  ? t("Cancel Edge TTS generation")
-                  : speaking
-                    ? narrationPaused
-                      ? t("Resume narration")
-                      : t("Pause narration")
-                    : t("Read chapter with Edge TTS")
-              }
-              title={
-                narrationLoading
-                  ? t("Cancel audio generation")
-                  : narrationNotice || t("Read the complete chapter with Edge TTS")
-              }
-            >
-              {narrationLoading ? (
-                <X size={18} strokeWidth={2.5} />
-              ) : speaking && !narrationPaused ? (
-                <Pause size={18} fill="currentColor" />
-              ) : (
-                <Play size={18} fill="currentColor" />
-              )}
-            </button>
-            {narrationLoading && (
-              <div
-                className="flex items-center gap-1.5 pe-2 text-[11px] font-semibold tabular-nums"
-                style={{ color: colors.muted }}
-                title={t("Preparing narration audio")}
-              >
-                <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
-                <span>{generationPercent > 1 ? `${generationPercent}%` : "Preparing"}</span>
-              </div>
-            )}
-            {(speaking || audioDuration > 0) && (
-              <div className="flex w-[clamp(170px,19vw,280px)] items-center gap-2 px-2">
-                <span
-                  className="w-9 text-end text-[10px] tabular-nums"
-                  style={{ color: colors.muted }}
-                >
-                  {formatAudioTime(audioPosition)}
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={Math.max(audioDuration, 0.01)}
-                  step={0.05}
-                  value={Math.min(audioPosition, Math.max(audioDuration, 0.01))}
-                  disabled={!audio.current || !audioDuration}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (!audio.current || !Number.isFinite(next)) return;
-                    audio.current.currentTime = next;
-                    setAudioPosition(next);
-                  }}
-                  aria-label={t("Audio position")}
-                  className="ebook-audio-seeker h-5 min-w-0 flex-1 cursor-pointer disabled:cursor-wait disabled:opacity-35"
-                  style={
-                    {
-                      "--audio-progress": `${audioDuration ? (audioPosition / audioDuration) * 100 : 0}%`,
-                    } as React.CSSProperties
-                  }
-                />
-                <span className="w-9 text-[10px] tabular-nums" style={{ color: colors.muted }}>
-                  -{formatAudioTime(Math.max(0, audioDuration - audioPosition))}
-                </span>
-              </div>
-            )}
-          </>
-        )}
-        <div className="px-3 text-xs tabular-nums" style={{ color: colors.muted }}>
-          {Math.round(
-            readingMode === "continuous"
-              ? (scrollPage / Math.max(1, scrollCount)) * 100
-              : readingMode === "book"
-                ? ((flipPage + 1) / Math.max(1, flipPages.urls.length)) * 100
-                : ((current + 1) / paragraphProgress) * 100,
-          )}
-          %
+          {bookmarkPassageButton}
+          {narrationExtras}
+          <div
+            className="px-3 text-xs tabular-nums"
+            style={{ color: colors.muted }}
+          >
+            {progressPercent}%
+          </div>
+          <button
+            className="reader-icon"
+            disabled={!nextChapter}
+            onClick={() => selectChapter(nextChapter)}
+            aria-label={t("Next chapter")}
+            title={t("Next chapter")}
+          >
+            <SkipForward size={21} strokeWidth={2} fill="currentColor" />
+          </button>
         </div>
-        <button
-          className="reader-icon"
-          disabled={!nextChapter}
-          onClick={() => selectChapter(nextChapter)}
-          aria-label={t("Next chapter")}
-          title={t("Next chapter")}
+      )}
+      {narrationNotice && (
+        <div
+          role="status"
+          data-narration-notice
+          className="absolute inset-x-0 bottom-24 z-50 mx-auto flex w-fit max-w-[min(440px,calc(100vw-32px))] items-center gap-2 rounded-xl border border-white/10 bg-[#111214]/[.97] py-2 pe-2 ps-4 text-[13px] leading-snug text-white shadow-2xl"
+          onClick={(event) => event.stopPropagation()}
         >
-          <SkipForward size={21} strokeWidth={2} fill="currentColor" />
-        </button>
-      </div>
+          <span>{narrationNotice}</span>
+          <button
+            type="button"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"
+            aria-label={t("Dismiss")}
+            onClick={() => setNarrationNotice("")}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+      {studio && (
+        <div
+          data-pdf-reader-controls
+          className="contents"
+          onPointerEnter={() => (studioChromeHover.current = true)}
+          onPointerLeave={() => (studioChromeHover.current = false)}
+        >
+          <StudioReaderBottomBar
+            visible={studioChromeVisible}
+            panelOpen={studioPanelOpen}
+            onPrev={() => selectChapter(previousChapter)}
+            onNext={() => selectChapter(nextChapter)}
+            prevDisabled={!previousChapter}
+            nextDisabled={!nextChapter}
+            prevLabel={t("Previous chapter")}
+            nextLabel={t("Next chapter")}
+            slider={
+              <StudioReaderSlider
+                value={studioSeek ?? studioSlider.value}
+                min={studioSlider.min}
+                max={studioSlider.max}
+                dir={effectiveDirection}
+                label={t("Reading progress")}
+                onChange={setStudioSeek}
+                onCommit={seekStudio}
+              />
+            }
+            label={
+              <span title={studioCounter(studioSlider.value)}>
+                {studioSeek != null
+                  ? studioCounter(studioSeek)
+                  : `${progressPercent}%`}
+              </span>
+            }
+            end={
+              <div className="studio-reader-extras flex items-center gap-0.5 [&_.reader-icon]:h-9 [&_.reader-icon]:w-9">
+                {narrationExtras}
+              </div>
+            }
+          />
+        </div>
+      )}
 
-      {chaptersOpen && (
+      {!studio && chaptersOpen && (
         <aside
           className="absolute inset-y-0 start-0 z-40 flex w-full max-w-[390px] flex-col border-e p-5 shadow-2xl backdrop-blur-2xl"
-          style={{ background: `${colors.page}f7`, borderColor: `${colors.muted}35` }}
+          style={{
+            background: `${colors.page}f7`,
+            borderColor: `${colors.muted}35`,
+          }}
         >
           <div className="flex items-center justify-between">
             <div>
@@ -2676,7 +4076,9 @@ export function HarborReader({
               >
                 {t("Chapters")}
               </div>
-              <h2 className="mt-1 text-lg font-semibold">{shownVolume?.label ?? t("Chapters")}</h2>
+              <h2 className="mt-1 text-lg font-semibold">
+                {shownVolume?.label ?? t("Chapters")}
+              </h2>
             </div>
             <button
               className="reader-icon"
@@ -2704,7 +4106,9 @@ export function HarborReader({
                 onClick={() => setVolumeMenuOpen((open) => !open)}
                 className={`mt-2 flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-start transition ${volumeMenuOpen ? "border-accent/70 bg-accent/10 shadow-[0_0_0_3px_rgba(255,159,77,.08)]" : "hover:border-accent/40 hover:bg-white/[.04]"}`}
                 style={{
-                  backgroundColor: volumeMenuOpen ? undefined : `${colors.desk}70`,
+                  backgroundColor: volumeMenuOpen
+                    ? undefined
+                    : `${colors.desk}70`,
                   borderColor: volumeMenuOpen ? undefined : `${colors.muted}45`,
                 }}
               >
@@ -2715,7 +4119,10 @@ export function HarborReader({
                   <strong className="block truncate text-sm leading-tight">
                     {shownVolume?.label}
                   </strong>
-                  <span className="block text-[11px] leading-tight" style={{ color: colors.muted }}>
+                  <span
+                    className="block text-[11px] leading-tight"
+                    style={{ color: colors.muted }}
+                  >
                     {shownChapters.length === 1
                       ? t("{count} chapter", { count: shownChapters.length })
                       : t("{count} chapters", { count: shownChapters.length })}
@@ -2731,7 +4138,10 @@ export function HarborReader({
                   role="listbox"
                   aria-label={t("Volume")}
                   className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 space-y-1 overflow-y-auto rounded-2xl border p-1.5 shadow-[0_18px_55px_rgba(0,0,0,.48)] backdrop-blur-2xl"
-                  style={{ background: `${colors.page}fa`, borderColor: `${colors.muted}45` }}
+                  style={{
+                    background: `${colors.page}fa`,
+                    borderColor: `${colors.muted}45`,
+                  }}
                 >
                   {volumes.map((volume) => {
                     const selected = volume.volume === shownVolume?.volume;
@@ -2798,10 +4208,18 @@ export function HarborReader({
                     {index + 1}
                   </span>
                   <span className="min-w-0">
-                    <strong className={`line-clamp-2 block text-sm ${active ? "text-accent" : ""}`}>
-                      {item.title || t("Chapter {chapter}", { chapter: item.chapter ?? index + 1 })}
+                    <strong
+                      className={`line-clamp-2 block text-sm ${active ? "text-accent" : ""}`}
+                    >
+                      {item.title ||
+                        t("Chapter {chapter}", {
+                          chapter: item.chapter ?? index + 1,
+                        })}
                     </strong>
-                    <span className="mt-1 block text-[11px]" style={{ color: colors.muted }}>
+                    <span
+                      className="mt-1 block text-[11px]"
+                      style={{ color: colors.muted }}
+                    >
                       {item.chapter
                         ? t("Chapter {chapter}", { chapter: item.chapter })
                         : t("Position {position}", { position: index + 1 })}
@@ -2814,10 +4232,33 @@ export function HarborReader({
         </aside>
       )}
 
-      {panel && (
+      {studioPanelOpen && renderStudioPanel()}
+      {studio && (
+        <StudioFlowPopover
+          open={flowOpen}
+          onClose={() => setPanel(null)}
+          label={t("Reader settings")}
+        >
+          <StudioFlowSettings
+            prefs={prefs}
+            patch={patchPrefs}
+            activeMode={readingMode}
+            continuousAvailable={Boolean(pdfSource)}
+            onModeChange={selectReadingMode}
+            fontFamilies={fontFamily}
+            trackerColors={trackerColors}
+            backgroundControls={readerBackground.controls}
+            keys={studioKeys}
+          />
+        </StudioFlowPopover>
+      )}
+      {!studio && panel && (
         <div
           className="absolute inset-y-0 end-0 z-40 flex w-full max-w-[390px] flex-col border-s p-5 shadow-2xl backdrop-blur-2xl"
-          style={{ background: `${colors.page}f7`, borderColor: `${colors.muted}35` }}
+          style={{
+            background: `${colors.page}f7`,
+            borderColor: `${colors.muted}35`,
+          }}
         >
           <div className="mb-6 flex shrink-0 items-center justify-between">
             <h2 className="text-lg font-semibold">
@@ -2872,7 +4313,10 @@ export function HarborReader({
                 </div>
                 <div
                   className="mt-3 rounded-xl border px-3 py-2 text-xs"
-                  style={{ borderColor: `${colors.muted}25`, color: colors.muted }}
+                  style={{
+                    borderColor: `${colors.muted}25`,
+                    color: colors.muted,
+                  }}
                 >
                   {t("Diacritic-insensitive · results ahead stay sealed")}
                 </div>
@@ -2901,9 +4345,13 @@ export function HarborReader({
                       <strong className="block text-base">
                         {hiddenResults === 1
                           ? t("{count} match ahead", { count: hiddenResults })
-                          : t("{count} matches ahead", { count: hiddenResults })}
+                          : t("{count} matches ahead", {
+                              count: hiddenResults,
+                            })}
                       </strong>
-                      <span className="mt-1 block text-xs opacity-70">{t("Show them anyway")}</span>
+                      <span className="mt-1 block text-xs opacity-70">
+                        {t("Show them anyway")}
+                      </span>
                     </button>
                   )}
                 </div>
@@ -2913,27 +4361,40 @@ export function HarborReader({
               <div className="space-y-2 overflow-y-auto pb-10">
                 {!annotations.length && (
                   <p style={{ color: colors.muted }}>
-                    {t("Select a passage to add a highlight, note, or reference.")}
+                    {t(
+                      "Select a passage to add a highlight, note, or reference.",
+                    )}
                   </p>
                 )}
                 {annotations.map((annotation) => {
                   const savedVolume = volumes.find((volume) =>
-                    volume.chapters.some((item) => item.id === annotation.chapterId),
+                    volume.chapters.some(
+                      (item) => item.id === annotation.chapterId,
+                    ),
                   );
                   const savedChapter =
-                    savedVolume?.chapters.find((item) => item.id === annotation.chapterId) ??
-                    savedChapters.find((item) => item.id === annotation.chapterId);
+                    savedVolume?.chapters.find(
+                      (item) => item.id === annotation.chapterId,
+                    ) ??
+                    savedChapters.find(
+                      (item) => item.id === annotation.chapterId,
+                    );
                   const chapterLabel =
                     annotation.chapterLabel ??
                     (savedChapter?.chapter
-                      ? t("Chapter {chapter}", { chapter: savedChapter.chapter })
+                      ? t("Chapter {chapter}", {
+                          chapter: savedChapter.chapter,
+                        })
                       : savedChapter?.title || t("Chapter"));
                   const line = (annotation.ranges[0]?.line ?? 0) + 1;
                   return (
                     <button
                       key={annotation.id}
                       onClick={() => {
-                        if (savedChapter?.legacy && savedChapter.id !== chapter.id) {
+                        if (
+                          savedChapter?.legacy &&
+                          savedChapter.id !== chapter.id
+                        ) {
                           saveEBookProgress(
                             profile,
                             bookId,
@@ -2948,11 +4409,16 @@ export function HarborReader({
                     >
                       <span
                         className="mb-2 block h-1 w-10 rounded-full"
-                        style={{ background: annotation.color, opacity: annotation.density / 100 }}
+                        style={{
+                          background: annotation.color,
+                          opacity: annotation.density / 100,
+                        }}
                       />
                       <div className="mb-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide">
                         <span className="rounded-full bg-white/[.06] px-2 py-1">
-                          {annotation.volumeLabel ?? savedVolume?.label ?? t("Chapters")}
+                          {annotation.volumeLabel ??
+                            savedVolume?.label ??
+                            t("Chapters")}
                         </span>
                         <span className="rounded-full bg-white/[.06] px-2 py-1">
                           {chapterLabel}
@@ -2988,19 +4454,29 @@ export function HarborReader({
             {panel === "bookmarks" && (
               <div className="space-y-2">
                 {!bookmarks.length && (
-                  <p style={{ color: colors.muted }}>{t("No saved passages yet.")}</p>
+                  <p style={{ color: colors.muted }}>
+                    {t("No saved passages yet.")}
+                  </p>
                 )}
                 {bookmarks.map((bookmark) => {
                   const savedVolume = volumes.find((volume) =>
-                    volume.chapters.some((item) => item.id === bookmark.chapterId),
+                    volume.chapters.some(
+                      (item) => item.id === bookmark.chapterId,
+                    ),
                   );
                   const savedChapter =
-                    savedVolume?.chapters.find((item) => item.id === bookmark.chapterId) ??
-                    savedChapters.find((item) => item.id === bookmark.chapterId);
+                    savedVolume?.chapters.find(
+                      (item) => item.id === bookmark.chapterId,
+                    ) ??
+                    savedChapters.find(
+                      (item) => item.id === bookmark.chapterId,
+                    );
                   const chapterLabel =
                     bookmark.chapterLabel ??
                     (savedChapter?.chapter
-                      ? t("Chapter {chapter}", { chapter: savedChapter.chapter })
+                      ? t("Chapter {chapter}", {
+                          chapter: savedChapter.chapter,
+                        })
                       : bookmark.chapterTitle);
                   return (
                     <div
@@ -3012,7 +4488,8 @@ export function HarborReader({
                         className="min-w-0 flex-1 text-start"
                         onClick={() => {
                           if (!savedChapter) return;
-                          if (savedChapter.id === chapter.id) goTo(bookmark.line);
+                          if (savedChapter.id === chapter.id)
+                            goTo(bookmark.line);
                           else {
                             saveEBookProgress(
                               profile,
@@ -3027,7 +4504,9 @@ export function HarborReader({
                       >
                         <div className="mb-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide">
                           <span className="rounded-full bg-white/[.06] px-2 py-1">
-                            {bookmark.volumeLabel ?? savedVolume?.label ?? t("Chapters")}
+                            {bookmark.volumeLabel ??
+                              savedVolume?.label ??
+                              t("Chapters")}
                           </span>
                           <span className="rounded-full bg-white/[.06] px-2 py-1">
                             {chapterLabel}
@@ -3036,13 +4515,18 @@ export function HarborReader({
                             {t("Line {line}", { line: bookmark.line + 1 })}
                           </span>
                         </div>
-                        <div className="line-clamp-3 text-xs" style={{ color: colors.muted }}>
+                        <div
+                          className="line-clamp-3 text-xs"
+                          style={{ color: colors.muted }}
+                        >
                           {bookmark.preview}
                         </div>
                       </button>
                       <button
                         onClick={() =>
-                          setBookmarks(removeEBookBookmark(profile, bookId, bookmark.id))
+                          setBookmarks(
+                            removeEBookBookmark(profile, bookId, bookmark.id),
+                          )
                         }
                         className="self-start p-2"
                         aria-label={t("Delete bookmark")}
@@ -3135,7 +4619,11 @@ function SelectionToolbar({
         ))}
       </div>
       <div className="flex items-center overflow-x-auto p-1.5 text-xs">
-        <SelectionAction icon={<Headphones size={15} />} label={t("Listen")} onClick={onListen} />
+        <SelectionAction
+          icon={<Headphones size={15} />}
+          label={t("Listen")}
+          onClick={onListen}
+        />
         <SelectionAction
           icon={<MessageSquareText size={15} />}
           label={t("Note")}
@@ -3208,7 +4696,9 @@ function AnnotationEditor({
       >
         <main className="flex min-h-[500px] flex-col p-8 md:p-10">
           <div className="text-xs uppercase tracking-[.2em] text-accent">
-            {annotation.reference ? t("Reference passage") : t("Highlighted passage")}
+            {annotation.reference
+              ? t("Reference passage")
+              : t("Highlighted passage")}
           </div>
           <blockquote
             className="mt-4 border-s-2 ps-4 text-lg leading-relaxed"
@@ -3225,14 +4715,18 @@ function AnnotationEditor({
           </blockquote>
           <input
             value={annotation.title}
-            onChange={(event) => onChange({ ...annotation, title: event.target.value })}
+            onChange={(event) =>
+              onChange({ ...annotation, title: event.target.value })
+            }
             className="mt-8 border-b border-white/10 bg-transparent py-3 text-2xl outline-none placeholder:text-white/25"
             placeholder={t("Title (optional)")}
           />
           <textarea
             autoFocus
             value={annotation.body}
-            onChange={(event) => onChange({ ...annotation, body: event.target.value })}
+            onChange={(event) =>
+              onChange({ ...annotation, body: event.target.value })
+            }
             className="mt-4 min-h-48 flex-1 resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-white/25"
             placeholder={t("Write here… nothing will interrupt you.")}
           />
@@ -3244,8 +4738,14 @@ function AnnotationEditor({
         </main>
         <aside className="flex flex-col border-t border-white/10 bg-white/[.025] p-5 md:border-s md:border-t-0">
           <div className="flex items-center justify-between">
-            <strong>{annotation.reference ? t("Reference") : t("Annotation")}</strong>
-            <button className="reader-icon" onClick={onClose} aria-label={t("Close")}>
+            <strong>
+              {annotation.reference ? t("Reference") : t("Annotation")}
+            </strong>
+            <button
+              className="reader-icon"
+              onClick={onClose}
+              aria-label={t("Close")}
+            >
               <X size={17} />
             </button>
           </div>
@@ -3336,7 +4836,13 @@ function Settings({
   const t = useT();
   const [adjustmentsOpen, setAdjustmentsOpen] = useState(true);
   const [audioCacheStatus, setAudioCacheStatus] = useState("");
-  const { fonts, busy: fontBusy, error: fontError, addFont, removeFont } = useCustomFonts();
+  const {
+    fonts,
+    busy: fontBusy,
+    error: fontError,
+    addFont,
+    removeFont,
+  } = useCustomFonts();
   const localizedFontError =
     fontError === "Use a TTF, OTF, WOFF or WOFF2 file."
       ? t("Use a TTF, OTF, WOFF or WOFF2 file.")
@@ -3380,7 +4886,10 @@ function Settings({
                 aria-pressed={activeMode === item.mode}
                 onClick={() => onModeChange(item.mode)}
                 className={`flex h-14 items-center justify-center gap-2 rounded-xl border transition ${item.mode === "continuous" ? "col-span-2" : ""} ${activeMode === item.mode ? "border-accent bg-accent/10 text-accent" : "hover:bg-white/5"}`}
-                style={{ borderColor: activeMode === item.mode ? undefined : `${colors.muted}35` }}
+                style={{
+                  borderColor:
+                    activeMode === item.mode ? undefined : `${colors.muted}35`,
+                }}
               >
                 {item.icon}
                 <span className="text-sm font-semibold">{item.label}</span>
@@ -3401,7 +4910,9 @@ function Settings({
           <Trash2 size={14} /> {t("Delete saved audio")}
         </button>
         {audioCacheStatus && (
-          <p className="mt-2 text-center text-[11px] text-emerald-400">{audioCacheStatus}</p>
+          <p className="mt-2 text-center text-[11px] text-emerald-400">
+            {audioCacheStatus}
+          </p>
         )}
       </Setting>
       <Setting label={t("Paper")}>
@@ -3419,7 +4930,10 @@ function Settings({
               onClick={() => patch({ background })}
               className={`grid h-12 place-items-center rounded-xl border capitalize ${prefs.background === background ? "border-accent text-accent" : ""}`}
               style={{
-                borderColor: prefs.background === background ? undefined : `${colors.muted}35`,
+                borderColor:
+                  prefs.background === background
+                    ? undefined
+                    : `${colors.muted}35`,
               }}
             >
               {background === "light" ? <Sun size={18} /> : <Moon size={18} />}
@@ -3442,7 +4956,9 @@ function Settings({
               className={`rounded-xl border px-2 py-3 capitalize ${!prefs.customFontId && prefs.font === font ? "border-accent text-accent" : ""}`}
               style={{
                 borderColor:
-                  !prefs.customFontId && prefs.font === font ? undefined : `${colors.muted}35`,
+                  !prefs.customFontId && prefs.font === font
+                    ? undefined
+                    : `${colors.muted}35`,
                 fontFamily: fontFamily[font],
               }}
             >
@@ -3458,7 +4974,9 @@ function Settings({
                 <div
                   key={font.id}
                   className={`group relative rounded-xl border transition ${active ? "border-accent bg-accent/10 text-accent" : "hover:bg-white/5"}`}
-                  style={{ borderColor: active ? undefined : `${colors.muted}35` }}
+                  style={{
+                    borderColor: active ? undefined : `${colors.muted}35`,
+                  }}
                 >
                   <button
                     type="button"
@@ -3467,7 +4985,9 @@ function Settings({
                     style={{ fontFamily: `"harbor-font-${font.id}", serif` }}
                   >
                     <span className="block truncate text-base">Aa أب</span>
-                    <span className="mt-1 block truncate text-[11px] opacity-60">{font.name}</span>
+                    <span className="mt-1 block truncate text-[11px] opacity-60">
+                      {font.name}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -3492,7 +5012,11 @@ function Settings({
           className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium transition hover:border-accent/60 hover:text-accent disabled:opacity-60"
           style={{ borderColor: `${colors.muted}45` }}
         >
-          {fontBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+          {fontBusy ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : (
+            <Upload size={16} />
+          )}
           {fontBusy ? t("Importing font…") : t("Import font")}
         </button>
         <input
@@ -3502,7 +5026,9 @@ function Settings({
           onChange={importFont}
           className="sr-only"
         />
-        {localizedFontError && <p className="mt-2 text-xs text-red-400">{localizedFontError}</p>}
+        {localizedFontError && (
+          <p className="mt-2 text-xs text-red-400">{localizedFontError}</p>
+        )}
       </Setting>
       <section>
         <button
@@ -3523,7 +5049,10 @@ function Settings({
           <div className="overflow-hidden" inert={!adjustmentsOpen}>
             <div
               className={`mt-2 space-y-5 rounded-2xl border p-4 transition-transform duration-300 ease-out ${adjustmentsOpen ? "translate-y-0" : "-translate-y-2"}`}
-              style={{ background: `${colors.desk}55`, borderColor: `${colors.muted}30` }}
+              style={{
+                background: `${colors.desk}55`,
+                borderColor: `${colors.muted}30`,
+              }}
             >
               <Range
                 icon={<Type size={16} />}
@@ -3577,7 +5106,10 @@ function Settings({
               onClick={() => patch({ direction })}
               className={`rounded-xl border py-2 uppercase ${prefs.direction === direction ? "border-accent text-accent" : ""}`}
               style={{
-                borderColor: prefs.direction === direction ? undefined : `${colors.muted}35`,
+                borderColor:
+                  prefs.direction === direction
+                    ? undefined
+                    : `${colors.muted}35`,
               }}
             >
               {label}
@@ -3597,21 +5129,32 @@ function Settings({
       <Setting label={t("Line tracker")}>
         <div
           className="rounded-2xl border p-4"
-          style={{ background: `${colors.desk}55`, borderColor: `${colors.muted}30` }}
+          style={{
+            background: `${colors.desk}55`,
+            borderColor: `${colors.muted}30`,
+          }}
         >
           <label className="flex items-center justify-between gap-4">
             <span className="text-sm font-medium">{t("Mouse tracker")}</span>
             <input
               type="checkbox"
               checked={prefs.mouseLineTrack}
-              onChange={(event) => patch({ mouseLineTrack: event.target.checked })}
+              onChange={(event) =>
+                patch({ mouseLineTrack: event.target.checked })
+              }
               className="h-5 w-5 accent-[var(--color-accent)]"
             />
           </label>
-          <div className="mt-4 border-t pt-4" style={{ borderColor: `${colors.muted}25` }}>
+          <div
+            className="mt-4 border-t pt-4"
+            style={{ borderColor: `${colors.muted}25` }}
+          >
             <div className="mb-3 flex items-center justify-between text-xs">
               <span style={{ color: colors.muted }}>{t("Tracker color")}</span>
-              <span className="font-mono uppercase" style={{ color: prefs.lineTrackColor }}>
+              <span
+                className="font-mono uppercase"
+                style={{ color: prefs.lineTrackColor }}
+              >
                 {prefs.lineTrackColor}
               </span>
             </div>
@@ -3627,7 +5170,11 @@ function Settings({
                   style={{ background: color }}
                 >
                   {prefs.lineTrackColor === color && (
-                    <Check size={14} className="text-black/70" strokeWidth={3} />
+                    <Check
+                      size={14}
+                      className="text-black/70"
+                      strokeWidth={3}
+                    />
                   )}
                 </button>
               ))}
@@ -3635,7 +5182,8 @@ function Settings({
                 aria-label={t("Choose a custom tracker color")}
                 className="relative grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-transparent transition hover:scale-110"
                 style={{
-                  background: "conic-gradient(#f87171,#facc15,#4ade80,#60a5fa,#c084fc,#f87171)",
+                  background:
+                    "conic-gradient(#f87171,#facc15,#4ade80,#60a5fa,#c084fc,#f87171)",
                 }}
               >
                 <span
@@ -3645,7 +5193,9 @@ function Settings({
                 <input
                   type="color"
                   value={prefs.lineTrackColor}
-                  onChange={(event) => patch({ lineTrackColor: event.target.value })}
+                  onChange={(event) =>
+                    patch({ lineTrackColor: event.target.value })
+                  }
                   className="sr-only"
                 />
               </label>
@@ -3657,7 +5207,13 @@ function Settings({
   );
 }
 
-function Setting({ label, children }: { label: string; children: React.ReactNode }) {
+function Setting({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <section>
       <div className="mb-2 text-xs font-semibold uppercase tracking-[.18em] opacity-60">

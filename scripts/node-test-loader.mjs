@@ -15,7 +15,8 @@ async function existingModuleUrl(basePath) {
 
   for (const candidate of candidates) {
     try {
-      if ((await stat(candidate)).isFile()) return pathToFileURL(candidate).href;
+      if ((await stat(candidate)).isFile())
+        return pathToFileURL(candidate).href;
     } catch {
       // Continue until a matching source module is found.
     }
@@ -35,8 +36,11 @@ export async function resolve(specifier, context, nextResolve) {
 
   // UiIcon consumes real SVG strings through Vite's ?raw import. Preserve that
   // asset boundary when exercising the same action renderer in Node tests.
-  if (sourcePath && specifier.endsWith(".svg?raw")) {
-    const rawPath = sourcePath.endsWith("?raw") ? sourcePath.slice(0, -4) : sourcePath;
+  // Plugin runtimes travel the same way, as text for the sandbox.
+  if (sourcePath && /\.(?:svg|js|md)\?raw$/.test(specifier)) {
+    const rawPath = sourcePath.endsWith("?raw")
+      ? sourcePath.slice(0, -4)
+      : sourcePath;
     return { url: `${pathToFileURL(rawPath).href}?raw`, shortCircuit: true };
   }
 
@@ -57,7 +61,7 @@ export async function load(url, context, nextLoad) {
   if (url.endsWith(".css")) {
     return { format: "module", source: "export {};", shortCircuit: true };
   }
-  if (url.endsWith(".svg?raw")) {
+  if (/\.(?:svg|js|md)\?raw$/.test(url)) {
     const source = await readFile(fileURLToPath(new URL(url)), "utf8");
     return {
       format: "module",
@@ -74,11 +78,16 @@ export async function load(url, context, nextLoad) {
   }
   if (url.endsWith(".json")) {
     const source = await readFile(fileURLToPath(url), "utf8");
-    return { format: "module", source: `export default ${source};`, shortCircuit: true };
+    return {
+      format: "module",
+      source: `export default ${source};`,
+      shortCircuit: true,
+    };
   }
   if (url.endsWith(".tsx") || url.endsWith(".ts")) {
     const source = await readFile(fileURLToPath(url), "utf8");
-    if (!url.endsWith(".tsx") && !source.includes("import.meta.env")) return nextLoad(url, context);
+    if (!url.endsWith(".tsx") && !source.includes("import.meta.env"))
+      return nextLoad(url, context);
     const output = ts.transpileModule(source, {
       compilerOptions: {
         jsx: ts.JsxEmit.ReactJSX,
@@ -102,8 +111,14 @@ export async function load(url, context, nextLoad) {
                     "MODE",
                     ts.factory.createStringLiteral("test"),
                   ),
-                  ts.factory.createPropertyAssignment("DEV", ts.factory.createFalse()),
-                  ts.factory.createPropertyAssignment("PROD", ts.factory.createFalse()),
+                  ts.factory.createPropertyAssignment(
+                    "DEV",
+                    ts.factory.createFalse(),
+                  ),
+                  ts.factory.createPropertyAssignment(
+                    "PROD",
+                    ts.factory.createFalse(),
+                  ),
                 ]);
               }
               return ts.visitEachChild(node, visit, transformContext);

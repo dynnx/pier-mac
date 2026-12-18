@@ -12,6 +12,7 @@ import {
   SkipBack,
   SkipForward,
 } from "lucide-react";
+import { isMobileDevice } from "@/lib/platform";
 import { NavGlyph } from "@/components/icons/nav-glyph";
 import { hdrFormatLabel, realQualityLabel } from "@/lib/player/resolution-label";
 import type { PlayerCapabilities, PlayerSnapshot } from "@/lib/player/bridge";
@@ -28,6 +29,7 @@ import {
 import type { DownloadStatus } from "@/views/player/hooks/use-video-download";
 import { useT } from "@/lib/i18n";
 import { SubtitleMenu } from "../subtitle-menu";
+import { harborServer, serverHasAudioChoice } from "@/lib/server/info";
 import { AudioMenu } from "../audio-menu";
 import { DownloadButton } from "./download-button";
 import { Tooltip } from "./tooltip";
@@ -365,6 +367,8 @@ export function RenderedStremioControl({
     case "seek-forward":
       return null;
     case "volume":
+      // A phone or tablet has its own volume buttons.
+      if (isMobileDevice()) return null;
       return (
         <StremioVolume
           snap={ctx.snap}
@@ -493,6 +497,7 @@ export function RenderedStremioControl({
       if (ctx.engine === "html5") return null;
       return <RtxVsrToggleStremioBtn meta={ctx.meta} />;
     case "cast":
+      if (harborServer()) return null;
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;
     case "subtitle-menu":
       if (ctx.isLiveChannel && ctx.snap.subtitleTracks.length === 0) return null;
@@ -516,7 +521,7 @@ export function RenderedStremioControl({
         />
       );
     case "audio-menu":
-      if (ctx.engine === "html5") return null;
+      if (ctx.engine === "html5" && !serverHasAudioChoice(ctx.snap)) return null;
       return (
         <AudioMenu
           tracks={ctx.snap.audioTracks}

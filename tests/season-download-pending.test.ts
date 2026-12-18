@@ -27,6 +27,7 @@ function harness(initial: DownloadItem[] = []) {
         label: "Controlled",
       }),
     },
+    "@/lib/auto-download/profiles": { profilesFor: () => [] },
     "@/lib/debrid/types": {},
     "@/lib/streams/resolve": {
       resolveStream: async () => ({ ok: true, data: { url: "https://fixture.invalid/video" } }),

@@ -2,6 +2,12 @@ import { ChevronLeft, ChevronRight, SkipBack, SkipForward, ZoomIn, ZoomOut } fro
 import { Tooltip } from "@/views/detail/tooltip";
 import { useT } from "@/lib/i18n";
 import type { ReaderMode } from "@/views/manga/manga-reader/reader-types";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import {
+  StudioReaderBottomBar,
+  StudioReaderIcon,
+  StudioReaderSlider,
+} from "@/views/ebook/studio-reader-kit";
 
 const SCRUB_CSS = `
 .reader-scrub{-webkit-appearance:none;appearance:none;height:6px;border-radius:9999px;outline:none;cursor:var(--harbor-cursor-pointer, pointer);}
@@ -82,6 +88,66 @@ export function ReaderFooter({
   const atStart = page <= 0 && atFirstChapter;
   const atEnd = page >= last && atLastChapter;
   const zoomPct = Math.round(zoom * 100);
+  const studio = useIsStudio();
+
+  if (studio)
+    return (
+      <StudioReaderBottomBar
+        visible={visible}
+        onPrev={onPrevChapter}
+        onNext={onNextChapter}
+        prevDisabled={atFirstChapter}
+        nextDisabled={atLastChapter}
+        prevLabel={t("Previous chapter")}
+        nextLabel={t("Next chapter")}
+        start={
+          <StudioReaderIcon
+            label={t("Previous page")}
+            icon={<ChevronLeft size={19} />}
+            onClick={onPrevPage}
+            disabled={atStart}
+          />
+        }
+        slider={
+          <StudioReaderSlider value={page} max={last} onChange={onScrubTo} label={t("Page")} />
+        }
+        label={`${pageLabel ?? page + 1} / ${Math.max(1, totalPages)}`}
+        end={
+          <>
+            <StudioReaderIcon
+              label={t("Next page")}
+              icon={<ChevronRight size={19} />}
+              onClick={onNextPage}
+              disabled={atEnd}
+            />
+            <div className="ms-1 flex items-center rounded-full bg-white/10 p-0.5">
+              <StudioReaderIcon
+                label={t("Zoom out")}
+                icon={<ZoomOut size={16} />}
+                onClick={() => onZoom(Math.max(0.5, round1(zoom - 0.1)))}
+                disabled={zoom <= 0.5}
+              />
+              <button
+                type="button"
+                onClick={() => onZoom(1)}
+                onMouseDown={(e) => e.preventDefault()}
+                aria-label={t("Reset zoom")}
+                title={t("Reset zoom")}
+                className="h-8 w-12 rounded-full text-[12px] font-medium tabular-nums text-white/80 transition-colors duration-150 hover:bg-white/10 hover:text-white"
+              >
+                {zoomPct}%
+              </button>
+              <StudioReaderIcon
+                label={t("Zoom in")}
+                icon={<ZoomIn size={16} />}
+                onClick={() => onZoom(Math.min(3, round1(zoom + 0.1)))}
+                disabled={zoom >= 3}
+              />
+            </div>
+          </>
+        }
+      />
+    );
 
   return (
     <footer

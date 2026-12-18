@@ -85,7 +85,7 @@
   min-width: 0;
 }
 .music-snippet-eyebrow {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-weight: 550;
   color: var(--color-ink-subtle);
 }
@@ -112,7 +112,7 @@
 }
 .music-snippet-album {
   margin-top: 7px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-subtle);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -134,7 +134,7 @@
 .music-snippet-status {
   min-height: 30px;
   padding-block: 9px;
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -279,7 +279,7 @@
   cursor: var(--harbor-cursor-pointer, pointer);
 }
 .music-snippet-volume-panel output {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-variant-numeric: tabular-nums;
 }
 .music-snippet-actions {
@@ -347,7 +347,7 @@
   }
 }
 .music-snippet-count {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-subtle);
   font-variant-numeric: tabular-nums;
   display: flex;
@@ -367,7 +367,7 @@
   border-radius: 99px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-snippet-genres button:hover {
   background: var(--color-raised);
@@ -386,7 +386,7 @@
   flex: 1;
   padding: 36px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   color: var(--color-ink-muted);
 }
 .music-snippet-empty > svg {
@@ -489,7 +489,7 @@
   }
   .music-snippet-genres button {
     padding-inline: 10px;
-    font-size: 11px;
+    font-size: var(--music-type-11, 11px);
   }
   .music-snippet-count {
     max-width: 56px;

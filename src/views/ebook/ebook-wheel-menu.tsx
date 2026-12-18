@@ -29,6 +29,7 @@ import {
 import { sourceEBookChapters, sourceEBookDetail } from "@/lib/ebook/providers";
 import { loadEBookResume } from "@/lib/ebook/reader-state";
 import { useT } from "@/lib/i18n";
+import { isMacDesktop } from "@/lib/platform";
 import { getEBookTracking, saveEBookTracking } from "@/lib/ebook/tracking";
 import { useView } from "@/lib/view";
 import { useContextMenu } from "@/lib/context-menu";
@@ -452,7 +453,7 @@ export function EBookWheelMenu({
                     source: sourceName(ebook) ?? t("Book metadata"),
                   })}
                 </p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid gap-3 ${isMacDesktop() ? "" : "grid-cols-2"}`}>
                   <button
                     type="button"
                     disabled={!!exporting}
@@ -467,20 +468,22 @@ export function EBookWheelMenu({
                     <span className="text-[13px] font-semibold">EPUB</span>
                     <span className="text-[10.5px] text-ink-subtle">{t("Reflowable eBook")}</span>
                   </button>
-                  <button
-                    type="button"
-                    disabled={!!exporting}
-                    onClick={() => void startExport("pdf")}
-                    className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-edge-soft bg-canvas/55 text-ink transition-colors hover:border-accent/40 hover:bg-raised disabled:opacity-50"
-                  >
-                    {exporting === "pdf" ? (
-                      <Loader2 size={23} className="animate-spin text-accent" />
-                    ) : (
-                      <FileText size={23} className="text-accent" />
-                    )}
-                    <span className="text-[13px] font-semibold">PDF</span>
-                    <span className="text-[10.5px] text-ink-subtle">{t("Print or save")}</span>
-                  </button>
+                  {!isMacDesktop() && (
+                    <button
+                      type="button"
+                      disabled={!!exporting}
+                      onClick={() => void startExport("pdf")}
+                      className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-edge-soft bg-canvas/55 text-ink transition-colors hover:border-accent/40 hover:bg-raised disabled:opacity-50"
+                    >
+                      {exporting === "pdf" ? (
+                        <Loader2 size={23} className="animate-spin text-accent" />
+                      ) : (
+                        <FileText size={23} className="text-accent" />
+                      )}
+                      <span className="text-[13px] font-semibold">PDF</span>
+                      <span className="text-[10.5px] text-ink-subtle">{t("Print or save")}</span>
+                    </button>
+                  )}
                 </div>
                 <p className="mt-4 text-center text-[11px] text-ink-subtle">
                   {t("Progress, speed, remaining time, and cancellation are managed on Downloads.")}

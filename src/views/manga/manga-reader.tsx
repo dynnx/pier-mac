@@ -131,8 +131,15 @@ import {
   ReaderFailed,
   ReaderLoading,
 } from "./manga-reader/reader-states";
+import type { ChapterCopy } from "@/lib/manga/other-copies";
+import { failureOf, type SourceFailure } from "@/lib/manga/source-failure";
+import { carriedPage } from "@/lib/manga/source-match";
 import type { ReaderMode, ReaderPrefs, MangaPage } from "./manga-reader/reader-types";
 import { useMangaChapterContext } from "@/lib/use-manga-chapter-context";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+
+// A chapter that takes longer than this gets a word about it, and other sources to read from.
+const SLOW_CHAPTER_MS = 12_000;
 
 export function MangaReader({
   chapters,
@@ -147,6 +154,7 @@ export function MangaReader({
   onPageChange,
   onExit,
   onChangeIndex,
+  onSwitchCopy,
 }: {
   chapters: MangaChapter[];
   index: number;
@@ -160,6 +168,8 @@ export function MangaReader({
   onPageChange?: (page: number) => void;
   onExit: () => void;
   onChangeIndex: (i: number, startPage?: number) => void;
+  /** Goes on reading in another source's copy, for when this one won't load. */
+  onSwitchCopy?: (copy: ChapterCopy, startPage: number) => void;
 }) {
   const chapter = chapters[index];
   const readerBackground = useMangaReaderBackground();
@@ -181,6 +191,8 @@ export function MangaReader({
   );
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<SourceFailure>();
+  const [slow, setSlow] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const [prefs, setPrefs] = useState<ReaderPrefs>(() => loadPrefs(prefsKey));
   const night = useNightReading(prefsKey + ".nightReading");
@@ -458,6 +470,7 @@ export function MangaReader({
     ) => {
       if (cancelled) return;
       if (!urls.length) {
+        setFailure("empty");
         setFailed(true);
         setLoading(false);
         return;
@@ -566,8 +579,9 @@ export function MangaReader({
     } else {
       void loadReaderChapterUrls(chapter.id)
         .then((urls) => applyChapter(urls))
-        .catch(() => {
+        .catch((error) => {
           if (!cancelled) {
+            setFailure(failureOf(error));
             setFailed(true);
             setLoading(false);
           }
@@ -587,6 +601,24 @@ export function MangaReader({
     startFraction,
     disableMangaPersistence,
   ]);
+
+  useEffect(() => {
+    setSlow(false);
+    if (!loading || pagesOverride) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_CHAPTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading, chapterKey, reloadTick, pagesOverride]);
+
+  const pickCopy = async (copy: ChapterCopy) => {
+    const urls = await loadReaderChapterUrls(copy.chapters[copy.index].id);
+    if (!urls.length) return false;
+    const saved = disableMangaPersistence
+      ? undefined
+      : listMangaProgress(pid).find((e) => e.id === manga.id && e.chapterId === chapter.id);
+    const page = startPage ?? Math.max(0, (saved?.page ?? 1) - 1);
+    onSwitchCopy?.(copy, carriedPage(page, saved?.totalPages ?? 0, urls.length));
+    return true;
+  };
 
   useEffect(() => {
     const bump = () => {
@@ -618,6 +650,7 @@ export function MangaReader({
   const toggleFullscreen = () => {
     void toggleWindowFullscreen();
   };
+  const studio = useIsStudio();
 
   useEffect(() => {
     if (paged || loading || failed) return;
@@ -2015,10 +2048,18 @@ export function MangaReader({
           toggleChrome();
         }}
       >
-        {loading ? (
+        {loading && !slow ? (
           <ReaderLoading />
-        ) : failed ? (
-          <ReaderFailed onRetry={() => setReloadTick((t) => t + 1)} onExit={onExit} />
+        ) : loading || failed ? (
+          <ReaderFailed
+            manga={manga}
+            chapter={chapter}
+            why={failure}
+            waiting={loading}
+            onRetry={() => setReloadTick((t) => t + 1)}
+            onExit={onExit}
+            onPickCopy={onSwitchCopy && !pagesOverride ? pickCopy : undefined}
+          />
         ) : book && !complete ? (
           <div className="absolute inset-x-0 bottom-0 top-14">
             {smartBook && !bookLayoutReady ? (
@@ -2244,6 +2285,19 @@ export function MangaReader({
           onTogglePrivateReading={() => patchPrefs({ privateReading: !privateReading })}
           nightReading={night.active}
           onToggleNightReading={night.toggle}
+          settingsOpen={settingsOpen}
+          bookmarksOpen={bookmarksOpen}
+          onToggleBookmarks={
+            studio && !persistenceDisabled && !loading && !failed
+              ? () => setBookmarksOpen((v) => !v)
+              : undefined
+          }
+          pageDownload={
+            studio && !disableMangaPersistence && !loading && !failed && effMode === "long"
+              ? prefs.enablePageDownload
+              : null
+          }
+          onTogglePageDownload={() => patchPrefs({ enablePageDownload: !prefs.enablePageDownload })}
         />
       </div>
 
@@ -2285,7 +2339,7 @@ export function MangaReader({
         />
       )}
 
-      {!persistenceDisabled && controlsVisible && !loading && !failed && (
+      {!studio && !persistenceDisabled && controlsVisible && !loading && !failed && (
         <button
           type="button"
           onClick={() => setBookmarksOpen((v) => !v)}
@@ -2297,18 +2351,23 @@ export function MangaReader({
         </button>
       )}
 
-      {!disableMangaPersistence && controlsVisible && !loading && !failed && effMode === "long" && (
-        <button
-          type="button"
-          onClick={() => patchPrefs({ enablePageDownload: !prefs.enablePageDownload })}
-          onMouseDown={(e) => e.preventDefault()}
-          className={`absolute end-6 top-[124px] z-[92] grid h-11 w-11 place-items-center rounded-full bg-canvas/85 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-150 hover:text-accent active:scale-90 ${prefs.enablePageDownload ? "text-accent" : "text-ink-muted"}`}
-          aria-label={t("Download page")}
-          aria-pressed={prefs.enablePageDownload}
-        >
-          <Download size={19} />
-        </button>
-      )}
+      {!studio &&
+        !disableMangaPersistence &&
+        controlsVisible &&
+        !loading &&
+        !failed &&
+        effMode === "long" && (
+          <button
+            type="button"
+            onClick={() => patchPrefs({ enablePageDownload: !prefs.enablePageDownload })}
+            onMouseDown={(e) => e.preventDefault()}
+            className={`absolute end-6 top-[124px] z-[92] grid h-11 w-11 place-items-center rounded-full bg-canvas/85 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-150 hover:text-accent active:scale-90 ${prefs.enablePageDownload ? "text-accent" : "text-ink-muted"}`}
+            aria-label={t("Download page")}
+            aria-pressed={prefs.enablePageDownload}
+          >
+            <Download size={19} />
+          </button>
+        )}
 
       {!privateReading && bookmarksOpen && (
         <BookmarksPanel

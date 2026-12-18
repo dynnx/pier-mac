@@ -1,3 +1,4 @@
+import { APPLE_MUSIC } from "@/lib/music/apple-music";
 import { ListenAlongUpNext } from "./listen-along-up-next";
 import { useListenTogether } from "@/lib/listen-together/provider";
 import { isMusicLiked } from "@/lib/music/liked";
@@ -84,6 +85,8 @@ import { MusicSignalDetails, MusicLevelMeter } from "./music-signal-details";
 import { useMusicAudioMeter } from "@/lib/music/audio-meter";
 import { getMusicSpeakerState } from "@/lib/music/casting";
 import { musicTrackQuality } from "@/lib/music/quality";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioNowPlaying, type StudioNowPanel } from "./studio-now-playing";
 import "./music-now-playing.css";
 
 const NOW_LIKE_SPOKES = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -216,7 +219,15 @@ function NowPlayingLyricList({
           const showTranslation = !!translated && translated.trim() !== line.text.trim();
           const point = syncPoints.findIndex((held) => Math.abs(held.t - line.at) < 0.001);
           return (
-            <li key={`${line.at}:${index}`} data-active={index === active ? "1" : undefined}>
+            <li
+              key={`${line.at}:${index}`}
+              data-active={index === active ? "1" : undefined}
+              style={
+                !plain && active >= 0
+                  ? ({ "--lyric-d": Math.abs(index - active) } as CSSProperties)
+                  : undefined
+              }
+            >
               {plain ? (
                 line.text ? (
                   <div className="music-now-lyric-plain">
@@ -334,7 +345,8 @@ export const MusicNowPlaying = memo(function MusicNowPlaying({
   const appearance = useMusicAppearance();
   const audio = useMusicAudioSettings();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [panel, setPanel] = useState<"queue" | "signal" | "about" | "lyrics">("queue");
+  const studio = useIsStudio();
+  const [panel, setPanel] = useState<"queue" | "signal" | "about" | "lyrics" | "history">("queue");
   const [searching, setSearching] = useState(false);
   const [searchExit, setSearchExit] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -597,6 +609,194 @@ export const MusicNowPlaying = memo(function MusicNowPlaying({
     : outputs.find((device) => device.name === audio.settings.device)?.description;
   const upNext = next;
   const upNextQueue = player.queue;
+  const lyricsBody =
+    lyricsState === "ready" && lyricsLoadedTrack === lyricTranslationTrackKey(current) ? (
+      <>
+        <div className="music-now-lyric-tools">
+          <MusicLyricTranslationControls translation={lyricTranslation} />
+          <button
+            type="button"
+            className="music-now-lyric-live"
+            disabled={plainLyrics}
+            data-on={liveSync && !plainLyrics ? "1" : undefined}
+            aria-pressed={liveSync && !plainLyrics}
+            onClick={() => {
+              setLiveSync((open) => !open);
+              setSyncPick(null);
+            }}
+            title={t("Live sync")}
+          >
+            <AudioLines size={14} />
+            <span>{t("Live sync")}</span>
+          </button>
+        </div>
+        {liveSync && !plainLyrics && (
+          <div className="music-now-lyric-live-hint" role="status">
+            <span>
+              {syncPoints.length === 0
+                ? t(
+                    "Play until you hear a line. Tap that same line below, then choose Align to now.",
+                  )
+                : syncPoints.length === 1
+                  ? t(
+                      "Timing is aligned. If it becomes early or late later, repeat this at another line.",
+                    )
+                  : t("Timing and drift are corrected. Check playback, then save.")}
+            </span>
+            {syncPoints.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSyncPoints([]);
+                  setSyncPick(null);
+                }}
+              >
+                {t("Reset")}
+              </button>
+            )}
+            <button
+              type="button"
+              data-primary="1"
+              onClick={() => {
+                setLiveSync(false);
+                setSyncPick(null);
+              }}
+            >
+              {t("Save")}
+            </button>
+          </div>
+        )}
+        {!plainLyrics && (
+          <div className="music-now-lyric-sync">
+            <span>{t("Lyric sync")}</span>
+            <button
+              type="button"
+              onClick={() => nudgeLyrics(-LYRIC_OFFSET_STEP)}
+              aria-label={t("Lyrics earlier")}
+              title={t("Lyrics earlier")}
+            >
+              -
+            </button>
+            <em>
+              {lyricOffset === 0
+                ? "0.00s"
+                : `${lyricOffset > 0 ? "+" : ""}${lyricOffset.toFixed(2)}s`}
+            </em>
+            <button
+              type="button"
+              onClick={() => nudgeLyrics(LYRIC_OFFSET_STEP)}
+              aria-label={t("Lyrics later")}
+              title={t("Lyrics later")}
+            >
+              +
+            </button>
+          </div>
+        )}
+        {lyrics[0]?.provider === "netease" && (
+          <div className="music-now-lyric-sync">NetEase Cloud Music</div>
+        )}
+        {plainLyrics && (
+          <div className="music-now-lyric-sync" role="status">
+            {t("Unsynced lyrics")} · LRCLIB
+          </div>
+        )}
+        <NowPlayingLyricList
+          lines={timedLyrics}
+          key={`${current.connectorId ?? ""}:${current.id}`}
+          lyricOffset={lyricOffset}
+          translation={lyricTranslation.lines}
+          target={lyricTranslation.target}
+          syncPoints={syncPoints}
+          liveSync={liveSync && !plainLyrics}
+          syncPick={syncPick}
+          onPick={(index) => setSyncPick((pick) => (pick === index ? null : index))}
+          onSeek={seekLyric}
+          onAlign={alignLyric}
+        />
+      </>
+    ) : (
+      <div className="music-now-empty">
+        <MusicGlyph name="lyrics" size={23} />
+        <p>{t(lyricsState === "loading" ? "Finding lyrics" : "No lyrics for this track")}</p>
+      </div>
+    );
+  const signalBody = (
+    <NowPlayingSignal
+      track={current}
+      enabled={!speaker.active && player.phase !== "resolving" && !isMusicVideoActive()}
+      speakerActive={speaker.active}
+      outputLabel={output}
+      transportCodec={speaker.active ? speaker.transportCodec : undefined}
+      audioSettings={speaker.active ? undefined : audio.settings}
+    />
+  );
+  const upNextBody = followingQueue ? (
+    <ListenAlongUpNext />
+  ) : (
+    <MusicQueueContinuation remaining={upNext.length}>
+      {upNext.length > 0 && (
+        <ol className="music-now-next-list">
+          {upNext.map((track, index) => (
+            <MusicUpNextRow
+              key={`${track.connectorId}:${track.id}:${index}`}
+              track={track}
+              queue={upNextQueue}
+              onArtist={openUpNextArtist}
+            />
+          ))}
+        </ol>
+      )}
+    </MusicQueueContinuation>
+  );
+
+  if (studio && !video)
+    return (
+      <StudioNowPlaying
+        inset={inset}
+        closing={closing}
+        closeRef={closeRef}
+        onClose={onClose}
+        current={current}
+        display={display}
+        liked={liked}
+        panel={panel === "signal" ? "about" : (panel as StudioNowPanel)}
+        onPanel={setPanel}
+        lyricsOff={lyricsOff}
+        karaoke={karaoke}
+        onKaraoke={setKaraoke}
+        lyricsBody={lyricsBody}
+        aboutBody={
+          <div className="studio-now-details">
+            <MusicListeningDetails
+              track={display}
+              profile={recording}
+              onArtist={(artist) => onExplore("artist", artist)}
+            />
+            {signalBody}
+          </div>
+        }
+        upNextBody={upNextBody}
+        levels={
+          // The Music app plays its own songs, so their levels can never be read here.
+          appearance.levels && current.connectorId !== APPLE_MUSIC ? (
+            <NowPlayingLevels
+              track={current}
+              enabled={player.phase !== "resolving" && !isMusicVideoActive() && !speaker.active}
+            />
+          ) : null
+        }
+        karaokeLayer={<MusicKaraoke open={karaoke} onClose={() => setKaraoke(false)} />}
+        artMenu={artMenu}
+        speakerActive={speaker.active}
+        speakerDevice={speaker.device}
+        outputLabel={output}
+        onExplore={onExplore}
+        onAudio={onAudio}
+        onSpeakers={onSpeakers}
+        onSource={onSource}
+        onQueue={onQueue}
+      />
+    );
 
   return (
     <>
@@ -932,151 +1132,11 @@ export const MusicNowPlaying = memo(function MusicNowPlaying({
                       onArtist={(artist) => onExplore("artist", artist)}
                     />
                   ) : panel === "lyrics" ? (
-                    lyricsState === "ready" &&
-                    lyricsLoadedTrack === lyricTranslationTrackKey(current) ? (
-                      <>
-                        <div className="music-now-lyric-tools">
-                          <MusicLyricTranslationControls translation={lyricTranslation} />
-                          <button
-                            type="button"
-                            className="music-now-lyric-live"
-                            disabled={plainLyrics}
-                            data-on={liveSync && !plainLyrics ? "1" : undefined}
-                            aria-pressed={liveSync && !plainLyrics}
-                            onClick={() => {
-                              setLiveSync((open) => !open);
-                              setSyncPick(null);
-                            }}
-                            title={t("Live sync")}
-                          >
-                            <AudioLines size={14} />
-                            <span>{t("Live sync")}</span>
-                          </button>
-                        </div>
-                        {liveSync && !plainLyrics && (
-                          <div className="music-now-lyric-live-hint" role="status">
-                            <span>
-                              {syncPoints.length === 0
-                                ? t(
-                                    "Play until you hear a line. Tap that same line below, then choose Align to now.",
-                                  )
-                                : syncPoints.length === 1
-                                  ? t(
-                                      "Timing is aligned. If it becomes early or late later, repeat this at another line.",
-                                    )
-                                  : t("Timing and drift are corrected. Check playback, then save.")}
-                            </span>
-                            {syncPoints.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSyncPoints([]);
-                                  setSyncPick(null);
-                                }}
-                              >
-                                {t("Reset")}
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              data-primary="1"
-                              onClick={() => {
-                                setLiveSync(false);
-                                setSyncPick(null);
-                              }}
-                            >
-                              {t("Save")}
-                            </button>
-                          </div>
-                        )}
-                        {!plainLyrics && (
-                          <div className="music-now-lyric-sync">
-                            <span>{t("Lyric sync")}</span>
-                            <button
-                              type="button"
-                              onClick={() => nudgeLyrics(-LYRIC_OFFSET_STEP)}
-                              aria-label={t("Lyrics earlier")}
-                              title={t("Lyrics earlier")}
-                            >
-                              -
-                            </button>
-                            <em>
-                              {lyricOffset === 0
-                                ? "0.00s"
-                                : `${lyricOffset > 0 ? "+" : ""}${lyricOffset.toFixed(2)}s`}
-                            </em>
-                            <button
-                              type="button"
-                              onClick={() => nudgeLyrics(LYRIC_OFFSET_STEP)}
-                              aria-label={t("Lyrics later")}
-                              title={t("Lyrics later")}
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
-                        {lyrics[0]?.provider === "netease" && (
-                          <div className="music-now-lyric-sync">NetEase Cloud Music</div>
-                        )}
-                        {plainLyrics && (
-                          <div className="music-now-lyric-sync" role="status">
-                            {t("Unsynced lyrics")} · LRCLIB
-                          </div>
-                        )}
-                        <NowPlayingLyricList
-                          lines={timedLyrics}
-                          key={`${current.connectorId ?? ""}:${current.id}`}
-                          lyricOffset={lyricOffset}
-                          translation={lyricTranslation.lines}
-                          target={lyricTranslation.target}
-                          syncPoints={syncPoints}
-                          liveSync={liveSync && !plainLyrics}
-                          syncPick={syncPick}
-                          onPick={(index) => setSyncPick((pick) => (pick === index ? null : index))}
-                          onSeek={seekLyric}
-                          onAlign={alignLyric}
-                        />
-                      </>
-                    ) : (
-                      <div className="music-now-empty">
-                        <MusicGlyph name="lyrics" size={23} />
-                        <p>
-                          {t(
-                            lyricsState === "loading"
-                              ? "Finding lyrics"
-                              : "No lyrics for this track",
-                          )}
-                        </p>
-                      </div>
-                    )
+                    lyricsBody
                   ) : panel === "signal" ? (
-                    <NowPlayingSignal
-                      track={current}
-                      enabled={
-                        !speaker.active && player.phase !== "resolving" && !isMusicVideoActive()
-                      }
-                      speakerActive={speaker.active}
-                      outputLabel={output}
-                      transportCodec={speaker.active ? speaker.transportCodec : undefined}
-                      audioSettings={speaker.active ? undefined : audio.settings}
-                    />
-                  ) : followingQueue ? (
-                    <ListenAlongUpNext />
+                    signalBody
                   ) : (
-                    <MusicQueueContinuation remaining={upNext.length}>
-                      {upNext.length > 0 && (
-                        <ol className="music-now-next-list">
-                          {upNext.map((track, index) => (
-                            <MusicUpNextRow
-                              key={`${track.connectorId}:${track.id}:${index}`}
-                              track={track}
-                              queue={upNextQueue}
-                              onArtist={openUpNextArtist}
-                            />
-                          ))}
-                        </ol>
-                      )}
-                    </MusicQueueContinuation>
+                    upNextBody
                   )}
                 </div>
               )}

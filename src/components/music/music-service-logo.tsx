@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Music2 } from "@/components/icons/music-icons";
+import appleMusicLogo from "@/assets/service-logos/applemusic.svg";
 import jellyfinLogo from "@/assets/service-logos/jellyfin.png";
 import plexLogo from "@/assets/service-logos/plex.png";
 import youtubeLogo from "@/assets/service-logos/youtube.ico";
@@ -9,6 +10,7 @@ const LOGOS: Record<string, readonly string[]> = {
   spotify: ["https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png"],
   youtube: ["https://music.youtube.com/favicon.ico", youtubeLogo],
   youtubemusic: ["https://music.youtube.com/favicon.ico", youtubeLogo],
+  applemusic: [appleMusicLogo],
   soundcloud: ["https://a-v2.sndcdn.com/assets/images/sc-icons/favicon-c93ce58b59.ico"],
   deezer: [
     "https://cdn-files.dzcdn.net/cache/images/common/favicon/favicon.5e8e3be4042b873a7358.ico",

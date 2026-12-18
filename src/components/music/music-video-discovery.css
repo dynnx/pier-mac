@@ -46,7 +46,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
   margin-top: 6px;
 }
@@ -72,7 +72,7 @@
   background: none;
   outline: none;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-video-discovery input:focus-visible {
   outline: none !important;
@@ -139,7 +139,7 @@
   background: #000b;
   color: white;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   padding: 3px 6px;
 }
 .music-video-play {
@@ -167,7 +167,7 @@
   transform: scale(1.08);
 }
 .music-video-tile strong {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   line-height: 1.4;
   margin-top: 12px;
   overflow: hidden;
@@ -175,7 +175,7 @@
   white-space: nowrap;
 }
 .music-video-artist {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
   margin-top: 4px;
   overflow: hidden;
@@ -183,7 +183,7 @@
   white-space: nowrap;
 }
 .music-video-watch {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   display: flex;
   gap: 6px;
   align-items: center;
@@ -202,7 +202,7 @@
 .music-video-message {
   padding-block: 28px;
   color: var(--color-ink-muted);
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   display: flex;
   align-items: center;
   gap: 20px;
@@ -215,7 +215,7 @@
   border-radius: 8px;
   color: var(--color-ink);
   min-height: 44px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   transition: background-color 180ms ease-out;
 }
@@ -328,7 +328,7 @@
   border-radius: 999px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   transition:
     background-color 200ms ease-out,
@@ -351,10 +351,10 @@
   width: auto;
   padding-inline: 12px;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-video-more-error {
   margin-inline-end: auto;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }

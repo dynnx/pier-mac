@@ -10,7 +10,17 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Send } from "lucide-react";
+import { CircleCheck, Clapperboard, ListVideo, Maximize2, Send, Star } from "lucide-react";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { IconButton, UnderlineTabs, type TabItem } from "@/components/studio";
+import { StudioTitleShell, useStudioTitlePage } from "./detail/studio/title-panel";
+import {
+  StudioPlayButton,
+  StudioTitleHero,
+  type StudioMenuEntry,
+} from "./detail/studio/studio-title-hero";
+import { setPrefersTitlePage } from "./detail/studio/title-panel-store";
+import { studioSectionTab, type StudioDetailTab } from "./detail/studio/studio-detail-tabs";
 import { Play } from "@/components/icons/play-filled";
 import { animePlayEpisode } from "./detail/anime-play-episode";
 import {
@@ -72,6 +82,7 @@ import {
 import { cinemetaDetails } from "@/lib/providers/cinemeta-details";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
+import { activeLayout } from "@/lib/theme";
 import { useContentDrag } from "@/lib/window-drag";
 import { useContextTarget } from "@/lib/context-menu";
 import {
@@ -317,6 +328,9 @@ function DetailContent({
   scrollRef,
 }: DetailViewProps & { scrollRef: React.RefObject<HTMLElement | null> }) {
   const t = useT();
+  const studio = useIsStudio();
+  const studioPageMode = useStudioTitlePage();
+  const [studioTab, setStudioTab] = useState<StudioDetailTab | null>(null);
   const { settings } = useSettings();
   const contentDrag = useContentDrag();
   const movieContextRef = useContextTarget<HTMLDivElement>(() => ({ kind: "meta", meta }));
@@ -1870,7 +1884,8 @@ function DetailContent({
     [liveAwards, meta.name, releaseYearNum],
   );
   const heroAwardSummary = pickHeroAwards(awardSummary(awards));
-  const awardsInDescription = (settings.theme.preset as string) === "elegantfin";
+  const awardsInDescription =
+    (settings.theme.preset as string) === "elegantfin" && activeLayout(settings.theme) !== "studio";
   const renderHeroAwards = () => {
     if (isAnime) {
       const animeName =
@@ -2971,138 +2986,515 @@ function DetailContent({
   const heroGridColumns =
     hasSynopsis && hasHeroAside ? "xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "";
 
-  return (
-    <main
-      ref={scrollRef}
-      className="harbor-detail-enter absolute inset-0 z-30 overflow-y-auto bg-canvas"
-    >
-      <section className="relative" data-scroll-anchor="detail-hero">
-        <div
-          data-tauri-drag-region
-          data-tv-hero-zone
-          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
-        >
-          {carouselOn ? (
-            backdropPool.map((b, i) => (
-              <img
-                key={b}
-                src={b}
-                alt=""
-                decoding="async"
-                fetchPriority={i === 0 ? "high" : "low"}
-                loading={i < 3 ? "eager" : "lazy"}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === backdropIdx ? "opacity-100" : "opacity-0"}`}
-              />
-            ))
-          ) : backdrop ? (
-            <HeroBackdrop
-              url={backdrop}
-              fallbacks={backdropPool}
-              fullQuality={settings.heroFullQuality}
+  const railSections: DetailSection[] = [];
+  if (isAnime && nextAiring) {
+    railSections.push({
+      key: "animeAiring",
+      label: t("Airing"),
+      minHeight: 90,
+      node: (
+        <AnimeAiringBanner
+          nextAiring={nextAiring}
+          reminderSeed={{
+            id: meta.id,
+            name: title || meta.name,
+            poster: poster,
+          }}
+        />
+      ),
+    });
+  }
+  if (
+    detail &&
+    (detail.directors.length > 0 || detail.creators.length > 0 || detail.writers.length > 0)
+  ) {
+    railSections.push({
+      key: "crew",
+      label: t("Crew"),
+      minHeight: 160,
+      node: (
+        <div className="grid grid-cols-1 gap-x-12 gap-y-6 pb-12 sm:grid-cols-2 lg:grid-cols-3">
+          {detail.directors.length > 0 && (
+            <Credit
+              label={detail.directors.length === 1 ? t("Director") : t("Directors")}
+              people={detail.directors}
             />
-          ) : (
-            <div className="absolute inset-0 animate-pulse bg-white/[0.02]" />
           )}
-          {!playerOpen && settings.detailTrailerAutoplay && trailerCandidate && (
-            <DetailHeroTrailer candidateIds={trailerCandidates} paused={backgroundTrailerPaused} />
+          {detail.creators.length > 0 && (
+            <Credit
+              label={detail.creators.length === 1 ? t("Creator") : t("Creators")}
+              people={detail.creators}
+            />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+          {detail.writers.length > 0 && (
+            <Credit
+              label={detail.writers.length === 1 ? t("Writer") : t("Writers")}
+              people={detail.writers.slice(0, 6)}
+            />
+          )}
+          {detail.producers.length > 0 && (
+            <Credit label={t("Producers")} people={detail.producers.slice(0, 6)} />
+          )}
+          {detail.cinematography.length > 0 && (
+            <Credit label={t("Cinematography")} people={detail.cinematography} />
+          )}
+          {detail.composer.length > 0 && <Credit label={t("Music")} people={detail.composer} />}
+          {detail.editor.length > 0 && (
+            <Credit
+              label={detail.editor.length === 1 ? t("Editor") : t("Editors")}
+              people={detail.editor}
+            />
+          )}
+          <SharedCrewLine films={sharedCrewFilms} />
+        </div>
+      ),
+    });
+  }
+  if (detailCast.length > 0) {
+    railSections.push({
+      key: "cast",
+      label: t("Cast"),
+      minHeight: 240,
+      node: <DetailCastRail cast={detailCast} />,
+    });
+  }
+  if (capstanMeta && capstanMeta.cast.length > 0 && detailCast.length === 0) {
+    railSections.push({
+      key: "cast",
+      label: t("Cast"),
+      minHeight: 240,
+      node: <DetailProviderCastRail cast={capstanMeta.cast} />,
+    });
+  }
+  if (isAnime && animeCharacters.length > 0) {
+    railSections.push({
+      key: "animeCharacters",
+      label: t("Characters"),
+      minHeight: 240,
+      node: <DetailCharacterRail characters={animeCharacters} />,
+    });
+  }
 
-          <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
-            <div
-              ref={meta.type === "movie" && !liveContext ? movieContextRef : undefined}
-              className={awardsInDescription ? "max-w-3xl" : undefined}
-            >
-              {tagline && !loading && !detectingAnime && (
-                <p
-                  className={`mb-4 text-[14px] font-medium uppercase tracking-[0.2em] ${
-                    awardsInDescription
-                      ? "text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]"
-                      : "max-w-3xl text-ink-subtle"
-                  }`}
-                >
-                  {tagline}
+  // Always register this rail so a hidden section remains restorable even when
+  // the title has no IMDb ID yet. ContentRails only mounts visible rails.
+  railSections.push({
+    key: "parentsGuide",
+    label: t("Content Advisory"),
+    minHeight: 60,
+    node: (
+      <ParentsGuidePanel
+        meta={meta}
+        imdbId={(meta.id.startsWith("tt") ? meta.id : null) ?? detail?.imdbId ?? null}
+      />
+    ),
+  });
+  if (detail?.collection) {
+    railSections.push({
+      key: "collection",
+      label: t("Collection"),
+      node: <CollectionRow collection={detail.collection} currentId={meta.id} />,
+    });
+  }
+  if (reasonedRecommendations.length > 0) {
+    railSections.push({
+      key: "moreLikeThis",
+      label: t("More Like This"),
+      node: (
+        <DetailRecommendationRail
+          title={t("More Like This")}
+          items={reasonedRecommendations}
+          reasons={graphReasons}
+        />
+      ),
+    });
+  }
+  if (
+    capstanMeta &&
+    capstanMeta.recommendations.length > 0 &&
+    reasonedRecommendations.length === 0
+  ) {
+    railSections.push({
+      key: "moreLikeThis",
+      label: t("More Like This"),
+      node: (
+        <DetailRecommendationRail title={t("More Like This")} items={capstanMeta.recommendations} />
+      ),
+    });
+  }
+  if (reasonedSimilar.length > 0) {
+    railSections.push({
+      key: "similar",
+      label: t("You Might Also Like"),
+      node: (
+        <DetailRecommendationRail
+          title={t("You Might Also Like")}
+          items={reasonedSimilar}
+          reasons={graphReasons}
+        />
+      ),
+    });
+  }
+  if (isAnime && anilistExtra && anilistExtra.relatedAnime.length > 0) {
+    railSections.push({
+      key: "animeRelated",
+      label: t("Related Anime"),
+      minHeight: 240,
+      node: (
+        <AnimeRelatedRail
+          title={t("Related Anime")}
+          nodes={anilistExtra.relatedAnime}
+          onOpen={(node) =>
+            openMeta({
+              id: `anilist:${node.anilistId}`,
+              type: node.format === "Movie" ? "movie" : "series",
+              name: node.title,
+              poster: node.poster,
+            })
+          }
+        />
+      ),
+    });
+  }
+  if (isAnime && anilistExtra && anilistExtra.adaptations.length > 0) {
+    railSections.push({
+      key: "animeAdaptations",
+      label: t("Adaptations"),
+      minHeight: 240,
+      node: (
+        <AnimeRelatedRail
+          title={t("Adaptations")}
+          nodes={anilistExtra.adaptations}
+          badgeCollections
+          onOpen={async (node) => {
+            const { searchManga } = await import("@/lib/manga/api");
+            const found = (await searchManga(node.title, 0))[0];
+            openManga(found?.id);
+          }}
+        />
+      ),
+    });
+  }
+  if (detail) {
+    railSections.push({
+      key: "mediaGallery",
+      label: t("Media"),
+      minHeight: 210,
+      node: (
+        <MediaGallery
+          detail={detail}
+          trailerCandidates={trailerCandidates}
+          title={title}
+          metaId={meta.id}
+          onPlayTrailer={openGalleryTrailer}
+        />
+      ),
+    });
+  }
+  if (isAnime || stickyAwardName.current) {
+    railSections.push({
+      key: "animeAwards",
+      label: t("Awards"),
+      minHeight: 160,
+      node: (
+        <AnimeAwardsBlock
+          name={
+            animeAwardLookupName(releaseYearNum, title, meta.name, detail?.title) ??
+            stickyAwardName.current ??
+            title
+          }
+          year={releaseYearNum}
+        />
+      ),
+    });
+  }
+  if (detail && awards) {
+    railSections.push({
+      key: "awards",
+      label: t("Awards & Recognition"),
+      minHeight: 200,
+      node: (
+        <AwardsBlock
+          awards={awards}
+          imdbId={detail.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
+          kind={isSeries ? "series" : "movie"}
+        />
+      ),
+    });
+  }
+  if (
+    isAnime &&
+    anilistExtra &&
+    (anilistExtra.nativeTitle ||
+      anilistExtra.synonyms.length > 0 ||
+      (anilistExtra.englishTitle &&
+        anilistExtra.englishTitle.toLowerCase() !== title.toLowerCase()) ||
+      (anilistExtra.romajiTitle && anilistExtra.romajiTitle.toLowerCase() !== title.toLowerCase()))
+  ) {
+    railSections.push({
+      key: "animeTitles",
+      label: t("Titles"),
+      minHeight: 120,
+      node: <AnimeTitlesBlock details={anilistExtra} primaryTitle={title} />,
+    });
+  }
+  if (detail) {
+    railSections.push({
+      key: "info",
+      label: t("Information"),
+      minHeight: 200,
+      node: <InfoBlock detail={detail} isAnime={isAnime} />,
+    });
+  }
+  if (isAnime && anilistExtra && anilistExtra.statusDistribution.length > 0) {
+    railSections.push({
+      key: "animeStats",
+      label: t("Statistics"),
+      minHeight: 200,
+      node: <AnimeStatsDonut slices={anilistExtra.statusDistribution} />,
+    });
+  }
+  if (!isAnime && settings.showTraktComments === true) {
+    railSections.push({
+      key: "traktComments",
+      label: t("Comments"),
+      minHeight: 120,
+      node: <TraktComments resolution={traktResolution} />,
+    });
+  }
+  if (isAnime && settings.showAnilistComments === true) {
+    railSections.push({
+      key: "anilistComments",
+      label: t("AniList Comments"),
+      minHeight: 120,
+      node: <AnilistComments harborId={animeCanonicalId ?? meta.id} />,
+    });
+  }
+  if (!isAnime) {
+    railSections.push({
+      key: "letterboxdPanel",
+      label: t("Letterboxd"),
+      minHeight: 120,
+      node: (
+        <LetterboxdPanel
+          meta={meta}
+          imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
+        />
+      ),
+    });
+    railSections.push({
+      key: "letterboxdReviews",
+      label: t("Letterboxd Reviews"),
+      minHeight: 120,
+      node: (
+        <LetterboxdReviews
+          meta={meta}
+          imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
+        />
+      ),
+    });
+  }
+  if (isSeries || isAnime) {
+    railSections.push({
+      key: "episodeHeatmap",
+      label: t("Episode Heatmap"),
+      minHeight: 180,
+      node: (
+        <EpisodeHeatmap
+          ratings={heatmapRatings}
+          imdbId={heatmapImdbId}
+          showTitle={title || meta.name}
+          episodeInfo={heatmapEpisodeInfo}
+          watchedComplete={heatmapWatchedComplete}
+          watchedEpisodes={heatmapWatchedEpisodes}
+          tmdbKey={isAnime ? undefined : settings.tmdbKey}
+          tvId={isAnime ? undefined : episodeListTvId}
+          runtimeScope={meta.id}
+          useTmdbRuntime={
+            !isAnime &&
+            episodeSource?.kind !== "tvdb" &&
+            (settings.episodeOrderProvider === "tmdb" || !settings.tvdbKey)
+          }
+          onScrollToEpisode={jumpToHeatmapEpisode}
+        />
+      ),
+    });
+  }
+
+  // Studio look: the same page as a floating tabbed panel (or full page), built from the pieces
+  // above so every feature of the classic hero stays reachable.
+  const studioHasEpisodes =
+    !liveContext &&
+    (isAnime
+      ? meta.type !== "movie" || animeEpisodes.length > 1 || franchise.length > 1
+      : isSeries || !!addonEpisodeList);
+  const studioSectionTabs = new Set(
+    railSections.map((section) => studioSectionTab(section.key, studioHasEpisodes)),
+  );
+  const studioTabs: TabItem<StudioDetailTab>[] = [
+    ...(studioHasEpisodes ? [{ id: "episodes" as const, label: t("Episodes") }] : []),
+    { id: "details", label: t("Details") },
+    ...(studioSectionTabs.has("cast") ? [{ id: "cast" as const, label: t("Cast") }] : []),
+    ...(studioSectionTabs.has("related")
+      ? [{ id: "related" as const, label: t("More like this") }]
+      : []),
+  ];
+  const shownStudioTab: StudioDetailTab =
+    studioTab && studioTabs.some((tab) => tab.id === studioTab) ? studioTab : studioTabs[0].id;
+  const studioEpisodesShown = !studio || shownStudioTab === "episodes";
+  const studioDetailsShown = !studio || shownStudioTab === "details";
+  const shownRailSections = studio
+    ? railSections.filter(
+        (section) => studioSectionTab(section.key, studioHasEpisodes) === shownStudioTab,
+      )
+    : railSections;
+  const studioPad = studioPageMode ? "px-[var(--studio-page-x)]" : "px-7";
+  const studioHero = studio
+    ? (() => {
+        const kind = isAnime ? "anime" : isSeries ? "series" : "movie";
+        const reviewTarget = ratingTarget({ id: meta.id, name: title || meta.name, poster }, kind);
+        const favoriteInput = { id: meta.id, type: meta.type, name: title || meta.name, poster };
+        const playNow = () => void trackPlaybackLaunch(smartPlay);
+        const chooseSource = () => void trackPlaybackLaunch(() => smartPlay(true));
+        const seasonCount = isSeries && !isAnime ? (detail?.numberOfSeasons ?? 0) : 0;
+        const episodeCount =
+          isSeries || isAnime
+            ? isAnime
+              ? animeEpisodes.length
+              : (detail?.numberOfEpisodes ?? 0)
+            : 0;
+        const watchedCount = isSeries || isAnime ? heatmapWatchedEpisodes.size : 0;
+        const playMenu: StudioMenuEntry[] = [
+          { label: t("Choose a source…"), icon: <ListVideo size={14} />, onSelect: chooseSource },
+          ...(trailerCandidate
+            ? [
+                {
+                  label: t("Watch trailer"),
+                  icon: <Clapperboard size={14} />,
+                  onSelect: openHeroTrailer,
+                },
+              ]
+            : []),
+        ];
+        const heroMenu: StudioMenuEntry[] = [
+          ...(upcoming
+            ? []
+            : [
+                { label: smartPlayLabel, icon: <Play size={14} />, onSelect: playNow },
+                ...playMenu,
+              ]),
+          ...(upcoming && trailerCandidate
+            ? [
+                {
+                  label: t("Watch trailer"),
+                  icon: <Clapperboard size={14} />,
+                  onSelect: openHeroTrailer,
+                },
+              ]
+            : []),
+          "separator",
+          {
+            label: isFav ? t("Remove from favorites") : t("Add to favorites"),
+            icon: <Star size={14} />,
+            onSelect: () => toggleFavorite(favoriteInput),
+          },
+          ...(settings.showWatchedButton && meta.type === "movie"
+            ? [
+                {
+                  label: watchedMark ? t("Marked watched") : t("Mark watched"),
+                  icon: <CircleCheck size={14} />,
+                  onSelect: () => void markThisMovieWatched(),
+                },
+              ]
+            : []),
+          ...(!liveContext
+            ? [
+                {
+                  label: t("Send to a friend"),
+                  icon: <Send size={14} />,
+                  onSelect: () =>
+                    requestShareToDm({
+                      type: "title",
+                      mediaType:
+                        meta.type === "movie"
+                          ? "movie"
+                          : isAnime || meta.type === "anime"
+                            ? "anime"
+                            : "series",
+                      id: meta.id,
+                      title: title || meta.name,
+                      poster: poster || undefined,
+                    }),
+                },
+              ]
+            : [
+                {
+                  label:
+                    meta.type === "series" || meta.type === "tv"
+                      ? t("Open in TV Shows")
+                      : meta.type === "anime"
+                        ? t("Open in Anime")
+                        : t("Open in Movies"),
+                  onSelect: promoteMetaToRoot,
+                },
+              ]),
+          "separator",
+          {
+            label: studioPageMode ? t("Open as panel") : t("Open page"),
+            icon: <Maximize2 size={14} />,
+            onSelect: () => setPrefersTitlePage(!studioPageMode),
+          },
+        ];
+        return (
+          <StudioTitleHero
+            page={studioPageMode}
+            title={title}
+            logo={logo}
+            loading={loading}
+            originalTitle={detail?.originalTitle}
+            poster={poster}
+            backdrop={backdrop}
+            facts={[
+              isAnime ? t("Anime") : isSeries ? t("Series") : t("Movie"),
+              seasonCount > 0 && t("{count} seasons", { count: seasonCount }),
+              episodeCount > 0 && t("{count} episodes", { count: episodeCount }),
+              detail?.status,
+            ]}
+            pills={heroPills}
+            aside={
+              heroAwardsCorner || mangaAwardCorner ? (
+                <>
+                  {mangaAwardCorner}
+                  {heroAwardsCorner}
+                </>
+              ) : undefined
+            }
+            below={<MovieReleaseCountdowns detail={detail} />}
+            progress={
+              watchedCount > 0 && episodeCount > 0 ? (
+                <p className="text-[13px] font-medium text-ink-muted">
+                  {t("{watched} of {total} watched", {
+                    watched: Math.min(watchedCount, episodeCount),
+                    total: episodeCount,
+                  })}
                 </p>
-              )}
-              <TitlePlate title={title} logo={logo} loading={loading} />
-              {import.meta.env.DEV && settings.metadataSourceLabels && !loading && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      ["Title", sourceText.sourceNames?.title],
-                      ["Description", sourceText.sourceNames?.description],
-                      ["Poster", sourceText.sourceNames?.poster],
-                      ["Backdrop", sourceText.sourceNames?.backdrop],
-                      ["Logo", sourceText.sourceNames?.logo],
-                      ["Season posters", sourceText.sourceNames?.seasonPosters],
-                      ["Season synopsis", seasonSynopsisSource],
-                      ["Episodes", episodeSource?.sourceName],
-                      ["Cast", sourceText.sourceNames?.cast],
-                      ["Trailers", sourceText.sourceNames?.trailers],
-                    ] as Array<[string, string | undefined]>
-                  ).flatMap(([label, source]) =>
-                    source ? (
-                      <span
-                        key={label}
-                        className="rounded border border-white/15 bg-black/35 px-1.5 py-1 text-[10px] font-medium text-white/75 backdrop-blur"
-                      >
-                        {label}: <span className="text-white">{source}</span>
-                      </span>
-                    ) : (
-                      []
-                    ),
-                  )}
-                </div>
-              )}
-              {awardsInDescription ? (
-                <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
-                  {heroPills}
-                </div>
-              ) : (
-                <div className="relative mt-6">
-                  <div
-                    className={`flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted ${
-                      heroAwardsCorner || mangaAwardCorner ? "pe-[240px]" : "max-w-3xl"
-                    }`}
-                  >
-                    {heroPills}
-                  </div>
-                  {(heroAwardsCorner || mangaAwardCorner) && (
-                    <div className="absolute end-0 bottom-0 flex translate-y-4 flex-col items-end gap-1.5">
-                      {mangaAwardCorner}
-                      {heroAwardsCorner}
-                    </div>
-                  )}
-                </div>
-              )}
-              <MovieReleaseCountdowns detail={detail} />
-              <div
-                ref={actionRowRef}
-                className={`mt-9 flex ${awardsInDescription ? "" : "w-full max-w-full "}items-center gap-3 [&>*]:shrink-0`}
-              >
+              ) : undefined
+            }
+            tagline={!loading && !detectingAnime ? tagline : undefined}
+            overview={hasSynopsis ? overview : undefined}
+            menu={heroMenu}
+            actions={
+              <div className="flex flex-wrap items-center gap-2.5 [&>*]:shrink-0">
                 {upcoming ? (
-                  <UpcomingCta detail={detail} onTry={() => trackPlaybackLaunch(smartPlay)} />
+                  <UpcomingCta detail={detail} onTry={playNow} />
                 ) : (
                   <PlayModeHint>
-                    <button
-                      {...playOnTrigger}
-                      data-tv-initial-focus
-                      onClick={() => trackPlaybackLaunch(smartPlay)}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        void trackPlaybackLaunch(() => smartPlay(true));
-                      }}
-                      className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
-                    >
-                      <Play size={18} fill="currentColor" />
-                      <span
-                        key={smartPlayLabel}
-                        className="inline-block transition-all duration-200 animate-in fade-in slide-in-from-bottom-1"
-                      >
-                        {smartPlayLabel}
-                      </span>
-                    </button>
+                    <StudioPlayButton
+                      label={smartPlayLabel}
+                      onPlay={playNow}
+                      onChooseSource={chooseSource}
+                      menu={playMenu}
+                      triggerProps={playOnTrigger}
+                    />
                   </PlayModeHint>
                 )}
                 <LibraryActionButton
@@ -3136,181 +3528,46 @@ function DetailContent({
                         : t("Saved locally. Connect Trakt in Settings to sync.")
                   }
                 />
-                {actionStage < 2 && animeIdentity && animeTrackerId && (
-                  <AddToAnilistButton
-                    key={`anilist:${animeTrackerId}`}
-                    harborId={animeTrackerId}
-                    title={title || meta.name}
-                  />
-                )}
-                {actionStage < 2 && animeIdentity && animeTrackerId && (
-                  <AddToMalButton
-                    key={`mal:${animeTrackerId}`}
-                    harborId={animeTrackerId}
-                    title={title || meta.name}
-                  />
-                )}
-                {actionStage < 2 && listTrackerId && (
-                  <AddToSimklButton
-                    key={`simkl:${listTrackerId}`}
-                    harborId={listTrackerId}
-                    title={title || meta.name}
-                    type={meta.type === "movie" ? "movie" : "series"}
-                  />
-                )}
-                {actionStage < 2 && listTrackerId && (
-                  <AddToPmdbButton
-                    key={`pmdb:${listTrackerId}`}
-                    harborId={listTrackerId}
-                    title={title || meta.name}
-                    type={meta.type === "movie" ? "movie" : "series"}
-                  />
-                )}
-                {!liveContext && (
-                  <RateButton
-                    target={ratingTarget(
-                      {
-                        id: meta.id,
-                        name: title || meta.name,
-                        poster: poster,
-                      },
-                      isAnime ? "anime" : isSeries ? "series" : "movie",
-                    )}
-                  />
-                )}
-                {actionStage >= 1 ? (
-                  <HeroActionOverflow
-                    meta={meta}
-                    isFav={isFav}
-                    onToggleFavorite={() =>
-                      toggleFavorite({
-                        id: meta.id,
-                        type: meta.type,
-                        name: title || meta.name,
-                        poster: poster,
-                      })
-                    }
-                    hasTrailer={!!trailerCandidate}
-                    onTrailer={openHeroTrailer}
-                    canDownload={meta.type === "movie"}
-                    showWatched={settings.showWatchedButton && meta.type === "movie"}
-                    watchedMark={watchedMark}
-                    onWatched={markThisMovieWatched}
-                    showSync={actionStage >= 2}
-                    listItem={listSeed}
-                    simkl={
-                      listTrackerId
-                        ? {
-                            harborId: listTrackerId,
-                            type: meta.type === "movie" ? "movie" : "series",
-                          }
-                        : null
-                    }
-                    anilist={isAnime && animeTrackerId ? { harborId: animeTrackerId } : null}
-                    mal={animeIdentity && animeTrackerId ? { harborId: animeTrackerId } : null}
-                    pmdb={
-                      listTrackerId
-                        ? {
-                            harborId: listTrackerId,
-                            type: meta.type === "movie" ? "movie" : "series",
-                          }
-                        : null
-                    }
-                  />
-                ) : (
-                  <>
-                    <HoverTooltip
-                      label={isFav ? t("Favorited") : t("Add to favorites")}
-                      align="center"
-                      className="shrink-0"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          toggleFavorite({
-                            id: meta.id,
-                            type: meta.type,
-                            name: title || meta.name,
-                            poster: poster,
-                          })
+                <IconButton
+                  label={isFav ? t("Remove from favorites") : t("Add to favorites")}
+                  aria-pressed={isFav}
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => toggleFavorite(favoriteInput)}
+                  icon={<Star size={18} strokeWidth={2} fill={isFav ? "currentColor" : "none"} />}
+                />
+                <HeroActionOverflow
+                  meta={meta}
+                  isFav={isFav}
+                  onToggleFavorite={() => toggleFavorite(favoriteInput)}
+                  hasTrailer={!!trailerCandidate}
+                  onTrailer={openHeroTrailer}
+                  canDownload={meta.type === "movie"}
+                  showWatched={settings.showWatchedButton && meta.type === "movie"}
+                  watchedMark={watchedMark}
+                  onWatched={markThisMovieWatched}
+                  showSync
+                  listItem={listSeed}
+                  simkl={
+                    listTrackerId
+                      ? {
+                          harborId: listTrackerId,
+                          type: meta.type === "movie" ? "movie" : "series",
                         }
-                        aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}
-                        className={`group flex h-12 w-12 items-center justify-center rounded-full transition-[transform,background-color] duration-200 active:scale-[0.94] ${
-                          isFav
-                            ? "bg-accent/20 text-accent hover:bg-accent/22"
-                            : "bg-canvas/80 text-ink hover:bg-canvas/95"
-                        }`}
-                      >
-                        <PopIcon
-                          active={isFav}
-                          activeIcon={<UiIcon name="unfavorite" className="h-5 w-5" />}
-                          inactiveIcon={<UiIcon name="favorite" className="h-5 w-5" />}
-                        />
-                      </button>
-                    </HoverTooltip>
-                    <HoverTooltip
-                      label={t("Add to list")}
-                      align="center"
-                      disabled={addToListOpen}
-                      className="shrink-0"
-                    >
-                      <button
-                        ref={addToListRef}
-                        type="button"
-                        onClick={() => setAddToListOpen((v) => !v)}
-                        aria-label={t("Add to list")}
-                        className="group flex h-12 w-12 items-center justify-center rounded-full bg-canvas/80 text-ink transition-[transform,background-color] duration-200 hover:bg-canvas/95 active:scale-[0.94]"
-                      >
-                        <UiIcon name="list" className="h-5 w-5" />
-                      </button>
-                    </HoverTooltip>
-                    <AddToListMenu
-                      item={listSeed}
-                      anchorRef={addToListRef}
-                      open={addToListOpen}
-                      onClose={() => setAddToListOpen(false)}
-                    />
-                    {settings.showWatchedButton && meta.type === "movie" && (
-                      <HoverTooltip
-                        label={watchedMark ? t("Marked watched") : t("Mark watched")}
-                        align="center"
-                        className="shrink-0"
-                      >
-                        <button
-                          type="button"
-                          onClick={markThisMovieWatched}
-                          aria-label={t("Mark watched")}
-                          className={`group flex h-12 w-12 items-center justify-center rounded-full transition-[transform,background-color] duration-200 active:scale-[0.94] ${
-                            watchedMark
-                              ? "bg-accent/20 text-accent"
-                              : "bg-canvas/80 text-ink hover:bg-canvas/95"
-                          }`}
-                        >
-                          <PopIcon
-                            active={watchedMark}
-                            activeIcon={<UiIcon name="mark-unwatched" className="h-5 w-5" />}
-                            inactiveIcon={<UiIcon name="mark-watched" className="h-5 w-5" />}
-                          />
-                        </button>
-                      </HoverTooltip>
-                    )}
-                    {trailerCandidate && (
-                      <HoverTooltip label={t("Watch trailer")} align="center" className="shrink-0">
-                        <button
-                          type="button"
-                          onClick={openHeroTrailer}
-                          onPointerEnter={prefetchTrailer}
-                          onFocus={prefetchTrailer}
-                          aria-label={t("Watch trailer")}
-                          className="group flex h-12 w-12 items-center justify-center rounded-full bg-canvas/80 text-ink transition-[transform,background-color] duration-200 hover:bg-canvas/95 active:scale-[0.94]"
-                        >
-                          <UiIcon name="trailer" className="h-5 w-5" />
-                        </button>
-                      </HoverTooltip>
-                    )}
-                    {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
-                  </>
-                )}
+                      : null
+                  }
+                  anilist={isAnime && animeTrackerId ? { harborId: animeTrackerId } : null}
+                  mal={animeIdentity && animeTrackerId ? { harborId: animeTrackerId } : null}
+                  pmdb={
+                    listTrackerId
+                      ? {
+                          harborId: listTrackerId,
+                          type: meta.type === "movie" ? "movie" : "series",
+                        }
+                      : null
+                  }
+                />
+                {!liveContext && <RateButton target={reviewTarget} />}
                 {(meta.type === "series" || isAnime) && (
                   <ReminderButton
                     id={meta.id}
@@ -3319,60 +3576,456 @@ function DetailContent({
                     poster={poster}
                   />
                 )}
-                {!liveContext && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      requestShareToDm({
-                        type: "title",
-                        mediaType:
-                          meta.type === "movie"
-                            ? "movie"
-                            : isAnime || meta.type === "anime"
-                              ? "anime"
-                              : "series",
-                        id: meta.id,
-                        title: title || meta.name,
-                        poster: poster || undefined,
-                      })
-                    }
-                    title={t("Send to a friend")}
-                    aria-label={t("Send to a friend")}
-                    className="flex h-12 items-center gap-2 rounded-full bg-canvas/80 px-5 text-[14px] font-medium text-ink-muted transition-colors hover:bg-canvas/95 hover:text-ink"
+                {!liveContext && <TitleReviewsEntry target={reviewTarget} />}
+              </div>
+            }
+          />
+        );
+      })()
+    : null;
+
+  const detailPage = (
+    <main
+      ref={scrollRef}
+      className={
+        studio
+          ? "absolute inset-0 overflow-y-auto overscroll-contain"
+          : "harbor-detail-enter absolute inset-0 z-30 overflow-y-auto bg-canvas"
+      }
+    >
+      {studio ? (
+        studioHero
+      ) : (
+        <section className="relative" data-scroll-anchor="detail-hero">
+          <div
+            data-tauri-drag-region
+            data-tv-hero-zone
+            className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
+          >
+            {carouselOn ? (
+              backdropPool.map((b, i) => (
+                <img
+                  key={b}
+                  src={b}
+                  alt=""
+                  decoding="async"
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  loading={i < 3 ? "eager" : "lazy"}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === backdropIdx ? "opacity-100" : "opacity-0"}`}
+                />
+              ))
+            ) : backdrop ? (
+              <HeroBackdrop
+                url={backdrop}
+                fallbacks={backdropPool}
+                fullQuality={settings.heroFullQuality}
+              />
+            ) : (
+              <div className="absolute inset-0 animate-pulse bg-white/[0.02]" />
+            )}
+            {!playerOpen && settings.detailTrailerAutoplay && trailerCandidate && (
+              <DetailHeroTrailer
+                candidateIds={trailerCandidates}
+                paused={backgroundTrailerPaused}
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+
+            <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
+              <div
+                ref={meta.type === "movie" && !liveContext ? movieContextRef : undefined}
+                className={awardsInDescription ? "max-w-3xl" : undefined}
+              >
+                {tagline && !loading && !detectingAnime && (
+                  <p
+                    className={`mb-4 text-[14px] font-medium uppercase tracking-[0.2em] ${
+                      awardsInDescription
+                        ? "text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]"
+                        : "max-w-3xl text-ink-subtle"
+                    }`}
                   >
-                    <Send size={16} /> {t("Send to a friend")}
-                  </button>
+                    {tagline}
+                  </p>
                 )}
-                {liveContext && (
-                  <button
-                    type="button"
-                    onClick={promoteMetaToRoot}
-                    className="flex h-12 items-center gap-2 rounded-full bg-canvas/80 px-5 text-[14px] font-medium text-ink-muted transition-colors hover:bg-canvas/95 hover:text-ink"
-                  >
-                    {meta.type === "series" || meta.type === "tv"
-                      ? t("Open in TV Shows")
-                      : meta.type === "anime"
-                        ? t("Open in Anime")
-                        : t("Open in Movies")}
-                  </button>
-                )}
-                {!liveContext && (
-                  <TitleReviewsEntry
-                    className="ms-auto"
-                    target={ratingTarget(
-                      { id: meta.id, name: title || meta.name, poster: poster },
-                      isAnime ? "anime" : isSeries ? "series" : "movie",
+                <TitlePlate title={title} logo={logo} loading={loading} />
+                {import.meta.env.DEV && settings.metadataSourceLabels && !loading && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        ["Title", sourceText.sourceNames?.title],
+                        ["Description", sourceText.sourceNames?.description],
+                        ["Poster", sourceText.sourceNames?.poster],
+                        ["Backdrop", sourceText.sourceNames?.backdrop],
+                        ["Logo", sourceText.sourceNames?.logo],
+                        ["Season posters", sourceText.sourceNames?.seasonPosters],
+                        ["Season synopsis", seasonSynopsisSource],
+                        ["Episodes", episodeSource?.sourceName],
+                        ["Cast", sourceText.sourceNames?.cast],
+                        ["Trailers", sourceText.sourceNames?.trailers],
+                      ] as Array<[string, string | undefined]>
+                    ).flatMap(([label, source]) =>
+                      source ? (
+                        <span
+                          key={label}
+                          className="rounded border border-white/15 bg-black/35 px-1.5 py-1 text-[10px] font-medium text-white/75 backdrop-blur"
+                        >
+                          {label}: <span className="text-white">{source}</span>
+                        </span>
+                      ) : (
+                        []
+                      ),
                     )}
-                  />
+                  </div>
                 )}
+                {awardsInDescription ? (
+                  <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
+                    {heroPills}
+                  </div>
+                ) : (
+                  <div className="relative mt-6">
+                    <div
+                      className={`flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted ${
+                        heroAwardsCorner || mangaAwardCorner ? "pe-[240px]" : "max-w-3xl"
+                      }`}
+                    >
+                      {heroPills}
+                    </div>
+                    {(heroAwardsCorner || mangaAwardCorner) && (
+                      <div className="absolute end-0 bottom-0 flex translate-y-4 flex-col items-end gap-1.5">
+                        {mangaAwardCorner}
+                        {heroAwardsCorner}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <MovieReleaseCountdowns detail={detail} />
+                <div
+                  ref={actionRowRef}
+                  className={`mt-9 flex ${awardsInDescription ? "" : "w-full max-w-full "}items-center gap-3 [&>*]:shrink-0`}
+                >
+                  {upcoming ? (
+                    <UpcomingCta detail={detail} onTry={() => trackPlaybackLaunch(smartPlay)} />
+                  ) : (
+                    <PlayModeHint>
+                      <button
+                        {...playOnTrigger}
+                        data-tv-initial-focus
+                        onClick={() => trackPlaybackLaunch(smartPlay)}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          void trackPlaybackLaunch(() => smartPlay(true));
+                        }}
+                        className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
+                      >
+                        <Play size={18} fill="currentColor" />
+                        <span
+                          key={smartPlayLabel}
+                          className="inline-block transition-all duration-200 animate-in fade-in slide-in-from-bottom-1"
+                        >
+                          {smartPlayLabel}
+                        </span>
+                      </button>
+                    </PlayModeHint>
+                  )}
+                  <LibraryActionButton
+                    input={{
+                      id: meta.id,
+                      type: meta.type,
+                      name: title || meta.name,
+                      poster: poster,
+                      imdbId: detail?.imdbId,
+                      background: meta.background,
+                      logo: ownLogo || meta.logo,
+                      description: meta.description,
+                      releaseInfo: meta.releaseInfo,
+                      imdbRating: meta.imdbRating,
+                      genres: meta.genres,
+                      posterShape:
+                        ((meta as unknown as Record<string, unknown>).posterShape as
+                          | "POSTER"
+                          | "SQUARE"
+                          | "LANDSCAPE") || "POSTER",
+                      animeId: isAnime ? (animeCanonicalId ?? meta.id) : null,
+                    }}
+                    inWatchlist={inWatchlist}
+                    canDrop={canDropTitle}
+                    onDrop={() => setDropConfirmOpen(true)}
+                    syncLabel={
+                      isNuvio
+                        ? t("Synced to Nuvio Cloud")
+                        : traktConnected
+                          ? t("Synced to Trakt")
+                          : t("Saved locally. Connect Trakt in Settings to sync.")
+                    }
+                  />
+                  {actionStage < 2 && animeIdentity && animeTrackerId && (
+                    <AddToAnilistButton
+                      key={`anilist:${animeTrackerId}`}
+                      harborId={animeTrackerId}
+                      title={title || meta.name}
+                    />
+                  )}
+                  {actionStage < 2 && animeIdentity && animeTrackerId && (
+                    <AddToMalButton
+                      key={`mal:${animeTrackerId}`}
+                      harborId={animeTrackerId}
+                      title={title || meta.name}
+                    />
+                  )}
+                  {actionStage < 2 && listTrackerId && (
+                    <AddToSimklButton
+                      key={`simkl:${listTrackerId}`}
+                      harborId={listTrackerId}
+                      title={title || meta.name}
+                      type={meta.type === "movie" ? "movie" : "series"}
+                    />
+                  )}
+                  {actionStage < 2 && listTrackerId && (
+                    <AddToPmdbButton
+                      key={`pmdb:${listTrackerId}`}
+                      harborId={listTrackerId}
+                      title={title || meta.name}
+                      type={meta.type === "movie" ? "movie" : "series"}
+                    />
+                  )}
+                  {!liveContext && (
+                    <RateButton
+                      target={ratingTarget(
+                        {
+                          id: meta.id,
+                          name: title || meta.name,
+                          poster: poster,
+                        },
+                        isAnime ? "anime" : isSeries ? "series" : "movie",
+                      )}
+                    />
+                  )}
+                  {actionStage >= 1 ? (
+                    <HeroActionOverflow
+                      meta={meta}
+                      isFav={isFav}
+                      onToggleFavorite={() =>
+                        toggleFavorite({
+                          id: meta.id,
+                          type: meta.type,
+                          name: title || meta.name,
+                          poster: poster,
+                        })
+                      }
+                      hasTrailer={!!trailerCandidate}
+                      onTrailer={openHeroTrailer}
+                      canDownload={meta.type === "movie"}
+                      showWatched={settings.showWatchedButton && meta.type === "movie"}
+                      watchedMark={watchedMark}
+                      onWatched={markThisMovieWatched}
+                      showSync={actionStage >= 2}
+                      listItem={listSeed}
+                      simkl={
+                        listTrackerId
+                          ? {
+                              harborId: listTrackerId,
+                              type: meta.type === "movie" ? "movie" : "series",
+                            }
+                          : null
+                      }
+                      anilist={isAnime && animeTrackerId ? { harborId: animeTrackerId } : null}
+                      mal={animeIdentity && animeTrackerId ? { harborId: animeTrackerId } : null}
+                      pmdb={
+                        listTrackerId
+                          ? {
+                              harborId: listTrackerId,
+                              type: meta.type === "movie" ? "movie" : "series",
+                            }
+                          : null
+                      }
+                    />
+                  ) : (
+                    <>
+                      <HoverTooltip
+                        label={isFav ? t("Favorited") : t("Add to favorites")}
+                        align="center"
+                        className="shrink-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleFavorite({
+                              id: meta.id,
+                              type: meta.type,
+                              name: title || meta.name,
+                              poster: poster,
+                            })
+                          }
+                          aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}
+                          className={`group flex h-12 w-12 items-center justify-center rounded-full transition-[transform,background-color] duration-200 active:scale-[0.94] ${
+                            isFav
+                              ? "bg-accent/20 text-accent hover:bg-accent/22"
+                              : "bg-canvas/80 text-ink hover:bg-canvas/95"
+                          }`}
+                        >
+                          <PopIcon
+                            active={isFav}
+                            activeIcon={<UiIcon name="unfavorite" className="h-5 w-5" />}
+                            inactiveIcon={<UiIcon name="favorite" className="h-5 w-5" />}
+                          />
+                        </button>
+                      </HoverTooltip>
+                      <HoverTooltip
+                        label={t("Add to list")}
+                        align="center"
+                        disabled={addToListOpen}
+                        className="shrink-0"
+                      >
+                        <button
+                          ref={addToListRef}
+                          type="button"
+                          onClick={() => setAddToListOpen((v) => !v)}
+                          aria-label={t("Add to list")}
+                          className="group flex h-12 w-12 items-center justify-center rounded-full bg-canvas/80 text-ink transition-[transform,background-color] duration-200 hover:bg-canvas/95 active:scale-[0.94]"
+                        >
+                          <UiIcon name="list" className="h-5 w-5" />
+                        </button>
+                      </HoverTooltip>
+                      <AddToListMenu
+                        item={listSeed}
+                        anchorRef={addToListRef}
+                        open={addToListOpen}
+                        onClose={() => setAddToListOpen(false)}
+                      />
+                      {settings.showWatchedButton && meta.type === "movie" && (
+                        <HoverTooltip
+                          label={watchedMark ? t("Marked watched") : t("Mark watched")}
+                          align="center"
+                          className="shrink-0"
+                        >
+                          <button
+                            type="button"
+                            onClick={markThisMovieWatched}
+                            aria-label={t("Mark watched")}
+                            className={`group flex h-12 w-12 items-center justify-center rounded-full transition-[transform,background-color] duration-200 active:scale-[0.94] ${
+                              watchedMark
+                                ? "bg-accent/20 text-accent"
+                                : "bg-canvas/80 text-ink hover:bg-canvas/95"
+                            }`}
+                          >
+                            <PopIcon
+                              active={watchedMark}
+                              activeIcon={<UiIcon name="mark-unwatched" className="h-5 w-5" />}
+                              inactiveIcon={<UiIcon name="mark-watched" className="h-5 w-5" />}
+                            />
+                          </button>
+                        </HoverTooltip>
+                      )}
+                      {trailerCandidate && (
+                        <HoverTooltip
+                          label={t("Watch trailer")}
+                          align="center"
+                          className="shrink-0"
+                        >
+                          <button
+                            type="button"
+                            onClick={openHeroTrailer}
+                            onPointerEnter={prefetchTrailer}
+                            onFocus={prefetchTrailer}
+                            aria-label={t("Watch trailer")}
+                            className="group flex h-12 w-12 items-center justify-center rounded-full bg-canvas/80 text-ink transition-[transform,background-color] duration-200 hover:bg-canvas/95 active:scale-[0.94]"
+                          >
+                            <UiIcon name="trailer" className="h-5 w-5" />
+                          </button>
+                        </HoverTooltip>
+                      )}
+                      {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
+                    </>
+                  )}
+                  {(meta.type === "series" || isAnime) && (
+                    <ReminderButton
+                      id={meta.id}
+                      type="series"
+                      name={title || meta.name}
+                      poster={poster}
+                    />
+                  )}
+                  {!liveContext && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        requestShareToDm({
+                          type: "title",
+                          mediaType:
+                            meta.type === "movie"
+                              ? "movie"
+                              : isAnime || meta.type === "anime"
+                                ? "anime"
+                                : "series",
+                          id: meta.id,
+                          title: title || meta.name,
+                          poster: poster || undefined,
+                        })
+                      }
+                      title={t("Send to a friend")}
+                      aria-label={t("Send to a friend")}
+                      className="flex h-12 items-center gap-2 rounded-full bg-canvas/80 px-5 text-[14px] font-medium text-ink-muted transition-colors hover:bg-canvas/95 hover:text-ink"
+                    >
+                      <Send size={16} /> {t("Send to a friend")}
+                    </button>
+                  )}
+                  {liveContext && (
+                    <button
+                      type="button"
+                      onClick={promoteMetaToRoot}
+                      className="flex h-12 items-center gap-2 rounded-full bg-canvas/80 px-5 text-[14px] font-medium text-ink-muted transition-colors hover:bg-canvas/95 hover:text-ink"
+                    >
+                      {meta.type === "series" || meta.type === "tv"
+                        ? t("Open in TV Shows")
+                        : meta.type === "anime"
+                          ? t("Open in Anime")
+                          : t("Open in Movies")}
+                    </button>
+                  )}
+                  {!liveContext && (
+                    <TitleReviewsEntry
+                      className="ms-auto"
+                      target={ratingTarget(
+                        { id: meta.id, name: title || meta.name, poster: poster },
+                        isAnime ? "anime" : isSeries ? "series" : "movie",
+                      )}
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
+        </section>
+      )}
+      {studio && (
+        <div className={`studio-title-tabs-bar pt-5 ${studioPad}`}>
+          <UnderlineTabs
+            tabs={studioTabs}
+            value={shownStudioTab}
+            onChange={setStudioTab}
+            label={title || meta.name}
+          />
         </div>
-      </section>
+      )}
 
-      <div {...contentDrag} className="flex flex-col gap-16 px-12 pb-24 pt-14">
-        {(hasSynopsis || hasHeroAside) && (
+      <div
+        {...contentDrag}
+        data-studio-tab={studio ? shownStudioTab : undefined}
+        className={
+          studio
+            ? `flex flex-col gap-10 pb-20 pt-7 ${studioPad}`
+            : "flex flex-col gap-16 px-12 pb-24 pt-14"
+        }
+      >
+        {studio && studioDetailsShown && hasHeroAside && (
+          <div className="flex min-w-0 flex-col gap-6">
+            {isAnime && streamers.length > 0 && <StreamingLinks streamers={streamers} />}
+            {!isAnime && watchProviders.length > 0 && <WatchOn providers={watchProviders} />}
+            {heroAwardsInline}
+          </div>
+        )}
+        {!studio && (hasSynopsis || hasHeroAside) && (
           <div
             data-scroll-anchor="detail-overview"
             className={`grid min-w-0 grid-cols-1 items-start gap-8 xl:gap-10 ${heroGridColumns}`}
@@ -3387,7 +4040,8 @@ function DetailContent({
             )}
           </div>
         )}
-        {loading &&
+        {studioEpisodesShown &&
+          loading &&
           !(isAnime && animeEpisodes.length > 1) &&
           (meta.type === "series" || isAnime) &&
           (meta.type === "movie" || /^(MOVIE|OVA|SPECIAL|MUSIC)$/i.test(meta.animeFormat ?? "") ? (
@@ -3427,7 +4081,8 @@ function DetailContent({
             </FadeInUp>
           )}
 
-        {!liveContext &&
+        {studioEpisodesShown &&
+          !liveContext &&
           !loading &&
           !addonEpisodeList &&
           animeUnavailable === meta.id &&
@@ -3520,350 +4175,7 @@ function DetailContent({
             </FadeInUp>
           )}
 
-        {(() => {
-          const railSections: DetailSection[] = [];
-          if (isAnime && nextAiring) {
-            railSections.push({
-              key: "animeAiring",
-              label: t("Airing"),
-              minHeight: 90,
-              node: (
-                <AnimeAiringBanner
-                  nextAiring={nextAiring}
-                  reminderSeed={{
-                    id: meta.id,
-                    name: title || meta.name,
-                    poster: poster,
-                  }}
-                />
-              ),
-            });
-          }
-          if (
-            detail &&
-            (detail.directors.length > 0 || detail.creators.length > 0 || detail.writers.length > 0)
-          ) {
-            railSections.push({
-              key: "crew",
-              label: t("Crew"),
-              minHeight: 160,
-              node: (
-                <div className="grid grid-cols-1 gap-x-12 gap-y-6 pb-12 sm:grid-cols-2 lg:grid-cols-3">
-                  {detail.directors.length > 0 && (
-                    <Credit
-                      label={detail.directors.length === 1 ? t("Director") : t("Directors")}
-                      people={detail.directors}
-                    />
-                  )}
-                  {detail.creators.length > 0 && (
-                    <Credit
-                      label={detail.creators.length === 1 ? t("Creator") : t("Creators")}
-                      people={detail.creators}
-                    />
-                  )}
-                  {detail.writers.length > 0 && (
-                    <Credit
-                      label={detail.writers.length === 1 ? t("Writer") : t("Writers")}
-                      people={detail.writers.slice(0, 6)}
-                    />
-                  )}
-                  {detail.producers.length > 0 && (
-                    <Credit label={t("Producers")} people={detail.producers.slice(0, 6)} />
-                  )}
-                  {detail.cinematography.length > 0 && (
-                    <Credit label={t("Cinematography")} people={detail.cinematography} />
-                  )}
-                  {detail.composer.length > 0 && (
-                    <Credit label={t("Music")} people={detail.composer} />
-                  )}
-                  {detail.editor.length > 0 && (
-                    <Credit
-                      label={detail.editor.length === 1 ? t("Editor") : t("Editors")}
-                      people={detail.editor}
-                    />
-                  )}
-                  <SharedCrewLine films={sharedCrewFilms} />
-                </div>
-              ),
-            });
-          }
-          if (detailCast.length > 0) {
-            railSections.push({
-              key: "cast",
-              label: t("Cast"),
-              minHeight: 240,
-              node: <DetailCastRail cast={detailCast} />,
-            });
-          }
-          if (capstanMeta && capstanMeta.cast.length > 0 && detailCast.length === 0) {
-            railSections.push({
-              key: "cast",
-              label: t("Cast"),
-              minHeight: 240,
-              node: <DetailProviderCastRail cast={capstanMeta.cast} />,
-            });
-          }
-          if (isAnime && animeCharacters.length > 0) {
-            railSections.push({
-              key: "animeCharacters",
-              label: t("Characters"),
-              minHeight: 240,
-              node: <DetailCharacterRail characters={animeCharacters} />,
-            });
-          }
-
-          // Always register this rail so a hidden section remains restorable even when
-          // the title has no IMDb ID yet. ContentRails only mounts visible rails.
-          railSections.push({
-            key: "parentsGuide",
-            label: t("Content Advisory"),
-            minHeight: 60,
-            node: (
-              <ParentsGuidePanel
-                meta={meta}
-                imdbId={(meta.id.startsWith("tt") ? meta.id : null) ?? detail?.imdbId ?? null}
-              />
-            ),
-          });
-          if (detail?.collection) {
-            railSections.push({
-              key: "collection",
-              label: t("Collection"),
-              node: <CollectionRow collection={detail.collection} currentId={meta.id} />,
-            });
-          }
-          if (reasonedRecommendations.length > 0) {
-            railSections.push({
-              key: "moreLikeThis",
-              label: t("More Like This"),
-              node: (
-                <DetailRecommendationRail
-                  title={t("More Like This")}
-                  items={reasonedRecommendations}
-                  reasons={graphReasons}
-                />
-              ),
-            });
-          }
-          if (
-            capstanMeta &&
-            capstanMeta.recommendations.length > 0 &&
-            reasonedRecommendations.length === 0
-          ) {
-            railSections.push({
-              key: "moreLikeThis",
-              label: t("More Like This"),
-              node: (
-                <DetailRecommendationRail
-                  title={t("More Like This")}
-                  items={capstanMeta.recommendations}
-                />
-              ),
-            });
-          }
-          if (reasonedSimilar.length > 0) {
-            railSections.push({
-              key: "similar",
-              label: t("You Might Also Like"),
-              node: (
-                <DetailRecommendationRail
-                  title={t("You Might Also Like")}
-                  items={reasonedSimilar}
-                  reasons={graphReasons}
-                />
-              ),
-            });
-          }
-          if (isAnime && anilistExtra && anilistExtra.relatedAnime.length > 0) {
-            railSections.push({
-              key: "animeRelated",
-              label: t("Related Anime"),
-              minHeight: 240,
-              node: (
-                <AnimeRelatedRail
-                  title={t("Related Anime")}
-                  nodes={anilistExtra.relatedAnime}
-                  onOpen={(node) =>
-                    openMeta({
-                      id: `anilist:${node.anilistId}`,
-                      type: node.format === "Movie" ? "movie" : "series",
-                      name: node.title,
-                      poster: node.poster,
-                    })
-                  }
-                />
-              ),
-            });
-          }
-          if (isAnime && anilistExtra && anilistExtra.adaptations.length > 0) {
-            railSections.push({
-              key: "animeAdaptations",
-              label: t("Adaptations"),
-              minHeight: 240,
-              node: (
-                <AnimeRelatedRail
-                  title={t("Adaptations")}
-                  nodes={anilistExtra.adaptations}
-                  badgeCollections
-                  onOpen={async (node) => {
-                    const { searchManga } = await import("@/lib/manga/api");
-                    const found = (await searchManga(node.title, 0))[0];
-                    openManga(found?.id);
-                  }}
-                />
-              ),
-            });
-          }
-          if (detail) {
-            railSections.push({
-              key: "mediaGallery",
-              label: t("Media"),
-              minHeight: 210,
-              node: (
-                <MediaGallery
-                  detail={detail}
-                  trailerCandidates={trailerCandidates}
-                  title={title}
-                  metaId={meta.id}
-                  onPlayTrailer={openGalleryTrailer}
-                />
-              ),
-            });
-          }
-          if (isAnime || stickyAwardName.current) {
-            railSections.push({
-              key: "animeAwards",
-              label: t("Awards"),
-              minHeight: 160,
-              node: (
-                <AnimeAwardsBlock
-                  name={
-                    animeAwardLookupName(releaseYearNum, title, meta.name, detail?.title) ??
-                    stickyAwardName.current ??
-                    title
-                  }
-                  year={releaseYearNum}
-                />
-              ),
-            });
-          }
-          if (detail && awards) {
-            railSections.push({
-              key: "awards",
-              label: t("Awards & Recognition"),
-              minHeight: 200,
-              node: (
-                <AwardsBlock
-                  awards={awards}
-                  imdbId={detail.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
-                  kind={isSeries ? "series" : "movie"}
-                />
-              ),
-            });
-          }
-          if (
-            isAnime &&
-            anilistExtra &&
-            (anilistExtra.nativeTitle ||
-              anilistExtra.synonyms.length > 0 ||
-              (anilistExtra.englishTitle &&
-                anilistExtra.englishTitle.toLowerCase() !== title.toLowerCase()) ||
-              (anilistExtra.romajiTitle &&
-                anilistExtra.romajiTitle.toLowerCase() !== title.toLowerCase()))
-          ) {
-            railSections.push({
-              key: "animeTitles",
-              label: t("Titles"),
-              minHeight: 120,
-              node: <AnimeTitlesBlock details={anilistExtra} primaryTitle={title} />,
-            });
-          }
-          if (detail) {
-            railSections.push({
-              key: "info",
-              label: t("Information"),
-              minHeight: 200,
-              node: <InfoBlock detail={detail} isAnime={isAnime} />,
-            });
-          }
-          if (isAnime && anilistExtra && anilistExtra.statusDistribution.length > 0) {
-            railSections.push({
-              key: "animeStats",
-              label: t("Statistics"),
-              minHeight: 200,
-              node: <AnimeStatsDonut slices={anilistExtra.statusDistribution} />,
-            });
-          }
-          if (!isAnime && settings.showTraktComments === true) {
-            railSections.push({
-              key: "traktComments",
-              label: t("Comments"),
-              minHeight: 120,
-              node: <TraktComments resolution={traktResolution} />,
-            });
-          }
-          if (isAnime && settings.showAnilistComments === true) {
-            railSections.push({
-              key: "anilistComments",
-              label: t("AniList Comments"),
-              minHeight: 120,
-              node: <AnilistComments harborId={animeCanonicalId ?? meta.id} />,
-            });
-          }
-          if (!isAnime) {
-            railSections.push({
-              key: "letterboxdPanel",
-              label: t("Letterboxd"),
-              minHeight: 120,
-              node: (
-                <LetterboxdPanel
-                  meta={meta}
-                  imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
-                />
-              ),
-            });
-            railSections.push({
-              key: "letterboxdReviews",
-              label: t("Letterboxd Reviews"),
-              minHeight: 120,
-              node: (
-                <LetterboxdReviews
-                  meta={meta}
-                  imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
-                />
-              ),
-            });
-          }
-          if (isSeries || isAnime) {
-            railSections.push({
-              key: "episodeHeatmap",
-              label: t("Episode Heatmap"),
-              minHeight: 180,
-              node: (
-                <EpisodeHeatmap
-                  ratings={heatmapRatings}
-                  imdbId={heatmapImdbId}
-                  showTitle={title || meta.name}
-                  episodeInfo={heatmapEpisodeInfo}
-                  watchedComplete={heatmapWatchedComplete}
-                  watchedEpisodes={heatmapWatchedEpisodes}
-                  tmdbKey={isAnime ? undefined : settings.tmdbKey}
-                  tvId={isAnime ? undefined : episodeListTvId}
-                  runtimeScope={meta.id}
-                  useTmdbRuntime={
-                    !isAnime &&
-                    episodeSource?.kind !== "tvdb" &&
-                    (settings.episodeOrderProvider === "tmdb" || !settings.tvdbKey)
-                  }
-                  onScrollToEpisode={jumpToHeatmapEpisode}
-                />
-              ),
-            });
-          }
-
-          if (railSections.length === 0) return null;
-          return <DetailLayoutEditor sections={railSections} />;
-        })()}
+        {shownRailSections.length > 0 && <DetailLayoutEditor sections={shownRailSections} />}
 
         {!loading && !detail && !cinemetaFull && !isAnime && !addonNative && !settings.tmdbKey && (
           <div className="rounded-2xl bg-canvas/50 px-6 py-12 text-center text-[14px] text-ink-muted">
@@ -3889,5 +4201,16 @@ function DetailContent({
         />
       )}
     </main>
+  );
+  if (!studio) return detailPage;
+  return (
+    <StudioTitleShell
+      meta={meta}
+      liveContext={liveContext}
+      episodeHint={episodeHint}
+      active={active}
+    >
+      {detailPage}
+    </StudioTitleShell>
   );
 }

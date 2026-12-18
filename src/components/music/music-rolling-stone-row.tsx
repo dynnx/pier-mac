@@ -34,7 +34,7 @@ export function MusicRollingStoneRow({
 
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="music-decades flex flex-wrap items-center gap-1.5">
         <DecadeChip
           label={t("music.rollingStone.all")}
           active={decade === null}

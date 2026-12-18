@@ -81,9 +81,11 @@ export function pruneToCatalog(models: AiModel[], catalog: Set<string> | null): 
   return pruned.length > 0 ? pruned : models;
 }
 
-export function useOpenRouterCatalog(): Set<string> | null {
+/** `enabled: false` reads only the cached list and makes no request (no AI set up yet). */
+export function useOpenRouterCatalog(enabled = true): Set<string> | null {
   const [cat, setCat] = useState<Set<string> | null>(() => readCache(OPENROUTER_KEY));
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     void fetchOpenRouterCatalog().then((c) => {
       if (alive && c) setCat(c);
@@ -91,7 +93,7 @@ export function useOpenRouterCatalog(): Set<string> | null {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [enabled]);
   return cat;
 }
 

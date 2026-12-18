@@ -48,7 +48,7 @@ export function MusicQueueSnapshotsButton({ compact = false }: { compact?: boole
     </>
   );
 }
-function QueueSnapshotsDialog({ onClose }: { onClose: () => void }) {
+export function QueueSnapshotsDialog({ onClose }: { onClose: () => void }) {
   const t = useT(),
     id = useId(),
     profile = activeProfileId(),

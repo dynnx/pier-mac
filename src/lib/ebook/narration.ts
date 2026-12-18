@@ -32,7 +32,9 @@ let voicesRequest: Promise<EdgeNarrationVoice[]> | null = null;
 
 export function narrationWordCount(text: string, locale: string): number {
   try {
-    const segmenter = new Intl.Segmenter(locale || undefined, { granularity: "word" });
+    const segmenter = new Intl.Segmenter(locale || undefined, {
+      granularity: "word",
+    });
     let count = 0;
     for (const segment of segmenter.segment(text)) {
       if (segment.isWordLike) count += 1;
@@ -46,10 +48,12 @@ export function narrationWordCount(text: string, locale: string): number {
 
 export function fetchEdgeNarrationVoices(): Promise<EdgeNarrationVoice[]> {
   if (!("__TAURI_INTERNALS__" in window)) return Promise.resolve([]);
-  voicesRequest ??= invoke<EdgeNarrationVoice[]>("ebook_tts_voices").catch((error) => {
-    voicesRequest = null;
-    throw error;
-  });
+  voicesRequest ??= invoke<EdgeNarrationVoice[]>("ebook_tts_voices").catch(
+    (error) => {
+      voicesRequest = null;
+      throw error;
+    },
+  );
   return voicesRequest;
 }
 
@@ -71,6 +75,28 @@ const fromBase64 = (value: string) => {
   return new Blob([bytes], { type: "audio/mpeg" });
 };
 
+/** Saved audio is only a shortcut: if storage is slow or unavailable, carry on without it. */
+async function openAudioCache(): Promise<Cache | null> {
+  if (!("caches" in globalThis)) return null;
+  return withinMoment(caches.open(CACHE));
+}
+
+const withinMoment = <T>(work: Promise<T>): Promise<T | null> =>
+  Promise.race([
+    work.catch(() => null),
+    new Promise<null>((resolve) =>
+      globalThis.setTimeout(() => resolve(null), 1_500),
+    ),
+  ]);
+
+/** Native commands fail with plain text, not an Error. */
+export const narrationErrorText = (error: unknown): string =>
+  error instanceof Error
+    ? error.message
+    : typeof error === "string"
+      ? error
+      : "";
+
 export async function synthesizeNarration(
   requestId: string,
   text: string,
@@ -81,11 +107,11 @@ export async function synthesizeNarration(
   if (!("__TAURI_INTERNALS__" in window)) {
     throw new Error("Direct Edge TTS is available in the Harbor desktop app");
   }
-  const cache = "caches" in globalThis ? await caches.open(CACHE) : null;
+  const cache = await openAudioCache();
   const cacheKey = new Request(
     `https://harbor.local/ebook-edge-audio/${hash(`${voice}\n${locale}\n${text}`)}`,
   );
-  const cached = await cache?.match(cacheKey);
+  const cached = cache ? await withinMoment(cache.match(cacheKey)) : null;
   if (cached) {
     const cachedAt = Number(cached.headers.get(CACHED_AT));
     if (
@@ -94,11 +120,18 @@ export async function synthesizeNarration(
       cached.headers.get(CACHED_VOICE) === voice &&
       cached.headers.get(CACHED_LOCALE) === locale
     ) {
-      const result = (await cached.json()) as NativeNarrationResult;
-      onProgress({ completed: 1, total: 1, percent: 100 });
-      return { blob: fromBase64(result.audioBase64), boundaries: result.boundaries ?? [] };
+      const result = await withinMoment(
+        cached.json() as Promise<NativeNarrationResult>,
+      );
+      if (result?.audioBase64) {
+        onProgress({ completed: 1, total: 1, percent: 100 });
+        return {
+          blob: fromBase64(result.audioBase64),
+          boundaries: result.boundaries ?? [],
+        };
+      }
     }
-    await cache?.delete(cacheKey);
+    void cache?.delete(cacheKey).catch(() => undefined);
   }
   const channel = new Channel<NarrationProgress>();
   channel.onmessage = onProgress;
@@ -110,18 +143,24 @@ export async function synthesizeNarration(
     rate: 0,
     onProgress: channel,
   });
-  await cache?.put(
-    cacheKey,
-    new Response(JSON.stringify(result), {
-      headers: {
-        "Content-Type": "application/json",
-        [CACHED_AT]: String(Date.now()),
-        [CACHED_VOICE]: voice,
-        [CACHED_LOCALE]: locale,
-      },
-    }),
-  );
-  return { blob: fromBase64(result.audioBase64), boundaries: result.boundaries ?? [] };
+  // Saved in the background: playing never waits for it.
+  void cache
+    ?.put(
+      cacheKey,
+      new Response(JSON.stringify(result), {
+        headers: {
+          "Content-Type": "application/json",
+          [CACHED_AT]: String(Date.now()),
+          [CACHED_VOICE]: voice,
+          [CACHED_LOCALE]: locale,
+        },
+      }),
+    )
+    .catch(() => undefined);
+  return {
+    blob: fromBase64(result.audioBase64),
+    boundaries: result.boundaries ?? [],
+  };
 }
 
 export async function cancelNarration(requestId: string): Promise<void> {

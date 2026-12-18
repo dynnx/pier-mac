@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MangaListing } from "@/lib/manga/directory";
 import { carriedPage, type SourceRow } from "@/lib/manga/source-match";
+import { failureOf, type SourceFailure } from "@/lib/manga/source-failure";
 import {
   defaultMode,
   looksLikeStrip,
@@ -25,6 +26,7 @@ import { recordMangaProgress, useReadMangaChapterIds } from "@/lib/manga-progres
 import { clearMangaReading, setMangaReading } from "@/lib/manga-reading-state";
 import { useProfiles } from "@/lib/profiles";
 import { SFX } from "@/lib/sfx";
+import { sourceFailureLine } from "@/views/manga/source-words";
 import { pushBpBack } from "../bp-back";
 import { useBpT } from "../bp-i18n";
 import { setBpFocus } from "../use-bp-focus";
@@ -56,7 +58,7 @@ export function BpMangaReader({
   rows,
   choiceFor,
   onSource,
-  describeSource,
+  labelSource,
   onClose,
 }: {
   listing: MangaListing;
@@ -65,7 +67,7 @@ export function BpMangaReader({
   rows: SourceRow[];
   choiceFor: (id: string) => BpMangaSourceChoice | null;
   onSource: (id: string) => void;
-  describeSource: (row: SourceRow) => string;
+  labelSource: (row: SourceRow) => string;
   onClose: () => void;
 }) {
   const t = useBpT();
@@ -78,7 +80,7 @@ export function BpMangaReader({
   const chapter = source.chapters[index];
   const [urls, setUrls] = useState<string[]>(NO_PAGES);
   const [page, setPage] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<SourceFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [sizes, setSizes] = useState<Map<number, PageSize>>(new Map());
   const [menu, setMenu] = useState(false);
@@ -130,7 +132,7 @@ export function BpMangaReader({
     asking.current = false;
     setUrls(NO_PAGES);
     setSizes(new Map());
-    setFailed(false);
+    setFailed(null);
     chapterPages(source.provider, chapter.id, attempt > 0)
       .then((list) => {
         if (stopped) return;
@@ -141,9 +143,9 @@ export function BpMangaReader({
         );
         setUrls(list);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (stopped) return;
-        setFailed(true);
+        setFailed(failureOf(error));
         setMenu(true);
       });
     return () => {
@@ -447,7 +449,7 @@ export function BpMangaReader({
         {urls.length === 0 ? (
           <div className="grid h-full place-items-center text-[clamp(14px,2vh,24px)] opacity-70">
             {failed
-              ? t("{name} didn't send this chapter.", { name: source.name })
+              ? sourceFailureLine(t, source.name, failed)
               : t("Opening {chapter}…", { chapter: chapter ? label(chapter) : "" })}
           </div>
         ) : mode === "strip" ? (
@@ -506,7 +508,7 @@ export function BpMangaReader({
         {toast && !menu && (
           <p
             role="status"
-            className="absolute bottom-[7vh] left-1/2 -translate-x-1/2 rounded-full bg-black/85 px-[clamp(18px,1.6vw,32px)] py-[clamp(9px,1.2vh,16px)] text-[clamp(14px,2vh,24px)] font-semibold text-white"
+            className="absolute bottom-[7vh] left-1/2 -translate-x-1/2 rounded-full bg-black/85 px-[clamp(18px,1.6vw,32px)] py-[clamp(9px,1.2vh,16px)] text-[clamp(14px,2vh,24px)] font-semibold text-white [[data-bp-studio]_&]:font-medium"
           >
             {toast}
           </p>
@@ -523,13 +525,13 @@ export function BpMangaReader({
           automatic={!picked}
           rtl={rtl}
           prefs={prefs}
-          failed={failed || (urls.length > 0 && !sizes.has(page))}
+          failed={!!failed || (urls.length > 0 && !sizes.has(page))}
           isPrivate={isPrivate}
           read={read}
           rows={rows}
           sourceId={source.id}
           label={label}
-          describeSource={describeSource}
+          labelSource={labelSource}
           onMode={() => pickLayout({ mode: nextPick(picked, automatic) })}
           onDirection={() => pickLayout({ direction: rtl ? "ltr" : "rtl" })}
           onPrefs={setBpMangaPrefs}

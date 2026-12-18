@@ -145,6 +145,7 @@ export function musicTrackSpeakerIssue(track: MusicTrack): string | null {
     track.playbackUrl?.startsWith("spotify:")
   )
     return "music.cast.spotify";
+  if (track.connectorId === "applemusic") return "music.cast.appleMusic";
   if (track.connectorId === "local" || track.id.startsWith("local:")) return "music.cast.local";
   return null;
 }

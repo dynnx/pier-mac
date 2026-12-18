@@ -3,6 +3,7 @@ import { Loader2 } from "../icons";
 import { Dropdown } from "@/components/dropdown";
 import { useT } from "@/lib/i18n";
 import type { KindAdapter, PluginView, SettingsField } from "@/lib/plugins";
+import { harborServer } from "@/lib/server/info";
 import { ModalButton, SettingGroup, SettingRow, SettingsModal } from "../kit";
 import { ToggleRow } from "../shared";
 import { errorText } from "./copy";
@@ -97,7 +98,11 @@ export function PluginSettingsModal({
       open
       onClose={onClose}
       title={plugin.name}
-      sub={t("Settings this plugin asked for. Stored on this computer only.")}
+      sub={t(
+        harborServer()
+          ? "Settings this plugin asked for. Stored only in this browser and on your Harbor server."
+          : "Settings this plugin asked for. Stored on this computer only.",
+      )}
       width={560}
       actions={
         <>

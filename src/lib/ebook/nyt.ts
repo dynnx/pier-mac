@@ -1,4 +1,4 @@
-import { safeFetch } from "@/lib/safe-fetch";
+import { bookFetch } from "./book-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
 export type NytBook = {
@@ -110,7 +110,7 @@ export async function refreshNytBestsellers(apiKey: string): Promise<NytSnapshot
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const res = await safeFetch(`${API}?api-key=${encodeURIComponent(key)}`);
+      const res = await bookFetch(`${API}?api-key=${encodeURIComponent(key)}`);
       if (!res.ok) return null;
       const json = (await res.json()) as {
         results?: { published_date?: string; lists?: RawList[] };

@@ -22,6 +22,7 @@ import { isTruncatedEnd } from "@/lib/player/playback-end";
 import { isLocalUrl } from "@/lib/player/local-url";
 import { clearOnePickerCache } from "@/lib/picker-cache";
 import { resolveViaDebrids } from "@/lib/streams/resolve";
+import { harborServer } from "@/lib/server/info";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import { buildTranscodedUrl, probeStremioServer } from "@/lib/stremio-server";
 import type { DebridStore } from "@/lib/debrid/types";
@@ -309,7 +310,11 @@ export function useAutoRetry(params: {
       )
         return;
       // An exact-file source never silently changes scope to another candidate.
-      if (src.streamRef?.selection?.scope === "file") {
+      if (
+        src.ownServer ||
+        src.streamRef?.selection?.scope === "file" ||
+        src.meta.id?.startsWith("vod:site:")
+      ) {
         autoRetriedRef.current = true;
         console.warn(`[player] exact-file source failed: ${reason}; not switching source`);
         setSourceError((prev) => prev ?? { status: 0, host: sourceHost(src), exhausted: true });
@@ -573,6 +578,8 @@ export function useAutoRetry(params: {
     }
     if (
       !proxyRetriedRef.current &&
+      // The server already fetches everything that plays there.
+      !harborServer() &&
       !isLocal &&
       !isP2pEngine &&
       /^https?:\/\//i.test(src.url) &&
@@ -760,7 +767,8 @@ export function useAutoRetry(params: {
       noVideoSinceRef.current = null;
       return;
     }
-    if (snap.status !== "playing") {
+    // An audiobook never has a picture.
+    if (src.ownServer || snap.status !== "playing") {
       noVideoSinceRef.current = null;
       return;
     }
@@ -790,6 +798,7 @@ export function useAutoRetry(params: {
     snap.videoHeight,
     triggerAutoRetry,
     src.url,
+    src.ownServer,
     isP2pEngine,
     engineFailure,
   ]);

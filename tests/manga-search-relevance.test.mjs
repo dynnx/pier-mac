@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import * as sourceFailure from "../src/lib/manga/source-failure.ts";
 
 function load(path, mocks = {}, storage = globalThis.localStorage) {
   const { outputText } = ts.transpileModule(
@@ -42,6 +43,7 @@ function apiHarness(providers) {
   return load("src/lib/manga/api.ts", {
     "./catalogue-title": { isCatalogueId: () => false },
     "./portable-title": {},
+    "./source-failure": sourceFailure,
     "@/lib/storage-recovery": {},
     "./sources": {
       activeMangaSourceId: () => "all",
@@ -235,6 +237,7 @@ function detailHarness(providers, storage = { length: 0, key: () => null, getIte
     {
       "./catalogue-title": { isCatalogueId: () => false },
       "./portable-title": { isPortableMangaId: () => false },
+      "./source-failure": sourceFailure,
       "@/lib/storage-recovery": {},
       "./sources": {
         activeMangaSourceId: () => "all",

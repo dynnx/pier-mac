@@ -18,6 +18,7 @@ import {
   TopTitlesCard,
   WrappedEmpty,
 } from "./wrapped/cards";
+import "./harbor-extras/studio-extras.css";
 
 export function WrappedView({ active }: { active: boolean }) {
   const t = useT();
@@ -76,7 +77,7 @@ export function WrappedView({ active }: { active: boolean }) {
     openMeta({ id: tt.id, type: tt.type, name: tt.title, poster: stats?.posters[tt.id] });
 
   return (
-    <main className="h-full w-full overflow-y-auto bg-canvas px-5 pb-28 pt-24 sm:px-8 lg:px-12 lg:pt-28">
+    <main className="studio-xt-top h-full w-full overflow-y-auto bg-canvas px-5 pb-28 pt-24 sm:px-8 lg:px-12 lg:pt-28">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-1.5">
           <button
@@ -87,7 +88,7 @@ export function WrappedView({ active }: { active: boolean }) {
             <ArrowLeft size={14} strokeWidth={2.4} />
             {t("My library")}
           </button>
-          <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+          <h1 className="studio-xt-title font-display text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
             {t("Stats")}
           </h1>
         </div>

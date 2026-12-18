@@ -1,3 +1,4 @@
+import { harborServer } from "@/lib/server/info";
 import {
   hdrBadge,
   qualityConfidence,
@@ -640,6 +641,10 @@ export function translatePickerError(t: Translate, error: PickerError): string {
         "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.",
       );
     case "direct-torrent-disabled":
+      if (harborServer())
+        return t(
+          "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.",
+        );
       return t(
         "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.",
       );

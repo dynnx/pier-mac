@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { SFX } from "@/lib/sfx";
+import { consumeBack } from "@/lib/back-intercept";
 import { isModalOverlayOpen, modalOverlayClose } from "@/lib/modal-overlay";
 import { stableCardNavigationRect } from "@/lib/poster-backdrop-expansion";
 import { navOwnsFocus } from "./keyboard-navigation/geometry";
@@ -69,6 +70,8 @@ const BACK_KEYS = new Set(["Escape", "Esc", "BrowserBack", "GoBack", "Back"]);
 
 const MODAL_SELECTOR = '[role="dialog"], [aria-modal="true"]';
 const CONTEXT_INPUT_SELECTOR = "[data-harbor-context-layer],[data-harbor-image-viewer]";
+/** An open AnchoredMenu. It closes before any dialog or page under it. */
+const POPOVER_SELECTOR = "[data-popover-menu]";
 const LOCAL_KEYBOARD_SELECTOR = [
   // Embedded surfaces handle their own keys; shadow DOM retargets events to their host.
   "[data-local-keyboard]",
@@ -1271,6 +1274,7 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
 
     const runBack = () => {
       SFX.close();
+      if (document.querySelector(POPOVER_SELECTOR) && consumeBack()) return true;
       if (closeTopFocusScope()) return true;
       const modal = getActiveModal(
         document.activeElement instanceof HTMLElement ? document.activeElement : null,
@@ -1319,6 +1323,14 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
           e.stopImmediatePropagation();
           dispatchTvNav("back", e.repeat);
         }
+        return;
+      }
+
+      if (isBackKey(e) && document.querySelector(POPOVER_SELECTOR)) {
+        // One press closes the menu only, so no other Escape listener may hear it.
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) runBack();
         return;
       }
 

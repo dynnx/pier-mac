@@ -25,7 +25,7 @@
 }
 .music-source-popover > header h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
 }
 .music-source-popover > header button {

@@ -1,3 +1,4 @@
+import { harborServer } from "@/lib/server/info";
 import { readActiveSettingsRaw } from "@/lib/settings/profile-store";
 import {
   DEFAULT_BUNDLED_PORT,
@@ -143,6 +144,7 @@ function fileName(f: RawFile): string {
 }
 
 export function localTorrentAllowed(): boolean {
+  if (harborServer()) return false;
   try {
     const raw = readActiveSettingsRaw();
     if (!raw) return true;

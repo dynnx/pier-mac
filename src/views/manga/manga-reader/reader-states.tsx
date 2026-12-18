@@ -1,36 +1,143 @@
 import { ChevronDown, ChevronRight, ChevronUp, Loader2, RefreshCw, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
+import type { MangaChapter } from "@/lib/manga/model";
+import { findOtherCopies, sourceOfChapter, type ChapterCopy } from "@/lib/manga/other-copies";
+import type { SourceFailure } from "@/lib/manga/source-failure";
+import { sourceFailureLine } from "../source-words";
 
 export function ReaderLoading() {
   const t = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3">
       <Loader2 className="h-8 w-8 animate-spin text-ink-subtle" />
-      <span className="text-[13px] text-ink-subtle">{t("Loading chapter...")}</span>
+      <span className="text-[15px] text-ink-subtle">{t("Loading chapter...")}</span>
     </div>
   );
 }
 
-export function ReaderFailed({ onRetry, onExit }: { onRetry: () => void; onExit: () => void }) {
+/**
+ * A chapter that won't load, or is taking long: what is wrong, and the same chapter from
+ * the other sources that have it.
+ */
+export function ReaderFailed({
+  manga,
+  chapter,
+  why,
+  waiting = false,
+  onRetry,
+  onExit,
+  onPickCopy,
+}: {
+  manga: { id: string; title: string };
+  chapter: MangaChapter;
+  why?: SourceFailure;
+  /** Still loading; it may yet open by itself. */
+  waiting?: boolean;
+  onRetry: () => void;
+  onExit: () => void;
+  /** Opens another source's copy. False where that one gave no pages either. */
+  onPickCopy?: (copy: ChapterCopy) => Promise<boolean>;
+}) {
   const t = useT();
+  const [copies, setCopies] = useState<ChapterCopy[]>([]);
+  const [looking, setLooking] = useState(!!onPickCopy);
+  const [opening, setOpening] = useState("");
+  const [dead, setDead] = useState<string[]>([]);
+  const offered = !!onPickCopy;
+  const { id, title } = manga;
+
+  useEffect(() => {
+    if (!offered) return;
+    let alive = true;
+    setCopies([]);
+    setDead([]);
+    setLooking(true);
+    findOtherCopies({ id, title }, chapter, (copy) => {
+      if (alive) setCopies((prev) => [...prev, copy]);
+    })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setLooking(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [offered, id, title, chapter]);
+
+  const source = sourceOfChapter(chapter.id);
+  const open = async (copy: ChapterCopy) => {
+    if (!onPickCopy || opening) return;
+    setOpening(copy.sourceId);
+    const opened = await onPickCopy(copy).catch(() => false);
+    if (!opened) {
+      setDead((prev) => [...prev, copy.sourceId]);
+      setOpening("");
+    }
+  };
+  const button =
+    "flex items-center gap-2 rounded-xl border border-edge px-5 py-2.5 text-[15px] font-medium text-ink transition-colors enabled:hover:bg-elevated disabled:opacity-50";
+
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5">
-      <p className="text-ink-muted">{t("This chapter could not be loaded from this source.")}</p>
-      <div className="flex gap-3">
-        <button
-          onClick={onRetry}
-          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-canvas"
-        >
-          <RefreshCw className="h-4 w-4" />
-          {t("Retry")}
-        </button>
-        <button
-          onClick={onExit}
-          className="rounded-xl border border-edge px-5 py-2.5 text-sm font-medium text-ink hover:bg-elevated"
-        >
+    <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
+      <p className="text-[17px] leading-relaxed text-ink">
+        {source
+          ? sourceFailureLine(t, source.name, waiting ? "slow" : why)
+          : t("This chapter could not be loaded from this source.")}
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        {waiting ? (
+          <Loader2 className="my-2 h-6 w-6 animate-spin text-ink-subtle motion-reduce:animate-none" />
+        ) : (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[15px] font-semibold text-canvas"
+          >
+            <RefreshCw className="h-4 w-4" />
+            {t("Try again")}
+          </button>
+        )}
+        <button type="button" onClick={onExit} className={button}>
           {t("Back")}
         </button>
       </div>
+      {offered && (
+        <div aria-live="polite" className="flex flex-col items-center gap-3">
+          <p className="text-[15px] text-ink-muted">
+            {copies.length > 0
+              ? t("Read this chapter from another source:")
+              : looking
+                ? t("Looking for this chapter in your other sources…")
+                : t("None of your other sources has this chapter.")}
+          </p>
+          {copies.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {copies.map((copy) => (
+                <button
+                  key={copy.sourceId}
+                  type="button"
+                  disabled={!!opening || dead.includes(copy.sourceId)}
+                  onClick={() => void open(copy)}
+                  className={button}
+                >
+                  {opening === copy.sourceId && (
+                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                  )}
+                  {copy.name}
+                </button>
+              ))}
+            </div>
+          )}
+          {copies
+            .filter((copy) => dead.includes(copy.sourceId))
+            .map((copy) => (
+              <p key={copy.sourceId} className="text-[15px] text-ink-muted">
+                {sourceFailureLine(t, copy.name, "empty")}
+              </p>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

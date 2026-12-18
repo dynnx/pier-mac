@@ -16,8 +16,22 @@ import { FeedRow, NotificationDetail, RequestRow } from "./notification-rows";
 import { useOptionalGameAccess } from "@/views/games/game-access";
 import { sourceAlertGame } from "@/lib/games/source-alerts";
 import { NotificationPreferences } from "./notification-preferences";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioNotificationCenter } from "./studio-notification-center";
 
-export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {}) {
+export function NotificationCenter({
+  trigger = true,
+  besideRail,
+}: { trigger?: boolean; besideRail?: boolean } = {}) {
+  const studio = useIsStudio();
+  return studio ? (
+    <StudioNotificationCenter trigger={trigger} besideRail={besideRail} />
+  ) : (
+    <ClassicNotificationCenter trigger={trigger} />
+  );
+}
+
+function ClassicNotificationCenter({ trigger }: { trigger: boolean }) {
   const nc = useNotificationCenter();
   const games = useOptionalGameAccess();
   const t = useT();

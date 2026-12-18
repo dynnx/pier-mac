@@ -1,5 +1,13 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
+import { pushBackHandler } from "@/lib/back-intercept";
 
 const GAP = 6;
 const EDGE = 8;
@@ -34,6 +42,20 @@ export function AnchoredMenu({
     up: boolean;
   } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Escape and Back reach the app's own key handler first. Being on its list lets this menu close
+  // before the page or dialog under it reacts.
+  useEffect(() => {
+    if (!open) return;
+    return pushBackHandler(() => {
+      const hadFocus = menuRef.current?.contains(document.activeElement);
+      close.current();
+      if (hadFocus) anchorRef.current?.focus();
+      return true;
+    });
+  }, [open, anchorRef]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -127,6 +149,7 @@ export function AnchoredMenu({
       {backdrop && <div className="fixed inset-0 z-[300]" onMouseDown={onClose} />}
       <div
         ref={menuRef}
+        data-popover-menu
         data-anchored-up={pos?.up || undefined}
         className={`fixed z-[310] flex flex-col ${fitContent ? "overflow-y-auto" : ""}`}
         style={{

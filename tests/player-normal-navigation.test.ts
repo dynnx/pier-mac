@@ -84,6 +84,7 @@ function harness() {
       exitWindowFullscreenOnPlayerClose: async () => calls.push("fullscreen"),
     },
     "../player-utils": { MAX_AUTORETRY_ATTEMPTS: 3 },
+    "./start-page": { startPageOf: () => "home" },
     "@/lib/theme-auth": { authToken: () => null, currentAuthor: () => null },
     "@/lib/active-profile-id": { isNuvioProviderActive: () => false },
     "@/lib/settings": {

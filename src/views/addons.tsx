@@ -5,6 +5,7 @@ import { HarborLoader } from "@/components/harbor-loader";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useSessionState } from "@/lib/session-state";
 import { useSettings } from "@/lib/settings";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useT } from "@/lib/i18n";
 import { AddonsMosaicBackdrop } from "@/components/addons-mosaic-backdrop";
 import { useAddonsCatalog, type ResolvedAddon } from "@/lib/addons-store/store";
@@ -38,6 +39,7 @@ import { DiscoverPane } from "./addons/discover-pane";
 import { ScrollToTop } from "./addons/scroll-to-top";
 import { InstalledPane } from "./addons/installed-pane";
 import { SearchBar } from "./addons/search-bar";
+import { StudioAddons } from "./addons/studio/studio-addons";
 import { Toaster } from "./addons/toaster";
 
 export { requestAddonsTab } from "./addons/addons-types";
@@ -60,8 +62,18 @@ const BROWSE_MODES: Array<{
   Icon: typeof Star;
 }> = [
   { id: "top", label: "Top rated", sub: "By community stars", Icon: Star },
-  { id: "rising", label: "Top rising", sub: "Most starred in 24 hours", Icon: TrendingUp },
-  { id: "new", label: "Just added", sub: "Freshest on stremio-addons.net", Icon: Sparkles },
+  {
+    id: "rising",
+    label: "Top rising",
+    sub: "Most starred in 24 hours",
+    Icon: TrendingUp,
+  },
+  {
+    id: "new",
+    label: "Just added",
+    sub: "Freshest on stremio-addons.net",
+    Icon: Sparkles,
+  },
 ];
 
 void Library;
@@ -74,7 +86,11 @@ export function AddonsView({ active = true }: { active?: boolean }) {
     settings.showAdultAddons,
   );
   const { addonDetailId, openAddonDetail, goBack } = useView();
-  const [tab, setTab] = useState<Tab>(() => consumeAddonsTab() ?? "discover");
+  const studio = useIsStudio();
+  // Studio opens on what you have. Its "Find more" is the two other tabs in one.
+  const [tab, setTab] = useState<Tab>(
+    () => consumeAddonsTab() ?? (studio ? "installed" : "discover"),
+  );
 
   useEffect(() => {
     void prefetchTopAddonLogos();
@@ -125,7 +141,12 @@ export function AddonsView({ active = true }: { active?: boolean }) {
     | { kind: "install"; url: string }
     | {
         kind: "manage";
-        existing: { id: string; name: string; logo?: string | null; transportUrl: string };
+        existing: {
+          id: string;
+          name: string;
+          logo?: string | null;
+          transportUrl: string;
+        };
       }
     | null
   >(null);
@@ -295,14 +316,113 @@ export function AddonsView({ active = true }: { active?: boolean }) {
     );
   }
 
+  const onManage = (r: ResolvedAddon) => {
+    const id = r.manifest?.id ?? r.curated?.id;
+    if (!id) return;
+    setInstallModal({
+      kind: "manage",
+      existing: {
+        id,
+        name: r.manifest?.name ?? id,
+        logo: r.manifest?.logo ?? null,
+        transportUrl: r.transportUrl,
+      },
+    });
+  };
+
+  const ageGate = (
+    <AgeGateModal
+      open={ageGateOpen}
+      onClose={() => setAgeGateOpen(false)}
+      onPass={() => update({ showAdultAddons: true })}
+    />
+  );
+  const overlays = (
+    <>
+      <Toaster toast={toast} />
+      {installModal && (
+        <AddonInstallModal
+          mode={installModal}
+          onClose={() => setInstallModal(null)}
+          onInstall={async (rawUrl, opts) => {
+            try {
+              const result = await installFromUrl(rawUrl, opts);
+              refetch();
+              showToast(
+                "ok",
+                result.replaced
+                  ? t("Updated")
+                  : result.syncedToStremio
+                    ? t("Installed")
+                    : t("Installed locally"),
+                {
+                  id: result.addon.manifest.id,
+                  name: result.addon.manifest.name,
+                  logo: result.addon.manifest.logo ?? null,
+                },
+              );
+              return { replaced: result.replaced, addon: result.addon };
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : t("Install failed.");
+              showToast("error", msg);
+              return null;
+            }
+          }}
+        />
+      )}
+      {reorderOpen && (
+        <OrganizeAddonsPage
+          authKey={authKey}
+          onClose={() => setReorderOpen(false)}
+          onSaved={(scope) => {
+            setReorderOpen(false);
+            window.dispatchEvent(
+              new CustomEvent("harbor:addons-changed", {
+                detail: { reordered: true },
+              }),
+            );
+            showToast(
+              "ok",
+              scope === "cloud"
+                ? t("Addon order synced to your Stremio account")
+                : t("Addon order saved on this device"),
+            );
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (studio)
+    return (
+      <main data-tv-chrome-offset className="relative flex h-full flex-col overflow-hidden">
+        {ageGate}
+        <StudioAddons
+          scrollRef={scrollRef}
+          tab={tab}
+          onTab={setTab}
+          query={query}
+          onQuery={setQuery}
+          installed={installed}
+          installedIds={installedIds}
+          authKey={authKey}
+          onOpen={openAddonDetail}
+          onUninstall={onUninstall}
+          onManage={onManage}
+          onReorder={() => setReorderOpen(true)}
+          onAskAge={() => setAgeGateOpen(true)}
+          onAddStremio={(url) => setInstallModal({ kind: "install", url })}
+          onRefetch={refetch}
+          showToast={showToast}
+        />
+        {overlays}
+      </main>
+    );
+
   return (
     <main data-tv-chrome-offset className="relative flex h-full flex-col overflow-hidden">
       {tab === "discover" && <AddonsMosaicBackdrop />}
-      <AgeGateModal
-        open={ageGateOpen}
-        onClose={() => setAgeGateOpen(false)}
-        onPass={() => update({ showAdultAddons: true })}
-      />
+      {ageGate}
       <header className="shrink-0 px-12 pt-20 pb-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <nav className="flex flex-wrap items-center gap-1">
@@ -519,71 +639,11 @@ export function AddonsView({ active = true }: { active?: boolean }) {
             onOpen={openAddonDetail}
             onUninstall={onUninstall}
             onReorder={() => setReorderOpen(true)}
-            onManage={(r) => {
-              const id = r.manifest?.id ?? r.curated?.id;
-              if (!id) return;
-              setInstallModal({
-                kind: "manage",
-                existing: {
-                  id,
-                  name: r.manifest?.name ?? id,
-                  logo: r.manifest?.logo ?? null,
-                  transportUrl: r.transportUrl,
-                },
-              });
-            }}
+            onManage={onManage}
           />
         )}
       </div>
-      <Toaster toast={toast} />
-      {installModal && (
-        <AddonInstallModal
-          mode={installModal}
-          onClose={() => setInstallModal(null)}
-          onInstall={async (rawUrl, opts) => {
-            try {
-              const result = await installFromUrl(rawUrl, opts);
-              refetch();
-              showToast(
-                "ok",
-                result.replaced
-                  ? t("Updated")
-                  : result.syncedToStremio
-                    ? t("Installed")
-                    : t("Installed locally"),
-                {
-                  id: result.addon.manifest.id,
-                  name: result.addon.manifest.name,
-                  logo: result.addon.manifest.logo ?? null,
-                },
-              );
-              return { replaced: result.replaced, addon: result.addon };
-            } catch (e) {
-              const msg = e instanceof Error ? e.message : t("Install failed.");
-              showToast("error", msg);
-              return null;
-            }
-          }}
-        />
-      )}
-      {reorderOpen && (
-        <OrganizeAddonsPage
-          authKey={authKey}
-          onClose={() => setReorderOpen(false)}
-          onSaved={(scope) => {
-            setReorderOpen(false);
-            window.dispatchEvent(
-              new CustomEvent("harbor:addons-changed", { detail: { reordered: true } }),
-            );
-            showToast(
-              "ok",
-              scope === "cloud"
-                ? t("Addon order synced to your Stremio account")
-                : t("Addon order saved on this device"),
-            );
-          }}
-        />
-      )}
+      {overlays}
     </main>
   );
 }
@@ -628,8 +688,7 @@ function RemoteOrLocalDetail({
         const manifest =
           (carried.manifest as ResolvedAddon["manifest"] | null) ??
           ((await fetchManifestAt(carried.manifestUrl).catch(() => null)) as
-            | ResolvedAddon["manifest"]
-            | null);
+            ResolvedAddon["manifest"] | null);
         if (cancelled) return;
         if (manifest) {
           setRemote({
@@ -675,7 +734,11 @@ function RemoteOrLocalDetail({
 
   const resolved = local ?? remote;
   const recs = useMemo(() => {
-    if (!resolved) return { related: [] as ResolvedAddon[], recommended: [] as ResolvedAddon[] };
+    if (!resolved)
+      return {
+        related: [] as ResolvedAddon[],
+        recommended: [] as ResolvedAddon[],
+      };
     const related = relatedAddons(resolved, allAddons, 8);
     const exclude = new Set(related.map((r) => r.manifest?.id ?? r.curated?.id ?? r.transportUrl));
     exclude.add(addonDetailId);

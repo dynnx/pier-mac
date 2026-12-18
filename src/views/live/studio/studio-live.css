@@ -1,0 +1,56 @@
+/* Studio look: Live TV. Only applies while the Studio layout is on. */
+
+[data-theme-layout="studio"] .studio-live-hscroll {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+[data-theme-layout="studio"] .studio-live-hscroll::-webkit-scrollbar {
+  display: none;
+}
+[data-theme-layout="studio"] .studio-live-hscroll > * {
+  scroll-snap-align: start;
+}
+
+/* While a stream plays in the corner, Live TV keeps a column free on the right for it. */
+[data-theme-layout="studio"] [data-studio-live][data-pip] .studio-live-page-pad {
+  padding-inline-end: calc(360px + 48px);
+  transition: padding 320ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* The corner player in the Studio look (opacity only, so the native video cut-out stays put): video on top, title and controls below it, docked
+   top-right next to the Live TV title until the user drags it somewhere else. */
+[data-theme-layout="studio"] .sports-player-dock {
+  border-radius: 12px;
+  outline-color: rgb(255 255 255 / 0.08);
+  box-shadow: var(--studio-shadow-pop, 0 14px 46px #0009);
+}
+:root[data-theme-layout="studio"][data-studio-live-pip] .sports-player-dock:not([style*="left"]) {
+  top: calc(var(--studio-bar-h, 44px) + 52px);
+  right: 24px;
+  bottom: auto;
+  width: 360px;
+  height: calc(360px * 0.5625 + 104px);
+  animation: studio-live-pip-in 320ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+:root[data-theme-layout="studio"][data-studio-live-pip]
+  .sports-player-dock[data-audio-only="true"]:not([style*="left"]) {
+  height: 104px;
+}
+
+@keyframes studio-live-pip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme-layout="studio"] [data-studio-live][data-pip] .studio-live-page-pad {
+    transition: none;
+  }
+  :root[data-theme-layout="studio"][data-studio-live-pip] .sports-player-dock:not([style*="left"]) {
+    animation: none;
+  }
+}

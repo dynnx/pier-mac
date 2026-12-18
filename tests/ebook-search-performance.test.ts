@@ -63,7 +63,7 @@ test("remote deadline stops waiting for an unresponsive provider", async () => {
       providerSignal = signal;
       return new Promise<string>(() => {});
     }, 10),
-    /timed out/,
+    /Took too long/,
   );
   assert.equal(providerSignal?.aborted, true);
 });

@@ -2,6 +2,7 @@ import { FINAL_URL_HEADER, safeFetch, safeFetchBase64, safeFetchBytes } from "@/
 import { isBlockedUrl } from "@/lib/privacy/blocklist";
 import { SUBTITLE_PUBLIC_NETWORK_HEADER } from "@/lib/subtitles/provider-url";
 import { sameSiteHost } from "@/lib/same-site-host";
+import { harborServer } from "@/lib/server/info";
 import type { PluginGrpcOpts, PluginGrpcResult, PluginHttpOpts, PluginHttpResult } from "./types";
 
 export type PluginHttpPolicy = {
@@ -12,6 +13,8 @@ export type PluginHttpPolicy = {
 };
 
 const MAX_BYTES = 8 * 1024 * 1024;
+// The most a policy can ask for.
+const MAX_POLICY_BYTES = 16 * 1024 * 1024;
 const DEFAULT_TIMEOUT = 20_000;
 const MAX_TIMEOUT = 120_000;
 // A Cloudflare solve is user-interactive. Text calls must outlive the solver window
@@ -189,10 +192,10 @@ function pickHeaders(h: Headers): Record<string, string> {
   return out;
 }
 
-async function readCapped(res: Response): Promise<Uint8Array> {
+async function readCapped(res: Response, limit = MAX_BYTES): Promise<Uint8Array> {
   const buf = await res.arrayBuffer();
   const arr = new Uint8Array(buf);
-  return arr.byteLength > MAX_BYTES ? arr.subarray(0, MAX_BYTES) : arr;
+  return arr.byteLength > limit ? arr.subarray(0, limit) : arr;
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -252,6 +255,7 @@ export async function runPluginHttp(
   policy?: PluginHttpPolicy,
 ): Promise<PluginHttpResult> {
   const target = assertSafeUrl(url);
+  const limit = Math.min(policy?.maxBytes ?? MAX_BYTES, MAX_POLICY_BYTES);
   const method = (opts.method || "GET").toUpperCase();
   const requested = Math.min(Math.max(opts.timeoutMs || DEFAULT_TIMEOUT, 1_000), MAX_TIMEOUT);
   const timeout =
@@ -278,12 +282,24 @@ export async function runPluginHttp(
     signal: AbortSignal.timeout(timeout),
   };
   if (typeof opts.body === "string" && method !== "GET" && method !== "HEAD") init.body = opts.body;
+  const server = harborServer()?.addonFetch;
+  if (server) {
+    // Nobody can solve a site's check on the server, so there is no reason to wait for one.
+    const r = await server({ ...init, url: target, headers, signal: null, timeoutMs: requested, limit });
+    return {
+      status: r.status,
+      ok: r.ok,
+      headers: pickHeaderRecord(r.headers),
+      body: opts.responseType === "base64" ? toBase64(r.bytes) : new TextDecoder().decode(r.bytes),
+      url: r.url,
+    };
+  }
   if (opts.responseType === "base64" && policy?.publicOnly) {
     const raw = safeFetchBase64(
       target,
       { ...init, headers: { ...headers, [SUBTITLE_PUBLIC_NETWORK_HEADER]: "1" } },
       timeout,
-      Math.min(policy.maxBytes ?? MAX_BYTES, MAX_BYTES),
+      limit,
     );
     if (raw) {
       const r = await raw;
@@ -301,12 +317,12 @@ export async function runPluginHttp(
         target,
         { ...init, headers: { ...headers, [SUBTITLE_PUBLIC_NETWORK_HEADER]: "1" } },
         timeout,
-        Math.min(policy.maxBytes ?? MAX_BYTES, MAX_BYTES),
+        limit,
       )
     : policy?.background
-      ? await safeFetchBytes(target, init, timeout, MAX_BYTES)
+      ? await safeFetchBytes(target, init, timeout, limit)
       : await safeFetch(target, init);
-  const bytes = await readCapped(res);
+  const bytes = await readCapped(res, limit);
   const body = opts.responseType === "base64" ? toBase64(bytes) : new TextDecoder().decode(bytes);
   const finalUrl = res.headers.get(FINAL_URL_HEADER) ?? undefined;
   return { status: res.status, ok: res.ok, headers: pickHeaders(res.headers), body, url: finalUrl };
@@ -339,7 +355,19 @@ export async function runPluginGrpc(
     headers["grpc-timeout"] = `${timeout}m`;
   if (mode === "grpc") headers.te = "trailers";
   else headers["x-grpc-web"] = "1";
-  const response = await safeFetchBytes(
+  const server = harborServer()?.addonFetch;
+  if (server && mode === "grpc")
+    throw new Error("This source needs HTTP/2, which Harbor in a browser does not have.");
+  const response = server
+    ? await server({
+        url: target,
+        method: "POST",
+        headers,
+        body: frame,
+        timeoutMs: timeout,
+        limit: MAX_BYTES,
+      }).then((r) => new Response(r.bytes, { status: r.status, headers: pickHeaderRecord(r.headers) }))
+    : await safeFetchBytes(
     target,
     {
       method: "POST",

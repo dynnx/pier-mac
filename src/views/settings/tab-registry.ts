@@ -1,3 +1,4 @@
+import { offOnServer } from "@/lib/server/info";
 import anilistLogo from "@/assets/anilist.png";
 import malLogo from "@/assets/mal.png";
 import simklLogo from "@/assets/simkl.png";
@@ -73,6 +74,7 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
   plugins: [
     { id: "plugins", label: "Plugins", icon: "Puzzle" },
     { id: "repositories", label: "Repositories", icon: "Package" },
+    { id: "video-sites", label: "Video sites", icon: "Tv" },
   ],
   library: [
     { id: "home", label: "Home", icon: "House" },
@@ -144,5 +146,5 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
 };
 
 export function tabsFor(section: SectionId): TabEntry[] {
-  return SECTION_TABS[section] ?? [];
+  return (SECTION_TABS[section] ?? []).filter((tab) => !offOnServer(`${section}.${tab.id}`));
 }

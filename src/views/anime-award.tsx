@@ -13,6 +13,7 @@ import { resolveAwardIcon, useAwardPacks } from "@/lib/award-icons";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import "./harbor-extras/studio-extras.css";
 
 const SOURCE_TINTS: Record<AwardSourceId, string> = {
   crunchyroll: "#f47521",
@@ -135,7 +136,7 @@ function Banner({
           background: `radial-gradient(ellipse 80% 60% at 20% 0%, ${tint}22 0%, transparent 60%), radial-gradient(ellipse 70% 50% at 80% 100%, ${tint}14 0%, transparent 65%), var(--color-canvas)`,
         }}
       />
-      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-6 px-12 pb-12 pt-32 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-6 px-12 pb-12 pt-32 lg:flex-row lg:items-end lg:justify-between studio-xt-top">
         <div className="flex max-w-[640px] flex-col gap-3">
           <span
             className="flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.22em]"
@@ -145,7 +146,7 @@ function Banner({
             {t("Anime award")}
           </span>
           <h1
-            className="font-display text-[52px] font-medium leading-[0.98] tracking-tight text-ink"
+            className="studio-xt-display font-display text-[52px] font-medium leading-[0.98] tracking-tight text-ink"
             style={{ textWrap: "balance" }}
           >
             {data.meta.name}

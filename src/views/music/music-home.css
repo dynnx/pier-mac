@@ -20,7 +20,7 @@
 }
 .music-home-eyebrow {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
 }
 .music-home-feature h2 {
@@ -59,7 +59,7 @@
   border-radius: 6px;
   background: var(--color-ink);
   color: var(--color-canvas);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 700;
 }
 .music-home-text {
@@ -67,7 +67,7 @@
   align-items: center;
   gap: 8px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-home-feature {
   position: relative;
@@ -151,7 +151,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-feature-selector small {
   color: var(--color-ink-muted);
@@ -179,7 +179,7 @@
   display: block;
   overflow: hidden;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   line-height: 16px;
   text-align: start;
   text-overflow: ellipsis;
@@ -214,7 +214,7 @@
 }
 .music-home-local p {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-home-local > button {
@@ -225,7 +225,7 @@
   background: var(--color-elevated);
   border-radius: 6px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   white-space: nowrap;
 }
 .music-home-local > button:hover {
@@ -583,7 +583,7 @@
 }
 .music-quick-copy .music-quick-artist {
   display: block;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
   margin-top: 3px;
 }
@@ -624,12 +624,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-quick-grid small {
   color: var(--color-ink-muted);
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 @media (max-width: 850px) {
   .music-quick-grid {
@@ -669,7 +669,7 @@
 }
 .music-genre-section > header span {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-genres button {
   position: relative;

@@ -19,6 +19,8 @@ import { useSettings } from "@/lib/settings";
 import { setExternalCwSources } from "@/lib/feed/external-cw";
 import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
 import { useT } from "@/lib/i18n";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { isRowHidden, toggleRowHidden } from "@/lib/home-customization";
 import { setEpisodeNotice, useEpisodeNotice } from "@/lib/episode-notices";
 import { Dropdown, type DropdownOption } from "@/components/dropdown";
 import { ROW_DESC, ROW_TITLE, Section, Segmented, ToggleRow } from "../shared";
@@ -34,6 +36,8 @@ export function HomeTab() {
   const { settings, update } = useSettings();
   const t = useT();
   const isNuvio = settings.accountProvider === "nuvio";
+  const studio = useIsStudio();
+  const newEpisodesHidden = isRowHidden(settings.homeRows, "new-episodes");
   return (
     <>
       <Section
@@ -150,14 +154,25 @@ export function HomeTab() {
         </SettingGroup>
 
         <SettingGroup label={t("Rows")}>
-          <ToggleRow
-            label={t("New Episodes row")}
-            sub={t(
-              "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.",
-            )}
-            value={settings.homeNewEpisodes}
-            onChange={(v) => update({ homeNewEpisodes: v })}
-          />
+          {studio ? (
+            <OwnRowToggles />
+          ) : (
+            <ToggleRow
+              label={t("New Episodes row")}
+              sub={t(
+                "Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.",
+              )}
+              value={settings.homeNewEpisodes && !newEpisodesHidden}
+              onChange={(v) =>
+                update({
+                  homeNewEpisodes: v,
+                  ...(v && newEpisodesHidden
+                    ? { homeRows: toggleRowHidden(settings.homeRows, "new-episodes") }
+                    : {}),
+                })
+              }
+            />
+          )}
           <EpisodeNoticeRow />
           <ToggleRow
             label={t("Show every addon row")}
@@ -237,6 +252,12 @@ export function HomeTab() {
             )}
             value={settings.cwPlayUnreleased}
             onChange={(v) => update({ cwPlayUnreleased: v })}
+          />
+          <ToggleRow
+            label={t("studioHome.liveInContinue")}
+            sub={t("studioHome.liveInContinueHint")}
+            value={settings.cwLiveTv}
+            onChange={(v) => update({ cwLiveTv: v })}
           />
           <ToggleRow
             label={t("Keep anime in the Anime room only")}
@@ -602,6 +623,26 @@ function ClearSnapshotsButton() {
       </button>
     </SettingRow>
   );
+}
+
+/** Harbor's own rows under Continue Watching. The same switches as in "Customize home". */
+function OwnRowToggles() {
+  const { settings, update } = useSettings();
+  const t = useT();
+  const rows = [
+    { key: "home-manga", label: t("Continue Reading"), sub: t("studioHome.readingCaption") },
+    { key: "new-episodes", label: t("New Releases"), sub: t("studioHome.newEpisodesCaption") },
+    { key: "coming-up", label: t("Coming Up"), sub: t("studioHome.comingUpCaption") },
+  ];
+  return rows.map((row) => (
+    <ToggleRow
+      key={row.key}
+      label={row.label}
+      sub={row.sub}
+      value={!isRowHidden(settings.homeRows, row.key)}
+      onChange={() => update({ homeRows: toggleRowHidden(settings.homeRows, row.key) })}
+    />
+  ));
 }
 
 function EpisodeNoticeRow() {

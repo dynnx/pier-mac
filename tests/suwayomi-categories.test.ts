@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
 import ts from "typescript";
+import * as sourceFailure from "../src/lib/manga/source-failure.ts";
 
 function load(path: string, mocks: Record<string, unknown>) {
   const source = readFileSync(new URL(`../src/lib/manga/${path}.ts`, import.meta.url), "utf8");
@@ -180,6 +181,7 @@ test("aggregate categories remain owned by their server, including duplicate cat
   };
   const { aggregateProvider, withProviderTag } = load("sources/aggregate", {
     "@/lib/manga/sources": { aggregateSubProviders: () => [first, second, unrelated] },
+    "@/lib/manga/source-failure": sourceFailure,
   });
   const tags = await aggregateProvider.tags();
   assert.ok(tags.some((tag: any) => tag.id === "first::category:0"));

@@ -23,7 +23,7 @@
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-muted);
 }
 .music-recording-credits > div {
@@ -45,12 +45,12 @@
   background: var(--color-elevated);
 }
 .music-recording-credits strong {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 550;
 }
 .music-recording-credits small {
   display: block;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
   margin-top: 4px;
 }

@@ -17,7 +17,7 @@
   padding-inline: 10px;
   border-radius: 6px;
   text-align: start;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink);
 }
 .music-artist-menu button:hover:not(:disabled),

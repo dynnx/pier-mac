@@ -1,0 +1,335 @@
+/* Studio album, artist and playlist pages. Scoped to [data-studio] so the classic page is
+   untouched. The hero has no card: the art sits straight on the canvas, the title is large, and
+   the About card stands on the right. */
+.music-detail-page[data-studio] {
+  gap: 20px;
+  animation: studio-detail-enter var(--studio-dur-page, 260ms) var(--studio-ease, ease-out) both;
+}
+.music-detail-page[data-studio] .music-detail-hero {
+  align-items: flex-end;
+  gap: 28px;
+  min-height: 0;
+  /* No card: art, title and buttons sit straight on the page, lined up with the tracklist. */
+  padding: 8px 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.music-detail-page[data-studio] .music-detail-art {
+  width: clamp(160px, 22cqi, 232px);
+  height: clamp(160px, 22cqi, 232px);
+  border-radius: 12px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  animation: studio-detail-art 420ms var(--studio-ease, ease-out) both;
+}
+.music-detail-page[data-studio][data-kind="artist"] .music-detail-art {
+  border-radius: 50%;
+}
+.music-detail-page[data-studio] .music-detail-title {
+  flex: 1 1 auto;
+}
+.studio-detail-kind {
+  margin: 6px 0 0;
+  font-size: var(--studio-text-body);
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+.music-detail-page[data-studio] .music-detail-title h1 {
+  font-size: clamp(28px, 4.2cqi, 44px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.music-detail-page[data-studio] .music-detail-meta {
+  margin-block-start: 4px;
+  font-size: var(--studio-text-body);
+}
+.music-detail-page[data-studio]
+  .music-detail-meta
+  > span:first-of-type:not(.music-detail-explicit) {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.music-detail-page[data-studio] .music-detail-hero-actions {
+  margin-block-start: 20px;
+}
+
+/* Album body: tab content on the left, the About card in a column on the right. */
+.studio-album-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  gap: 40px;
+}
+.studio-album-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Release facts beside the songs, straight on the page. */
+.studio-album-about {
+  flex: none;
+  padding-top: 2px;
+  animation: studio-fade-up var(--studio-dur-slow, 320ms) var(--studio-ease, ease-out) 80ms both;
+}
+.studio-album-about dl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+/* Grey label on the left, white value on the right, hairlines between rows. */
+.studio-album-about dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  font-size: var(--studio-text-body);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-edge) 60%, transparent);
+}
+.studio-album-about dl > div:last-child {
+  border-bottom: 0;
+}
+.studio-album-about dt {
+  flex: none;
+  color: var(--color-ink-subtle);
+}
+.studio-album-about dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: end;
+  color: var(--color-ink);
+}
+.studio-album-about dd button,
+.studio-album-about-source {
+  color: inherit;
+  text-align: end;
+  text-underline-offset: 3px;
+}
+.studio-album-about dd button:hover,
+.studio-album-about-source:hover {
+  text-decoration: underline;
+}
+.studio-album-about-genres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+}
+.studio-album-about-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Narrow pages stack the About card under the tab content instead of hiding it. */
+@container (max-width: 980px) {
+  .studio-album-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tabs and the Credits list. */
+.studio-detail-tabs {
+  margin-block: -4px -8px;
+}
+.studio-album-credits {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: studio-fade-up var(--studio-dur-base, 220ms) var(--studio-ease, ease-out) both;
+}
+.studio-album-credits h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.studio-album-credits ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-album-credits button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: start;
+  transition: background-color var(--studio-dur-fast, 150ms) ease;
+}
+.studio-album-credits button:hover {
+  background: var(--studio-hover, rgba(255, 255, 255, 0.06));
+}
+.studio-album-credit-avatar {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--studio-night-raised);
+  font-size: var(--studio-text-body);
+  font-weight: 650;
+  color: var(--color-ink-muted);
+}
+.studio-album-credits strong {
+  overflow: hidden;
+  font-size: var(--studio-text-body);
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.studio-album-credits button > span:last-child:not(.studio-album-credit-avatar) {
+  font-size: var(--studio-text-meta);
+  color: var(--color-ink-subtle);
+}
+.studio-album-empty {
+  padding: 32px 0;
+  color: var(--color-ink-muted);
+}
+
+/* Artist section chips become text pills, the toolbar loses its rule. */
+.music-detail-page[data-studio] .music-detail-chips > button {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: var(--studio-text-body);
+  font-weight: 550;
+  transition:
+    background-color var(--studio-dur-fast, 150ms) ease,
+    color var(--studio-dur-fast, 150ms) ease;
+}
+.music-detail-page[data-studio] .music-detail-chips > button svg {
+  display: none;
+}
+.music-detail-page[data-studio] .music-detail-chips > button[aria-pressed="false"] {
+  background: transparent;
+}
+.music-detail-page[data-studio] .music-detail-chips > button[aria-pressed="true"] {
+  background: var(--studio-active, rgba(255, 255, 255, 0.1));
+  color: var(--color-ink);
+}
+.music-detail-page[data-studio] .music-detail-chips > button[aria-pressed="false"]:hover {
+  background: var(--studio-hover, rgba(255, 255, 255, 0.06));
+}
+.music-detail-page[data-studio] .music-detail-toolbar {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+/* On an album the tabs already say Tracks, so search and sort sit on the same line. */
+.studio-album-main > .music-detail-toolbar {
+  width: fit-content;
+  min-height: 0;
+  margin-block: -60px -8px;
+  margin-inline-start: auto;
+}
+.studio-album-main > .music-detail-toolbar h2 {
+  display: none;
+}
+.music-detail-page[data-studio] .music-detail-sort > button {
+  background: transparent;
+  font-size: var(--studio-text-body);
+}
+.music-detail-page[data-studio] .music-detail-sort > button:hover {
+  background: var(--studio-hover, rgba(255, 255, 255, 0.06));
+}
+
+/* Numbered track list: bigger numbers, softer rows, a hover wash. */
+.music-detail-page[data-studio] .music-detail-track-list {
+  gap: 0;
+}
+.music-detail-page[data-studio] .music-detail-track-list > div {
+  height: 52px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  transition: background-color var(--studio-dur-fast, 150ms) ease;
+}
+.music-detail-page[data-studio] .music-detail-track-list > div:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.music-detail-page[data-studio] .music-detail-track-list > div > span.font-mono {
+  width: 38px;
+  font-family: inherit;
+  font-size: var(--studio-text-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-subtle);
+}
+.music-detail-page[data-studio] .music-detail-track-list .music-track-details {
+  height: 52px;
+}
+.music-detail-page[data-studio] .music-detail-track-list .music-track-cover {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+/* Every song on an album has the same cover, so the play button takes the number's place. */
+.music-detail-page[data-studio][data-kind="album"] .music-track-cover {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 38px;
+  opacity: 0;
+  background: none;
+}
+.music-detail-page[data-studio][data-kind="album"] .music-track-cover :is(img, .harbor-shimmer) {
+  display: none;
+}
+.music-detail-page[data-studio][data-kind="album"] .music-track-cover .harbor-poster,
+.music-detail-page[data-studio][data-kind="album"] .music-track-cover [class*="bg-"] {
+  background: none;
+}
+.music-detail-page[data-studio][data-kind="album"] .music-track-title {
+  padding-inline-start: 0;
+}
+.music-detail-page[data-studio][data-kind="album"]
+  .music-track-row:is(:hover, :focus-within, [data-menu-open], [data-now-playing-track])
+  .music-track-cover {
+  opacity: 1;
+}
+.music-detail-page[data-studio][data-kind="album"]
+  .music-track-row:is(:hover, :focus-within, [data-menu-open], [data-now-playing-track])
+  > span.font-mono {
+  opacity: 0;
+}
+
+@keyframes studio-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-detail-art {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-detail-page[data-studio],
+  .music-detail-page[data-studio] .music-detail-art,
+  .studio-album-about,
+  .studio-album-credits {
+    animation: none;
+  }
+  .music-detail-page[data-studio] .music-detail-track-list > div {
+    transition: none;
+  }
+}

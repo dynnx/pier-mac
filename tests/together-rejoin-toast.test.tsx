@@ -1,3 +1,4 @@
+import { showCode } from "../src/lib/together/simple/code";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test, { afterEach } from "node:test";
@@ -53,6 +54,7 @@ function setup() {
     "react/jsx-runtime": jsx,
     "lucide-react": icons,
     "@/lib/i18n": { useT: () => (s: string) => s },
+    "@/lib/together/simple/code": { showCode },
     "@/lib/together/provider": { useTogether: () => together },
     "@/lib/view": { useView: () => ({ openPicker: (meta: any) => opened.push(meta.id) }) },
   };

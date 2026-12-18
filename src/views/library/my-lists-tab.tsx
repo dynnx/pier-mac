@@ -5,6 +5,9 @@ import { useT } from "@/lib/i18n";
 import { CreateListModal } from "@/components/lists/create-list-modal";
 import { ListCard } from "@/components/lists/list-card";
 import { ListDetail } from "./list-detail";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Button, EmptyState, staggerStyle } from "@/components/studio";
+import { StudioListCard } from "./studio/studio-list-card";
 
 export function MyListsTab({
   store = sharedLists,
@@ -16,6 +19,7 @@ export function MyListsTab({
   showSearch?: boolean;
 } = {}) {
   const t = useT();
+  const studio = useIsStudio();
   const lists = store.useLists();
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [initialListAction, setInitialListAction] = useState<"rename" | "delete">();
@@ -93,7 +97,23 @@ export function MyListsTab({
 
   return (
     <section className="flex flex-col gap-6">
-      {lists.length > 0 && (
+      {lists.length > 0 && studio && (
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3">
+          <span className="text-[13px] tabular-nums text-ink-subtle">
+            {t("{n} / {max} lists", { n: lists.length, max: MAX_LISTS })}
+          </span>
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Plus size={15} strokeWidth={2.2} />}
+            disabled={atMax}
+            onClick={() => setCreating(true)}
+          >
+            {t("New list")}
+          </Button>
+        </div>
+      )}
+      {lists.length > 0 && !studio && (
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="text-[12px] tabular-nums text-ink-muted">
             {t("{n} / {max} lists", { n: lists.length, max: MAX_LISTS })}
@@ -110,7 +130,29 @@ export function MyListsTab({
         </div>
       )}
 
-      {lists.length === 0 ? (
+      {lists.length === 0 && studio ? (
+        <EmptyState
+          icon={<Layers size={22} strokeWidth={1.8} />}
+          title={emptyCopy?.title ?? t("Create your first list")}
+          description={
+            emptyCopy?.body ??
+            t(
+              "Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.",
+            )
+          }
+          action={
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Plus size={15} strokeWidth={2.2} />}
+              onClick={() => setCreating(true)}
+            >
+              {emptyCopy?.action ?? t("New list")}
+            </Button>
+          }
+          className="py-24"
+        />
+      ) : lists.length === 0 ? (
         <EmptyLists
           onCreate={() => setCreating(true)}
           title={emptyCopy?.title}
@@ -119,12 +161,15 @@ export function MyListsTab({
         />
       ) : (
         <div
-          className="grid gap-5"
-          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+          className={studio ? "studio-stagger grid gap-x-[18px] gap-y-8" : "grid gap-5"}
+          style={{
+            gridTemplateColumns: `repeat(auto-fill, minmax(${studio ? 200 : 220}px, 1fr))`,
+          }}
         >
-          {lists.map((l) => (
+          {lists.map((l, index) => (
             <div
               key={l.id}
+              style={studio ? staggerStyle(index) : undefined}
               ref={(el) => {
                 if (el) rowRefs.current.set(l.id, el);
                 else rowRefs.current.delete(l.id);
@@ -141,21 +186,33 @@ export function MyListsTab({
                   suppressClick.current = false;
                 }
               }}
-              className={`cursor-grab touch-none rounded-2xl transition-[opacity,box-shadow] active:cursor-grabbing ${dragId === l.id ? "opacity-40" : ""} ${
+              className={`cursor-grab touch-none ${studio ? "rounded-[var(--studio-radius-lg)]" : "rounded-2xl"} transition-[opacity,box-shadow] active:cursor-grabbing ${dragId === l.id ? "opacity-40" : ""} ${
                 dropTarget === l.id && dragId !== l.id
                   ? "ring-2 ring-accent ring-offset-2 ring-offset-canvas"
                   : ""
               }`}
             >
-              <ListCard
-                store={store}
-                list={l}
-                onOpen={setSelectedListId}
-                onManage={(id, action) => {
-                  setInitialListAction(action);
-                  setSelectedListId(id);
-                }}
-              />
+              {studio ? (
+                <StudioListCard
+                  store={store}
+                  list={l}
+                  onOpen={setSelectedListId}
+                  onManage={(id, action) => {
+                    setInitialListAction(action);
+                    setSelectedListId(id);
+                  }}
+                />
+              ) : (
+                <ListCard
+                  store={store}
+                  list={l}
+                  onOpen={setSelectedListId}
+                  onManage={(id, action) => {
+                    setInitialListAction(action);
+                    setSelectedListId(id);
+                  }}
+                />
+              )}
             </div>
           ))}
         </div>

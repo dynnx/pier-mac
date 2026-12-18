@@ -73,6 +73,16 @@ function calendarBaseName(name: string): string {
     .replace(/ \(premiere\)$/, "");
 }
 
+/** "Show S01E05: Pilot" → { title: "Show", detail: "S01E05: Pilot" }; plain names have no detail. */
+export function splitCalendarName(name: string): { title: string; detail: string } {
+  const title = calendarBaseName(name);
+  const detail = name
+    .slice(title.length)
+    .trim()
+    .replace(/^\((.*)\)$/, "$1");
+  return { title: title || name, detail };
+}
+
 export function normalizeName(s: string): string {
   return s
     .toLowerCase()

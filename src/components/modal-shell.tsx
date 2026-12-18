@@ -40,6 +40,8 @@ export function useEscape(
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if ((e.target as Element | null)?.closest?.("[data-dropdown-menu]")) return;
+      // An open AnchoredMenu sits on top and closes first.
+      if (document.querySelector("[data-popover-menu]")) return;
       if (scope) {
         // A nested career profile must not dismiss the event behind it as well.
         const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');

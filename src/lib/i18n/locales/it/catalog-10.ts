@@ -104,6 +104,8 @@ const catalog10: Record<string, string> = {
   "chrome.restore": "Ripristina",
   "chrome.scrollForMore": "Scorri per vedere altro",
   "chrome.sectionLibrary": "Libreria",
+  "chrome.sectionWatch": "Guarda",
+  "chrome.sectionExplore": "Esplora",
   "chrome.watchTogether": "Guarda insieme",
   "click to cancel": "fai clic per annullare",
   "commentary, descriptive": "commento, audiodescrizione",

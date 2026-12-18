@@ -1,0 +1,392 @@
+/*
+ * Studio variants. Each block is gated on the preset id that applyTheme writes to
+ * `data-theme-preset` on :root, so nothing here touches Studio itself or any other theme.
+ * Colours come from the preset tokens; these rules add the details a token cannot carry:
+ * glass, borders, heading marks, the rail's shape. Settings exposes three hooks they reuse:
+ * --sset-switch-on / --sset-switch-knob-on for switches and --sset-title-mark for headings.
+ */
+
+/* ───────────────────────── Academy ───────────────────────── */
+
+:root[data-theme-preset="studio-academy"] {
+  --studio-primary-bg: #1597e5;
+  --studio-primary-ink: #ffffff;
+  --studio-active: rgba(21, 151, 229, 0.14);
+  --studio-hover: rgba(20, 44, 74, 0.06);
+  --studio-tooltip-bg: #14202c;
+  --studio-tooltip-ink: #ffffff;
+  --studio-shadow-card: 0 10px 30px -16px rgba(20, 44, 74, 0.35);
+  --sset-switch-on: #1597e5;
+  --sset-switch-knob-on: #ffffff;
+  --sset-title-mark: "/";
+  --sset-title-mark-color: #1597e5;
+}
+
+:root[data-theme-preset="studio-academy"] [data-studio-rail] {
+  margin: 10px 0 10px 10px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 12px 34px -18px rgba(20, 44, 74, 0.45),
+    0 0 0 1px rgba(20, 44, 74, 0.06);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+:root[data-theme-preset="studio-academy"] [data-studio-rail] .studio-rail-item {
+  border-radius: 999px;
+}
+
+:root[data-theme-preset="studio-academy"] [data-studio-rail] .studio-rail-item[data-active] {
+  background: #1597e5;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(21, 151, 229, 0.16);
+}
+
+:root[data-theme-preset="studio-academy"] .sset-shell .harbor-settings-group:has(> .hset-row),
+:root[data-theme-preset="studio-academy"] .sset-nav {
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+
+/* ───────────────────────── Aero ───────────────────────── */
+
+:root[data-theme-preset="studio-aero"] {
+  --studio-primary-bg: #2b8ae6;
+  --studio-primary-ink: #ffffff;
+  --studio-active: rgba(120, 196, 255, 0.34);
+  --studio-hover: rgba(255, 255, 255, 0.14);
+  --studio-tooltip-bg: rgba(14, 54, 102, 0.96);
+  --studio-tooltip-ink: #ffffff;
+  --sset-switch-on: #4fc94b;
+  --sset-switch-knob-on: #ffffff;
+  --sset-glass: linear-gradient(180deg, rgba(110, 182, 250, 0.5) 0%, rgba(24, 86, 160, 0.56) 100%);
+  /* No side rail: content runs full width, and fixed panels stop above the dock. */
+  --studio-rail-w: 0px;
+  --studio-dock-h: 84px;
+}
+
+/* The menu becomes a dock along the bottom edge. */
+:root[data-theme-preset="studio-aero"] [data-harbor-native-backdrop]:has(> [data-studio-rail]) {
+  padding-block-end: var(--studio-dock-h);
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block: auto 10px;
+  z-index: 70;
+  inline-size: auto;
+  block-size: 64px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
+  background: var(--sset-glass);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 34px -14px rgba(0, 36, 84, 0.7);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] > :first-child {
+  display: none;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] .flex-col {
+  flex-direction: row;
+}
+
+/* The page list gives way first, so the buttons at the end never leave the window. */
+:root[data-theme-preset="studio-aero"] [data-studio-rail] > .flex-1 {
+  min-width: 0;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] .overflow-y-auto {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0;
+}
+
+:root[data-theme-preset="studio-aero"]
+  [data-studio-rail]
+  .relative.flex-1
+  > :not(.overflow-y-auto) {
+  display: none;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] > :nth-child(2) {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #9fe08b 30%, #2f9b3a 75%);
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 60, 20, 0.35),
+    0 2px 8px rgba(0, 40, 20, 0.4);
+  color: #ffffff;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] > :last-child {
+  padding-block-start: 0;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] span[data-rail-line] {
+  inline-size: 1px;
+  block-size: 28px;
+  margin: 0 6px;
+}
+
+/* The dock lies flat, so the room above the first button goes. */
+:root[data-theme-preset="studio-aero"] [data-studio-rail] {
+  --studio-rail-top: 0px;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] [data-rail-titles] {
+  align-items: center;
+  inline-size: auto;
+  max-inline-size: 30%;
+  padding: 0;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] [data-rail-tray] {
+  inline-size: auto;
+  max-block-size: none;
+  padding: 0;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] [data-rail-tray] > div {
+  flex-wrap: nowrap;
+}
+
+:root[data-theme-preset="studio-aero"] [data-studio-rail] .studio-rail-item[data-active] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(120, 196, 255, 0.35));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #ffffff;
+}
+
+:root[data-theme-preset="studio-aero"] .sset-shell .harbor-settings-group:has(> .hset-row),
+:root[data-theme-preset="studio-aero"] .sset-nav {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+:root[data-theme-preset="studio-aero"] .sset-nav-item[aria-current="page"],
+:root[data-theme-preset="studio-aero"] .sset-pills [role="radio"][aria-checked="true"] {
+  background: linear-gradient(180deg, #6cc0ff 0%, #2b8ae6 55%, #1f6fc4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 3px rgba(0, 30, 70, 0.45);
+  color: #ffffff;
+}
+
+/* ───────────────────────── Cyanotype ───────────────────────── */
+
+:root[data-theme-preset="studio-cyanotype"] {
+  --studio-active: rgba(238, 247, 255, 0.14);
+  --studio-hover: rgba(238, 247, 255, 0.08);
+  --studio-tooltip-bg: #eef7ff;
+  --studio-tooltip-ink: #0d3a68;
+  --sset-title-mark: "◆";
+  --sset-title-mark-color: rgba(238, 247, 255, 0.55);
+}
+
+:root[data-theme-preset="studio-cyanotype"] [data-studio-rail] {
+  border-inline-end: 1px dashed rgba(225, 240, 255, 0.22);
+}
+
+:root[data-theme-preset="studio-cyanotype"] .sset-shell .harbor-settings-group:has(> .hset-row) {
+  border-style: dashed;
+  border-color: rgba(225, 240, 255, 0.24);
+}
+
+:root[data-theme-preset="studio-cyanotype"] .sset-title {
+  letter-spacing: 0.02em;
+}
+
+/* ───────────────────────── Petal ───────────────────────── */
+
+:root[data-theme-preset="studio-petal"] {
+  --studio-primary-bg: #e85fc0;
+  --studio-primary-ink: #ffffff;
+  --studio-active: rgba(232, 95, 192, 0.18);
+  --studio-hover: rgba(123, 77, 214, 0.08);
+  --studio-tooltip-bg: #3a1d5c;
+  --studio-tooltip-ink: #ffffff;
+  --studio-radius-lg: 6px;
+  --studio-radius-md: 4px;
+  --sset-switch-on: #e85fc0;
+  --sset-switch-knob-on: #ffffff;
+  --sset-switch-radius: 5px;
+  --sset-title-mark: "♥";
+  --sset-title-mark-color: #b04de0;
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-rail] {
+  border-inline-end: 1.5px solid rgba(123, 77, 214, 0.55);
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-rail] .studio-rail-item {
+  border: 1.5px solid rgba(123, 77, 214, 0.4);
+  border-radius: 6px;
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-rail] .studio-rail-item[data-active] {
+  border-color: #7b4dd6;
+  background: #e85fc0;
+  color: #ffffff;
+}
+
+:root[data-theme-preset="studio-petal"] .sset-shell .harbor-settings-group:has(> .hset-row),
+:root[data-theme-preset="studio-petal"] .sset-nav {
+  border: 1.5px solid rgba(123, 77, 214, 0.6);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(123, 77, 214, 0.18);
+}
+
+:root[data-theme-preset="studio-petal"] .sset-nav-item[aria-current="page"] {
+  outline: 1.5px solid #7b4dd6;
+  outline-offset: -1.5px;
+  background: #e85fc0;
+  color: #ffffff;
+}
+
+:root[data-theme-preset="studio-petal"] .sset-nav-item[aria-current="page"]::after {
+  content: "♥";
+  margin-inline-start: auto;
+  font-size: 11px;
+}
+
+:root[data-theme-preset="studio-petal"] .sset-title,
+:root[data-theme-preset="studio-petal"] .sset-brand,
+:root[data-theme-preset="studio-petal"] .sset-shell .harbor-settings-label {
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
+/* ───────────────────────── Phantom ───────────────────────── */
+
+:root[data-theme-preset="studio-phantom"] {
+  --studio-primary-bg: #e3182d;
+  --studio-primary-ink: #ffffff;
+  --studio-active: rgba(227, 24, 45, 0.24);
+  --studio-hover: rgba(227, 24, 45, 0.12);
+  --studio-tooltip-bg: #e3182d;
+  --studio-tooltip-ink: #ffffff;
+  --sset-switch-on: #e3182d;
+  --sset-switch-knob-on: #ffffff;
+  --sset-switch-radius: 4px;
+}
+
+/* A white jagged line down the rail's edge. */
+:root[data-theme-preset="studio-phantom"] [data-studio-rail]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -5px;
+  inline-size: 10px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='28' viewBox='0 0 10 28'%3E%3Cpath d='M5 0 L9 9 L2 15 L8 22 L5 28' fill='none' stroke='%23f8eeee' stroke-width='1.6' stroke-linejoin='bevel'/%3E%3C/svg%3E")
+    repeat-y;
+  opacity: 0.85;
+}
+
+:root[data-theme-preset="studio-phantom"] [data-studio-rail] .studio-rail-item[data-active] {
+  background: #e3182d;
+  color: #ffffff;
+  transform: skewX(-8deg);
+}
+
+:root[data-theme-preset="studio-phantom"] [data-studio-rail] span[data-rail-line] {
+  block-size: 3px;
+  background: #e3182d;
+  transform: skewX(-20deg);
+}
+
+:root[data-theme-preset="studio-phantom"] .sset-title,
+:root[data-theme-preset="studio-phantom"] .sset-brand {
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
+  text-shadow:
+    2px 2px 0 #e3182d,
+    0 0 18px rgba(227, 24, 45, 0.45);
+}
+
+:root[data-theme-preset="studio-phantom"] .sset-pills [role="radio"],
+:root[data-theme-preset="studio-phantom"] .sset-nav-label {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme-preset="studio-phantom"] .sset-shell .harbor-settings-group:has(> .hset-row) {
+  border-color: rgba(227, 24, 45, 0.3);
+  border-radius: 4px;
+}
+
+:root[data-theme-preset="studio-phantom"] [data-settings-menu] {
+  border-color: #e3182d;
+}
+
+:root[data-theme-preset="studio-phantom"] [data-settings-menu] [role="option"]:hover,
+:root[data-theme-preset="studio-phantom"] [data-settings-menu] [role="option"]:focus {
+  background: #e3182d;
+  color: #ffffff;
+}
+
+/* ───────────────────────── App-wide headings ─────────────────────────
+ * PageHeader titles and SectionHeader rows (components/studio/page.tsx) carry
+ * data-studio-heading / data-studio-section-header, so a variant's heading style reaches every
+ * page, not only Settings. Plain Studio has no preset suffix and is untouched. */
+
+:root[data-theme-preset^="studio-"] [data-studio-heading]::before {
+  content: var(--sset-title-mark, none);
+  margin-inline-end: 8px;
+  color: var(--sset-title-mark-color, var(--color-accent));
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-heading] {
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-section-header] {
+  align-items: center;
+  padding: 8px 10px 8px 14px;
+  border: 1.5px solid rgba(123, 77, 214, 0.6);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 3px 3px 0 rgba(123, 77, 214, 0.14);
+}
+
+:root[data-theme-preset="studio-petal"] [data-studio-hero] {
+  border: 1.5px solid #7b4dd6;
+  border-radius: 4px;
+}
+
+:root[data-theme-preset="studio-phantom"] [data-studio-heading] {
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
+  text-shadow:
+    2px 2px 0 #e3182d,
+    0 0 18px rgba(227, 24, 45, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme-preset^="studio-"] [data-studio-rail] .studio-rail-item {
+    transition: none;
+  }
+}
+
+/* The light panel needs a light search box. */
+:root[data-theme-preset="studio-academy"] [data-studio-menu-panel] [data-harbor-search]:not([data-active]) {
+  background: rgba(20, 44, 74, 0.07);
+}

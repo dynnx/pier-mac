@@ -3,6 +3,7 @@ import { SECONDARY_BUTTON } from "@/components/music/music-connections/connectio
 import { connectorGlyph } from "@/components/music/music-cover-card";
 import { MusicServiceLogo } from "@/components/music/music-service-logo";
 import { useT } from "@/lib/i18n";
+import { isAppleMusicError } from "@/lib/music/apple-music";
 import type { MusicConnection } from "@/lib/music/types";
 import "./music-connect-card.css";
 
@@ -25,7 +26,8 @@ export function MusicConnectCard({
   const name = sourceName ?? connection?.name ?? sourceId;
   const title = t("music.connect.shelfTitle", { name });
   const sentence = body ?? t("music.connect.shelfBody");
-  const detail = connection?.error ?? connection?.detail ?? "";
+  const notice = connection?.error ?? connection?.detail ?? "";
+  const detail = isAppleMusicError(notice) ? t(notice) : notice;
   const glyph = connectorGlyph(sourceId);
 
   if (sourceId === "lastfm") {

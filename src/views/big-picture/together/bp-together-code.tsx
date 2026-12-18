@@ -5,6 +5,7 @@ import type { ParsedInvite } from "@/lib/together/invite";
 import { ROOM_CODE_LENGTH } from "@/lib/together/protocol";
 import { useTogether } from "@/lib/together/provider";
 import { addToCode, codeKeyRows, interpretRoomEntry } from "@/lib/together/room-entry";
+import { SIMPLE_CODE_LENGTH } from "@/lib/together/simple/code";
 import { BODY, TITLE } from "../bp-connect-parts";
 import { useBpT } from "../bp-i18n";
 import { BpOnboardField } from "../onboarding/bp-onboard-field";
@@ -13,7 +14,7 @@ import { NOTE, PROBLEM } from "./bp-together-parts";
 
 const COLUMNS = 8;
 const KEY =
-  "flex h-[clamp(50px,7.6vh,82px)] items-center justify-center rounded-[var(--bp-r-sm)] border border-[var(--bp-edge)] bg-[var(--bp-panel-2)] text-[clamp(20px,3vh,36px)] font-semibold text-ink";
+  "flex h-[clamp(50px,7.6vh,82px)] items-center justify-center rounded-[var(--bp-r-sm)] border border-[var(--bp-edge)] bg-[var(--bp-panel-2)] [[data-bp-studio]_&]:border-transparent text-[clamp(20px,3vh,36px)] font-semibold text-ink";
 
 function Key({
   label,
@@ -64,7 +65,10 @@ export function BpTogetherCode({ onInvite }: { onInvite: (invite: ParsedInvite) 
   const [problem, setProblem] = useState<string | null>(null);
   const joinRef = useRef<HTMLButtonElement | null>(null);
   const firstKeyRef = useRef<HTMLButtonElement | null>(null);
-  const full = code.length === ROOM_CODE_LENGTH;
+  const full = code.length === SIMPLE_CODE_LENGTH;
+  const typed = code.length > 0;
+  // A room on someone's own relay has a shorter code.
+  const ready = full || code.length === ROOM_CODE_LENGTH;
 
   // The last letter hands the ring to Join, so the whole code is typed without hunting for it.
   useEffect(() => {
@@ -73,7 +77,7 @@ export function BpTogetherCode({ onInvite }: { onInvite: (invite: ParsedInvite) 
 
   const press = useCallback((c: string) => {
     setProblem(null);
-    setCode((cur) => addToCode(cur, c));
+    setCode((cur) => addToCode(cur, c, SIMPLE_CODE_LENGTH));
   }, []);
   const erase = useCallback(() => setCode((cur) => cur.slice(0, -1)), []);
   const clear = () => {
@@ -85,14 +89,17 @@ export function BpTogetherCode({ onInvite }: { onInvite: (invite: ParsedInvite) 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || document.activeElement?.tagName === "INPUT") return;
-      if (!/^[a-z0-9]$/i.test(e.key)) return;
+      // Backspace takes a letter away; with nothing typed it still goes back a page.
+      const erasing = e.key === "Backspace" && typed;
+      if (!erasing && !/^[a-z0-9]$/i.test(e.key)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      press(e.key);
+      if (erasing) erase();
+      else press(e.key);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [press]);
+  }, [press, erase, typed]);
 
   const openLink = () => {
     const entry = interpretRoomEntry(link);
@@ -112,12 +119,21 @@ export function BpTogetherCode({ onInvite }: { onInvite: (invite: ParsedInvite) 
             {t("Type the code shown on the screen of whoever started the room.")}
           </p>
         </div>
-        <div dir="ltr" role="status" aria-label={code} className="flex gap-[clamp(6px,0.7vw,14px)]">
-          {Array.from({ length: ROOM_CODE_LENGTH }, (_, i) => (
+        <div
+          dir="ltr"
+          role="status"
+          aria-label={code}
+          data-bp-typed={typed ? "true" : undefined}
+          className="flex gap-[clamp(6px,0.7vw,14px)]"
+        >
+          {Array.from({ length: SIMPLE_CODE_LENGTH }, (_, i) => (
             <span
               key={i}
-              className={`grid h-[clamp(70px,12vh,132px)] min-w-0 flex-1 place-items-center rounded-[var(--bp-r-md)] border-2 bg-[var(--bp-panel)] font-mono text-[clamp(38px,6.6vh,74px)] font-bold leading-none text-ink ${
-                i === code.length ? "border-[var(--bp-focus-stroke)]" : "border-[var(--bp-edge-2)]"
+              // Read in two halves, the way the code is shown: ABCD-EFGH.
+              className={`${i === SIMPLE_CODE_LENGTH / 2 ? "ms-[clamp(10px,1vw,20px)]" : ""} grid h-[clamp(64px,11vh,120px)] min-w-0 flex-1 place-items-center rounded-[var(--bp-r-md)] border-2 bg-[var(--bp-panel)] font-mono text-[clamp(30px,5.4vh,60px)] font-bold leading-none text-ink [[data-bp-studio]_&]:bg-[var(--bp-panel-2)] [[data-bp-studio]_&]:text-[clamp(26px,4.6vh,50px)] [[data-bp-studio]_&]:font-semibold ${
+                i === code.length
+                  ? "border-[var(--bp-focus-stroke)]"
+                  : "border-[var(--bp-edge-2)] [[data-bp-studio]_&]:border-transparent"
               }`}
             >
               {code[i] ?? ""}
@@ -157,7 +173,7 @@ export function BpTogetherCode({ onInvite }: { onInvite: (invite: ParsedInvite) 
             label={t("Join")}
             name={t("Join")}
             span={4}
-            disabled={!full}
+            disabled={!ready}
             buttonRef={joinRef}
             onPress={() => joinSession(code)}
           />

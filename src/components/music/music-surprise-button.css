@@ -33,7 +33,7 @@
   border-radius: 8px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-surprise-message button {
   min-height: 36px;

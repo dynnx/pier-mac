@@ -1,4 +1,4 @@
-import { MusicQueueSnapshotsButton } from "./music-queue-snapshots";
+import { MusicQueueSnapshotsButton, QueueSnapshotsDialog } from "./music-queue-snapshots";
 import {
   type FormEvent,
   type MouseEvent,
@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Link } from "lucide-react";
 import { MusicPlaylistLinkDialog } from "./music-playlist-link";
@@ -26,6 +27,7 @@ import { HoverTooltip } from "@/components/hover-tooltip";
 import { Dropdown } from "@/components/dropdown";
 import { ModalShell, useModalExit } from "@/components/modal-shell";
 import { MusicLocalCollection } from "./music-local-collection";
+import { MusicAppleLibrary } from "./music-apple-library";
 import { MusicSpotifyLibrary } from "./music-spotify-library";
 import { MusicYtMusicLibrary } from "./music-ytmusic-library";
 import { MusicTrackMenu, type MusicTrackMenuItem } from "./music-track-menu";
@@ -42,6 +44,13 @@ import { useMusicConnections } from "./music-connections";
 import { MusicPlaylistGridSkeleton } from "@/components/music/music-skeletons";
 import { MusicServiceLogo } from "./music-service-logo";
 import { MusicCollectionGrid } from "./music-collection-grid";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { STUDIO_LIBRARY_SORTS, type StudioLibrarySort, studioArrange } from "./studio-library-sort";
+import { StudioAppleLibrary } from "./studio-apple-library";
+import { StudioMusicMenu } from "./studio-music-menu";
+import { useAppleLibrary } from "./use-apple-library";
+import { readSessionState, writeSessionState } from "@/lib/session-state";
+import "./studio-music.css";
 import { MusicLibraryEmptyState } from "./music-library-empty-state";
 import { confirmAction } from "@/lib/confirm-action";
 import { useT } from "@/lib/i18n";
@@ -75,7 +84,15 @@ import {
 import type { MusicCatalogItem, MusicPlaylist } from "@/lib/music/types";
 import "./music-library.css";
 
-type LibraryFilter = "all" | "playlists" | "albums" | "artists" | "tracks" | "spotify" | "youtube";
+type LibraryFilter =
+  | "all"
+  | "playlists"
+  | "albums"
+  | "artists"
+  | "tracks"
+  | "spotify"
+  | "youtube"
+  | "applemusic";
 const FILTERS: LibraryFilter[] = [
   "all",
   "playlists",
@@ -84,7 +101,11 @@ const FILTERS: LibraryFilter[] = [
   "tracks",
   "spotify",
   "youtube",
+  "applemusic",
 ];
+const SERVICES: LibraryFilter[] = ["spotify", "youtube", "applemusic"];
+const LIBRARY_VIEW = "music.library.view";
+const HARBOR: LibraryFilter[] = ["all", "playlists", "albums", "artists", "tracks"];
 const LOCAL: LibraryFilter[] = ["albums", "artists", "tracks"];
 
 export function MusicLibrary({
@@ -96,6 +117,7 @@ export function MusicLibrary({
   initialSpotifyKind,
   initialSpotifyPlaylistId,
   onSpotifyFocused,
+  actionsSlot,
 }: {
   onOpen: (item: MusicCatalogItem, siblings: MusicCatalogItem[]) => void;
   onCollection: (entry: MusicCollectionEntry) => void;
@@ -105,9 +127,16 @@ export function MusicLibrary({
   initialSpotifyKind?: "playlists" | "liked";
   initialSpotifyPlaylistId?: string;
   onSpotifyFocused?: () => void;
+  /** Where Studio puts the source and the actions: beside the page title. */
+  actionsSlot?: HTMLElement | null;
 }) {
   const t = useT();
-  const { openConnections } = useMusicConnections();
+  const { openConnections, connections } = useMusicConnections();
+  // Only a Mac has the Music app to read from.
+  const hasAppleMusic = connections.some((entry) => entry.id === "applemusic");
+  const appleConnected = connections.some(
+    (entry) => entry.id === "applemusic" && entry.status === "connected",
+  );
   const player = useMusicPlayback();
   const catalogPlayback = useMusicCatalogPlayback();
   const { openSourcePicker } = useMusicSourcePicker();
@@ -119,13 +148,35 @@ export function MusicLibrary({
   const [notice, setNotice] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const [filter, setFilter] = useState<LibraryFilter>(() =>
-    (FILTERS as string[]).includes(initialView ?? "") ? (initialView as LibraryFilter) : "all",
+  const studio = useIsStudio();
+  // Studio opens the library on what was shown last, or on Apple Music when it is connected.
+  const openedOn = useRef(
+    (FILTERS as string[]).includes(initialView ?? "")
+      ? (initialView as LibraryFilter)
+      : studio
+        ? readSessionState<LibraryFilter>(LIBRARY_VIEW)
+        : undefined,
   );
+  const [filter, setFilterState] = useState<LibraryFilter>(
+    () => openedOn.current ?? (studio && appleConnected ? "applemusic" : "all"),
+  );
+  const setFilter = useCallback((next: LibraryFilter) => {
+    openedOn.current = next;
+    writeSessionState(LIBRARY_VIEW, next);
+    setFilterState(next);
+  }, []);
+  useEffect(() => {
+    // Connections can load after the page does.
+    if (studio && appleConnected && !openedOn.current) setFilterState("applemusic");
+  }, [studio, appleConnected]);
+  const apple = useAppleLibrary(studio && appleConnected && active && filter === "applemusic");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<MusicCollectionSort>("recent");
+  const [studioSort, setStudioSort] = useState<StudioLibrarySort>("added");
+  const [shuffleSeed, setShuffleSeed] = useState(() => Date.now());
   const [creating, setCreating] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [snapshots, setSnapshots] = useState(false);
   const [playlistName, setPlaylistName] = useState("");
   const [contextEntry, setContextEntry] = useState<MusicCollectionEntry | null>(null);
   const [contextPosition, setContextPosition] = useState<{ x: number; y: number } | null>(null);
@@ -150,7 +201,7 @@ export function MusicLibrary({
   useEffect(() => {
     if (initialView && (FILTERS as string[]).includes(initialView))
       setFilter(initialView as LibraryFilter);
-  }, [initialView]);
+  }, [initialView, setFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -212,11 +263,39 @@ export function MusicLibrary({
     return built;
   }, [player.likedTracks, player.recents, playlists, shelf, filter, t]);
 
-  const arrangeKind = filter === "spotify" || filter === "youtube" ? "all" : filter;
-  const arranged = useMemo(
-    () => arrangeCollections(entries, arrangeKind, sort, query),
-    [entries, arrangeKind, sort, query],
-  );
+  const arrangeKind =
+    filter === "spotify" || filter === "youtube" || filter === "applemusic" ? "all" : filter;
+  const arranged = useMemo(() => {
+    // Studio sorts with chips on top of the date order; the classic dropdown is unchanged.
+    const base = arrangeCollections(entries, arrangeKind, studio ? "recent" : sort, query);
+    return studio
+      ? studioArrange(base, studioSort, player.recents, player.likedTracks, shuffleSeed)
+      : base;
+  }, [
+    entries,
+    arrangeKind,
+    sort,
+    query,
+    studio,
+    studioSort,
+    player.recents,
+    player.likedTracks,
+    shuffleSeed,
+  ]);
+  const studioSortLabel = (value: StudioLibrarySort) =>
+    t(
+      value === "added"
+        ? "studio.music.sortAdded"
+        : value === "played"
+          ? "music.library.recent"
+          : value === "most"
+            ? "studio.music.sortMost"
+            : value === "favorites"
+              ? "studio.music.sortFavorites"
+              : value === "random"
+                ? "studio.music.sortRandom"
+                : "studio.music.sortAz",
+    );
 
   const createPlaylist = (event: FormEvent) => {
     event.preventDefault();
@@ -395,19 +474,103 @@ export function MusicLibrary({
       ? "Spotify"
       : value === "youtube"
         ? "YouTube Music"
-        : t(
-            value === "all"
-              ? "music.library.all"
-              : value === "playlists"
-                ? "music.playlists"
-                : `music.search.${value}`,
-          );
+        : value === "applemusic"
+          ? "Apple Music"
+          : t(
+              value === "all"
+                ? "music.library.all"
+                : value === "playlists"
+                  ? "music.playlists"
+                  : `music.search.${value}`,
+            );
   const countFor = (value: LibraryFilter) =>
     value === "playlists" ? playlists.length + (player.likedTracks.length > 0 ? 1 : 0) : 0;
 
+  const sources: LibraryFilter[] = [
+    ...(hasAppleMusic ? (["applemusic"] as const) : []),
+    "all",
+    "spotify",
+    "youtube",
+  ];
+  const sourceLabelFor = (value: LibraryFilter) =>
+    HARBOR.includes(value) ? "Harbor" : filterLabel(value);
+  const currentSource = HARBOR.includes(filter) ? "all" : filter;
+
   return (
-    <div className="music-library">
-      <header className="music-library-header">
+    <div className="music-library" data-studio={studio || undefined}>
+      {studio &&
+        actionsSlot &&
+        createPortal(
+          <>
+            <StudioMusicMenu
+              label={t("studio.music.source")}
+              trigger={sourceLabelFor(currentSource)}
+              width={220}
+              entries={sources.map((value) => ({
+                id: value,
+                label: sourceLabelFor(value),
+                checked: currentSource === value,
+                onSelect: () => {
+                  setFilter(value);
+                  setQuery("");
+                },
+              }))}
+            />
+            <StudioMusicMenu
+              entries={[
+                {
+                  id: "playlist",
+                  label: t("music.row.newPlaylist"),
+                  onSelect: () => {
+                    setFilter("playlists");
+                    setCreating(true);
+                  },
+                },
+                {
+                  id: "folder",
+                  label: t("music.home.addFolder"),
+                  onSelect: () => openConnections("local"),
+                },
+                {
+                  id: "m3u",
+                  label: t("music.m3u.import"),
+                  disabled: working,
+                  onSelect: () => void importM3u(),
+                },
+                {
+                  id: "link",
+                  label: t("music.linked.import"),
+                  disabled: working,
+                  onSelect: () => setLinking(true),
+                },
+                {
+                  id: "queues",
+                  label: t("music.snapshots.title"),
+                  onSelect: () => setSnapshots(true),
+                },
+                {
+                  id: "audio",
+                  label: t("music.audio.title"),
+                  onSelect: () => openConnections("__audio"),
+                },
+                ...(filter === "applemusic" && appleConnected
+                  ? [
+                      { id: "line", separator: true as const },
+                      {
+                        id: "refresh",
+                        label: t("music.appleMusic.refresh"),
+                        disabled: apple.status === "loading",
+                        onSelect: apple.refresh,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </>,
+          actionsSlot,
+        )}
+      {snapshots && <QueueSnapshotsDialog onClose={() => setSnapshots(false)} />}
+      <header className="music-library-header" hidden={studio}>
         <div>
           <h2>{t("music.library")}</h2>
           <p>{t("music.library.permanent")}</p>
@@ -464,9 +627,17 @@ export function MusicLibrary({
         </div>
       </header>
 
-      <div className="music-library-bar">
-        <nav className="music-library-views" aria-label={t("music.library")}>
-          {FILTERS.map((value) => (
+      <div
+        className={studio ? "studio-music-bar" : "music-library-bar"}
+        hidden={studio && !HARBOR.includes(filter)}
+      >
+        <nav
+          className={studio ? "studio-music-chips" : "music-library-views"}
+          aria-label={t("music.library")}
+        >
+          {FILTERS.filter((value) =>
+            studio ? HARBOR.includes(value) : value !== "applemusic" || hasAppleMusic,
+          ).map((value) => (
             <button
               type="button"
               key={value}
@@ -477,17 +648,15 @@ export function MusicLibrary({
                 setQuery("");
               }}
             >
-              {(value === "spotify" || value === "youtube") && (
-                <MusicServiceLogo source={value} size={18} />
-              )}
+              {SERVICES.includes(value) && <MusicServiceLogo source={value} size={18} />}
               {filterLabel(value)}
-              {countFor(value) > 0 && <small>{countFor(value)}</small>}
+              {!studio && countFor(value) > 0 && <small>{countFor(value)}</small>}
             </button>
           ))}
         </nav>
         {grid && (
-          <div className="music-library-actions">
-            <label className="music-library-search">
+          <div className={studio ? "studio-music-tools" : "music-library-actions"}>
+            <label className={studio ? "studio-music-filter" : "music-library-search"}>
               <Search size={17} />
               <input
                 type="search"
@@ -507,21 +676,39 @@ export function MusicLibrary({
                 </button>
               )}
             </label>
-            <Dropdown
-              value={sort}
-              onChange={(value) => setSort(value as MusicCollectionSort)}
-              options={[
-                { value: "recent", label: t("music.sort.recent") },
-                { value: "name", label: t("music.sort.name") },
-                { value: "size", label: t("music.sort.size") },
-              ]}
-              ariaLabel={t("music.sort.label")}
-              className="music-library-sort"
-            />
+            {!studio && (
+              <Dropdown
+                value={sort}
+                onChange={(value) => setSort(value as MusicCollectionSort)}
+                options={[
+                  { value: "recent", label: t("music.sort.recent") },
+                  { value: "name", label: t("music.sort.name") },
+                  { value: "size", label: t("music.sort.size") },
+                ]}
+                ariaLabel={t("music.sort.label")}
+                className="music-library-sort"
+              />
+            )}
+            {studio && (
+              <StudioMusicMenu
+                label={t("music.sort.label")}
+                trigger={studioSortLabel(studioSort)}
+                width={210}
+                entries={STUDIO_LIBRARY_SORTS.map((id) => ({
+                  id,
+                  label: studioSortLabel(id),
+                  checked: studioSort === id,
+                  onSelect: () => {
+                    // Picking Random again deals a new order.
+                    if (id === "random") setShuffleSeed((seed) => seed + 1);
+                    setStudioSort(id);
+                  },
+                }))}
+              />
+            )}
           </div>
         )}
       </div>
-
       {creating && (
         <form className="music-library-create" onSubmit={createPlaylist}>
           <input
@@ -585,9 +772,15 @@ export function MusicLibrary({
         ) : (
           <MusicCollectionGrid
             entries={arranged}
-            emptyCopy={t(query ? "music.searchEmpty" : "music.playlist.first")}
+            emptyCopy={t(
+              query
+                ? "music.searchEmpty"
+                : studio && studioSort === "favorites"
+                  ? "studio.music.favoritesEmpty"
+                  : "music.playlist.first",
+            )}
             emptyState={
-              !query && !readError ? (
+              !query && !readError && !(studio && studioSort === "favorites") ? (
                 <MusicLibraryEmptyState
                   onConnect={() => openConnections("local")}
                   onTastes={onTastes}
@@ -609,6 +802,19 @@ export function MusicLibrary({
         />
       )}
       {filter === "youtube" && <MusicYtMusicLibrary active={active} onOpen={onOpen} />}
+      {filter === "applemusic" &&
+        (studio && appleConnected ? (
+          <StudioAppleLibrary
+            rows={apple.rows}
+            status={apple.status}
+            error={apple.error}
+            revision={apple.revision}
+            onRefresh={apple.refresh}
+            onOpen={onOpen}
+          />
+        ) : (
+          <MusicAppleLibrary active={active} onOpen={onOpen} />
+        ))}
       {filter === "spotify" && (
         <MusicSpotifyLibrary
           active={active}

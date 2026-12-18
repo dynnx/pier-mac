@@ -154,6 +154,7 @@ const LAYOUTS = new Set<ThemeLayout>([
   "royal",
   "cinematic",
   "custom",
+  "studio",
 ]);
 const CARDS = new Set<ThemeCardStyle>([
   "flat",
@@ -325,6 +326,7 @@ export function parseThemeJson(
       ...(background ? { background } : {}),
       ...(logo ? { logo } : {}),
       ...(layout ? { layout } : {}),
+      ...(co.ownLayout === true ? { ownLayout: true } : {}),
       ...(cardStyle ? { cardStyle } : {}),
       ...(buttonStyle ? { buttonStyle } : {}),
       ...(fontPair ? { fontPair } : {}),
@@ -396,6 +398,7 @@ export function exportThemeJson(theme: ThemePreset | CustomTheme): string {
   if (theme.background) out.background = theme.background;
   if (theme.logo) out.logo = theme.logo;
   if (theme.layout) out.layout = theme.layout;
+  if (theme.ownLayout) out.ownLayout = true;
   if (theme.cardStyle) out.cardStyle = theme.cardStyle;
   if (theme.buttonStyle) out.buttonStyle = theme.buttonStyle;
   if (theme.fontPair) out.fontPair = theme.fontPair;
@@ -429,7 +432,7 @@ export function getStarterTemplate(): string {
         "--color-accent-soft": "#7b5cff2e",
         "--color-danger": "#ef5a5a",
       },
-      layout: "sidebar",
+      layout: "studio",
       cardStyle: "flat",
       buttonStyle: "flat",
       fontPair: "sentient-switzer",

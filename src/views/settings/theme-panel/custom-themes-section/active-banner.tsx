@@ -100,6 +100,8 @@ export function ActiveBanner({
 
 function labelForLayout(l?: string): string {
   switch (l) {
+    case "studio":
+      return "Studio";
     case "topdock":
       return "Top dock";
     case "rail":

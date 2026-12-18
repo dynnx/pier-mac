@@ -11,6 +11,14 @@ use tauri::Manager;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::Mutex;
 
+/// The extractor's notes go to the playback trace, which only exists in builds with Music.
+fn trace_log(message: String) {
+    #[cfg(feature = "music")]
+    crate::music::trace::log(message);
+    #[cfg(not(feature = "music"))]
+    let _ = message;
+}
+
 const RELEASE_API: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
 const RELEASE_TAG_API: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/tags/";
 // 2026.10.21 and 2026.10.26 resolve URLs that googlevideo rejects with 403 on both audio and
@@ -147,7 +155,7 @@ where
     )
     .await
     .map_err(|_| {
-        crate::music::trace::log(format!("{label}: timed out after {} s", timeout.as_secs()));
+        trace_log(format!("{label}: timed out after {} s", timeout.as_secs()));
         "YouTube Music timed out while resolving this track.".to_string()
     })?
 }
@@ -192,7 +200,7 @@ where
                 .and_then(CachedRelease::filename)
                 .map(|name| directory.join(name));
             let plan = refresh_plan(policy, cached.as_ref(), now_seconds());
-            crate::music::trace::log(format!(
+            trace_log(format!(
                 "{label}: extractor verification cached={} refresh={plan:?} {} ms",
                 path.is_some(),
                 started.elapsed().as_millis()
@@ -217,7 +225,7 @@ where
         let budget = timeout.saturating_sub(started.elapsed()).mul_f32(0.65);
         let extraction_started = Instant::now();
         let output = execute(executable, &args, budget).await;
-        crate::music::trace::log(format!(
+        trace_log(format!(
             "{label}: extractor process {} ms",
             extraction_started.elapsed().as_millis()
         ));
@@ -227,7 +235,7 @@ where
             }
             match validate_output(output, &validate).await {
                 Ok(validated) => {
-                    crate::music::trace::log(format!(
+                    trace_log(format!(
                         "{label}: verified extractor {} ok",
                         executable
                             .file_name()
@@ -257,9 +265,7 @@ where
                         }
                         match validate_output(output, &validate).await {
                             Ok(validated) => {
-                                crate::music::trace::log(format!(
-                                    "{label}: refreshed extractor ok"
-                                ));
+                                trace_log(format!("{label}: refreshed extractor ok"));
                                 return Ok(validated);
                             }
                             Err(error) if extraction_restricted(&error) => return Err(error),
@@ -280,7 +286,7 @@ where
     let error = match output {
         Ok(output) if output.success => match validate_output(output, &validate).await {
             Ok(validated) => {
-                crate::music::trace::log(format!("{label}: bundled extractor ok"));
+                trace_log(format!("{label}: bundled extractor ok"));
                 return Ok(validated);
             }
             Err(error) if extraction_restricted(&error) => return Err(error),

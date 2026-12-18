@@ -1,3 +1,5 @@
+import { pbkdf2Async } from "@noble/hashes/pbkdf2";
+import { sha256 } from "@noble/hashes/sha2";
 import type { StoredPlaylist } from "@/lib/iptv/playlists-store";
 
 /** What makes two devices' channel lists the same one: the address without any login but the user name. */
@@ -17,27 +19,33 @@ export function playlistIdentity(playlist: StoredPlaylist): string | null {
 }
 
 const cache = new Map<string, string>();
+const ROUNDS = 100_000;
+
+// Pages served over plain http, such as Harbor Server at home, get no WebCrypto; @noble does the
+// same sums there, a little slower.
+async function stretch(identity: string): Promise<Uint8Array> {
+  const text = new TextEncoder();
+  const words = text.encode(identity);
+  const salt = text.encode("harbor-playlist-1");
+  if (typeof globalThis.crypto?.subtle?.deriveBits !== "function")
+    return pbkdf2Async(sha256, words, salt, { c: ROUNDS, dkLen: 12, asyncTick: 20 });
+  const base = await crypto.subtle.importKey("raw", words, "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations: ROUNDS },
+      base,
+      96,
+    ),
+  );
+}
 
 /** Slow on purpose: some addresses carry a login in their path, which a plain digest would let
  * anyone who sees the key guess at. */
 export async function playlistKey(identity: string): Promise<string> {
   const held = cache.get(identity);
   if (held) return held;
-  const text = new TextEncoder();
-  const base = await crypto.subtle.importKey("raw", text.encode(identity), "PBKDF2", false, [
-    "deriveBits",
-  ]);
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      hash: "SHA-256",
-      salt: text.encode("harbor-playlist-1"),
-      iterations: 100_000,
-    },
-    base,
-    96,
-  );
-  const key = [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const bytes = await stretch(identity);
+  const key = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   cache.set(identity, key);
   return key;
 }

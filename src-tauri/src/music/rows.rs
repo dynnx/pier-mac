@@ -17,7 +17,8 @@ pub fn source_rank(source: &str) -> u8 {
         "jellyfin" => 5,
         "plex" => 6,
         "subsonic" => 7,
-        _ => 8,
+        "applemusic" => 8,
+        _ => 9,
     }
 }
 

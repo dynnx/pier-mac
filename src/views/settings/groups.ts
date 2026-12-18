@@ -1,3 +1,4 @@
+import { offOnServer } from "@/lib/server/info";
 import type { SectionId } from "./shared";
 
 export type TopGroup = {
@@ -8,7 +9,7 @@ export type TopGroup = {
   children: SectionId[];
 };
 
-export const TOP_GROUPS: TopGroup[] = [
+const ALL_GROUPS: TopGroup[] = [
   {
     id: "start",
     section: "SETUP",
@@ -94,6 +95,11 @@ export const TOP_GROUPS: TopGroup[] = [
     children: ["updates"],
   },
 ];
+
+export const TOP_GROUPS: TopGroup[] = ALL_GROUPS.map((group) => ({
+  ...group,
+  children: group.children.filter((id) => !offOnServer(id)),
+}));
 
 export function groupForSection(id: SectionId): TopGroup | undefined {
   return TOP_GROUPS.find((g) => g.children.includes(id));

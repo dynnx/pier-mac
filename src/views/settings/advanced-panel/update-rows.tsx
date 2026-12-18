@@ -18,6 +18,7 @@ import {
   useUpdate,
 } from "@/lib/updater/use-update";
 import { IS_BETA_BUILD } from "@/lib/build-info";
+import { IS_HARBOR_PLUS, PLUS_VERSION } from "@/lib/updater/plus-build";
 import { useT } from "@/lib/i18n";
 import { ROW_ACTION, ROW_ACTION_PRIMARY, SettingRow } from "../kit";
 
@@ -70,11 +71,13 @@ export function UpdatesRow() {
                 ? t("Harbor {version} available", { version: u.version })
                 : installedExperimental
                   ? `${t("Experimental")} ${installedExperimental.experimentalVersion}`
-                  : `Harbor ${__APP_VERSION__}`}
+                  : IS_HARBOR_PLUS
+                    ? t("Harbor Plus {version}", { version: PLUS_VERSION })
+                    : `Harbor ${__APP_VERSION__}`}
           </span>
           {u.channel === "experimental" ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Experimental")}</span>
-          ) : IS_BETA_BUILD ? (
+          ) : (IS_HARBOR_PLUS ? PLUS_VERSION.includes("-beta.") : IS_BETA_BUILD) ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Beta")}</span>
           ) : null}
         </span>

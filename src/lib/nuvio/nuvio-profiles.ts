@@ -3,6 +3,8 @@
  * Matches the canonical Supabase PostgREST RPC architecture in NuvioMobile.
  */
 
+import { pbkdf2Async } from "@noble/hashes/pbkdf2";
+import { sha256 } from "@noble/hashes/sha2";
 import {
   nuvioFetch,
   loadNuvioState,
@@ -1284,8 +1286,14 @@ async function deriveNuvioPinHash(
   iterations: number,
 ): Promise<Uint8Array | null> {
   const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return null;
   try {
+    // Pages served over plain http, such as Harbor Server at home, get no WebCrypto.
+    if (!subtle)
+      return await pbkdf2Async(sha256, new TextEncoder().encode(pin), salt, {
+        c: iterations,
+        dkLen: 32,
+        asyncTick: 20,
+      });
     const key = await subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, [
       "deriveBits",
     ]);

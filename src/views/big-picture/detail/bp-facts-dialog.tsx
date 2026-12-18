@@ -4,6 +4,7 @@ import { SFX } from "@/lib/sfx";
 import { pushBpBack } from "../bp-back";
 import { bpFactRows } from "../bp-facts";
 import { useBpT } from "../bp-i18n";
+import { BpsButton, BpsDialog, useBpStudio } from "../studio";
 import { currentBpFocus, setBpFocus } from "../use-bp-focus";
 
 // Every line is a focusable, for the reason bp-award-detail-dialog.tsx:14-18
@@ -12,6 +13,22 @@ import { currentBpFocus, setBpFocus } from "../use-bp-focus";
 // can never be scrolled with a remote. The lines do nothing on Enter. They exist
 // so Down can walk the list and carry the view with it.
 function BpFactLine({ label, value }: { label: string; value: string }) {
+  const studio = useBpStudio();
+  if (studio) {
+    return (
+      <span
+        role="listitem"
+        tabIndex={-1}
+        data-bp-focusable
+        data-bps="row"
+        data-bp-restore-key={`bp-fact:${label}`}
+        className="flex min-h-[clamp(44px,6.2vh,66px)] shrink-0 items-center gap-[clamp(12px,1.4vw,28px)] rounded-[8px] px-[clamp(14px,1.2vw,22px)] py-[8px] text-[clamp(15px,2.1vh,23px)] leading-snug text-ink outline-none"
+      >
+        <span className="w-[clamp(140px,15vw,260px)] shrink-0 text-ink-muted">{label}</span>
+        <span className="min-w-0 flex-1 font-medium">{value}</span>
+      </span>
+    );
+  }
   return (
     <span
       role="listitem"
@@ -20,7 +37,7 @@ function BpFactLine({ label, value }: { label: string; value: string }) {
       data-bp-restore-key={`bp-fact:${label}`}
       className="flex min-h-[44px] items-baseline gap-[clamp(12px,1.4vw,28px)] rounded-[var(--bp-r-xs)] px-[clamp(8px,0.7vw,14px)] py-[clamp(6px,0.7vh,11px)] outline-none transition-colors duration-[var(--bp-dur-fast)] data-[bp-focus=true]:bg-[var(--bp-glass)] data-[bp-focus=true]:ring-1 data-[bp-focus=true]:ring-[var(--bp-edge-2)] motion-reduce:transition-none"
     >
-      <span className="w-[clamp(140px,15vw,260px)] shrink-0 text-[clamp(11px,1.45vh,17px)] font-bold uppercase tracking-[0.15em] text-ink-subtle">
+      <span className="w-[clamp(140px,15vw,260px)] shrink-0 text-[clamp(13px,1.45vh,17px)] font-bold uppercase tracking-[0.15em] text-ink-subtle">
         {label}
       </span>
       <span className="min-w-0 flex-1 text-[clamp(14px,2vh,24px)] font-semibold leading-snug text-ink">
@@ -30,15 +47,32 @@ function BpFactLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function BpFactsDialog({
-  detail,
-  title,
-  onClose,
-}: {
-  detail: TmdbDetail;
-  title: string;
-  onClose: () => void;
-}) {
+type FactsProps = { detail: TmdbDetail; title: string; onClose: () => void };
+
+export function BpFactsDialog(props: FactsProps) {
+  return useBpStudio() ? <StudioFactsDialog {...props} /> : <ClassicFactsDialog {...props} />;
+}
+
+function StudioFactsDialog({ detail, title, onClose }: FactsProps) {
+  const t = useBpT();
+  return (
+    <BpsDialog
+      title={t("Details")}
+      description={title}
+      onClose={onClose}
+      width="860px"
+      actions={<BpsButton onSelect={onClose}>{t("Close")}</BpsButton>}
+    >
+      <div role="list" className="flex flex-col gap-[2px]">
+        {bpFactRows(detail, t).map(([label, value]) => (
+          <BpFactLine key={label} label={label} value={value} />
+        ))}
+      </div>
+    </BpsDialog>
+  );
+}
+
+function ClassicFactsDialog({ detail, title, onClose }: FactsProps) {
   const t = useBpT();
   const listRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -72,7 +106,7 @@ export function BpFactsDialog({
     >
       <div className="flex max-h-[80vh] w-[min(88vw,980px)] flex-col gap-[clamp(14px,2vh,28px)] rounded-[var(--bp-r-lg)] border border-[var(--bp-edge-2)] bg-[var(--bp-panel)] p-[clamp(24px,2.8vw,44px)]">
         <div className="flex min-w-0 flex-col gap-[clamp(2px,0.4vh,6px)]">
-          <p className="text-[clamp(10.5px,1.35vh,15px)] font-bold uppercase tracking-[0.18em] text-ink-subtle">
+          <p className="text-[clamp(13px,1.35vh,15px)] font-bold uppercase tracking-[0.18em] text-ink-subtle">
             {t("Details")}
           </p>
           <h2 className="line-clamp-1 font-display text-[clamp(20px,2.9vh,35px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">

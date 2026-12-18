@@ -1,4 +1,5 @@
 import { chapterSourceIdFromId } from "./chapter-identity";
+import type { SourceAnswer } from "./catalogue-title";
 import type { MangaChapter } from "./model";
 import { bestSource, type SourceRow } from "./source-match";
 
@@ -9,7 +10,7 @@ export const ALL_SOURCES = "all";
 export function titleSourceRows(
   providers: Array<{ id: string; name: string }>,
   chapters: MangaChapter[],
-  answers: ReadonlyMap<string, "found" | "missing" | "failed">,
+  answers: ReadonlyMap<string, SourceAnswer>,
   pending: boolean,
 ): SourceRow[] {
   const bySource = new Map<string, MangaChapter[]>();
@@ -28,25 +29,29 @@ export function titleSourceRows(
         state: { kind: "found", manga: { id: "", title: "" }, chapters: list },
       };
     const answer = answers.get(id);
-    if (answer === "failed") return { id, name, state: { kind: "failed" } };
-    return { id, name, state: { kind: pending && !answer ? "looking" : "missing" } };
+    if (answer === "looking" || (pending && !answer))
+      return { id, name, state: { kind: "looking" } };
+    if (!answer || answer === "found" || answer === "missing")
+      return { id, name, state: { kind: "missing" } };
+    return { id, name, state: { kind: "failed", why: answer } };
   });
 }
 
 /**
  * The source a title opens on: the one picked for it by hand, else where it was
- * being read, else the best one. Null while an answer worth waiting for is on its way.
+ * being read, else the best one. Null while an answer worth waiting for is on its way,
+ * though not for ever: one dead source must not keep the others from being read.
  */
 export function openingSource(
   rows: SourceRow[],
   language: string,
-  from: { picked?: string; reading?: string; near?: string; settled: boolean },
+  from: { picked?: string; reading?: string; near?: string; settled: boolean; impatient?: boolean },
 ): string | null {
   if (from.picked === ALL_SOURCES) return ALL_SOURCES;
   for (const id of [from.picked, from.reading]) {
     const row = id ? rows.find((one) => one.id === id) : undefined;
     if (row?.state.kind === "found") return row.id;
-    if (row?.state.kind === "looking") return null;
+    if (row?.state.kind === "looking" && !from.impatient) return null;
   }
   return from.settled ? (bestSource(rows, language, from.near)?.id ?? null) : null;
 }

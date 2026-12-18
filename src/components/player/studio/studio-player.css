@@ -1,0 +1,137 @@
+/*
+ * Studio player controls. Shared player controls (volume, subtitles, audio, extra buttons) are
+ * reused as they are; inside the Studio bar they are drawn smaller and flatter so the bar reads
+ * as one thin line under the video, like the reference. Plain (unlayered) rules win over
+ * Tailwind's utility layer, so no !important is needed.
+ */
+
+.studio-transport .h-12.w-12 {
+  height: 34px;
+  width: 34px;
+  border-radius: 8px;
+}
+.studio-transport .h-12.w-12 > svg,
+.studio-transport .h-12.w-12 > img {
+  height: 19px;
+  width: 19px;
+}
+/* Play and its neighbours in the middle of the bar, play the largest of them. */
+.studio-player-main .h-16.w-16,
+.studio-player-main .h-14.w-14[data-player-play-pause],
+.studio-player-main .h-12.w-12[data-player-play-pause] {
+  height: 46px;
+  width: 46px;
+}
+.studio-player-main .h-14.w-14:not([data-player-play-pause]) {
+  height: 40px;
+  width: 40px;
+}
+/* The shared menus open 150px over the classic bar; the Studio bar is much shorter. */
+.studio-transport .bottom-\[150px\] {
+  bottom: 64px;
+}
+
+/* The bar and title fade with the reference's quick, soft timing. */
+.studio-chrome-fade {
+  transition: opacity 200ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@keyframes studio-player-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-player-menu-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes studio-player-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes studio-player-loader-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.studio-player-menu-in {
+  transform-origin: bottom right;
+  animation: studio-player-menu-in 120ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+.studio-player-menu-out {
+  animation: studio-player-menu-out 100ms ease-out both;
+}
+/* Drilling into a sub page swaps the content with a short crossfade; the panel itself stays put. */
+.studio-player-page-in {
+  animation: studio-player-page-in 90ms ease-out both;
+}
+.studio-player-loader-in {
+  animation: studio-player-loader-in 260ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* A thin range input: white fill on a faint track, white knob. */
+.studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f2f2f2 0%,
+    #f2f2f2 var(--fill, 0%),
+    rgba(255, 255, 255, 0.16) var(--fill, 0%),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  cursor: pointer;
+}
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.studio-range::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f2;
+}
+.studio-range:focus-visible {
+  outline: 2px solid rgba(242, 242, 242, 0.6);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-chrome-fade {
+    transition: none;
+  }
+  .studio-player-menu-in,
+  .studio-player-menu-out,
+  .studio-player-page-in,
+  .studio-player-loader-in {
+    animation: none;
+  }
+}

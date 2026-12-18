@@ -22,7 +22,7 @@
 }
 .music-library-header p {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-library-actions {
@@ -105,14 +105,14 @@
   color: var(--color-ink);
 }
 .music-library-start-copy p {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   line-height: 1.6;
   color: var(--color-ink-muted);
   margin-block: 8px 18px;
 }
 .music-library-start-copy .music-library-start-hint {
   margin-block: 14px 0;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-library-start-copy .music-library-actions {
   gap: 12px 20px;
@@ -137,7 +137,7 @@
   justify-content: center;
   gap: 8px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink);
 }
 .music-library-button {
@@ -194,7 +194,7 @@
   padding: 10px 14px;
   border-radius: 6px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   white-space: nowrap;
 }
 .music-library-views button:hover {
@@ -206,7 +206,7 @@
   color: var(--color-canvas);
 }
 .music-library-views small {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   opacity: 0.65;
   font-variant-numeric: tabular-nums;
 }
@@ -222,7 +222,7 @@
   color: var(--color-ink);
 }
 .music-library-browser-title > span {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-subtle);
 }
 .music-library-search {
@@ -243,7 +243,7 @@
   flex: 1;
   background: transparent;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   outline: none;
 }
 .music-library-search > svg {
@@ -286,14 +286,14 @@
   align-items: center;
   gap: 14px;
   padding-block: 8px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-library-load-more {
   align-self: center;
 }
 .music-library-notice {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-library-playlist-card {
   display: flex;
@@ -309,13 +309,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
   color: var(--color-ink);
 }
 .music-library-playlist-card > span:last-child {
   margin-top: 3px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-library-create {
@@ -333,7 +333,7 @@
   background: var(--color-elevated);
   border-radius: 6px;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 .music-library-playlist-hero {
   display: grid;
@@ -349,7 +349,7 @@
   gap: 12px;
 }
 .music-library-playlist-meta > span {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-library-playlist-heading {
@@ -389,7 +389,7 @@
   width: fit-content;
   cursor: pointer;
   min-height: 44px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-library-add-tracks > summary {
@@ -432,14 +432,14 @@
 }
 .music-library-add-copy strong {
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: var(--music-type-13-5, 13.5px);
   font-weight: 600;
   color: var(--color-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .music-library-add-copy small {
-  font-size: 11.5px;
+  font-size: var(--music-type-11-5, 11.5px);
   color: var(--color-ink-subtle);
 }
 .music-library-add-chev {
@@ -480,14 +480,14 @@
 }
 .music-playlist-columns {
   min-height: 36px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-subtle);
 }
 .music-playlist-album {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-library-tracklist[data-playlist-view] .music-library-track-duration {
@@ -584,7 +584,7 @@
 }
 .music-library-tracklist-header p,
 .music-library-tracklist-header > span {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-library-track {
@@ -601,7 +601,7 @@
   background: var(--color-elevated);
 }
 .music-library-track-number {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-subtle);
 }
@@ -629,13 +629,13 @@
   text-overflow: ellipsis;
 }
 .music-library-track-copy strong {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 550;
   color: var(--color-ink);
 }
 .music-library-track-copy small,
 .music-library-track-duration {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-library-track-more {
@@ -713,7 +713,7 @@
   gap: 10px;
   padding: 8px 12px;
   border-radius: 5px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   text-align: start;
   color: var(--color-ink);
 }
@@ -809,7 +809,7 @@
 }
 .music-download-row small {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-download-row > button {
   flex-shrink: 0;
@@ -878,7 +878,7 @@
 .music-like-this-ask > p {
   margin: 0;
   padding: 2px 10px 8px;
-  font-size: 11.5px;
+  font-size: var(--music-type-11-5, 11.5px);
   color: var(--color-ink-subtle);
 }
 .music-like-this-ask > button {
@@ -888,7 +888,7 @@
   padding-inline: 10px;
   border-radius: 7px;
   text-align: start;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink);
 }
 .music-like-this-ask > button:hover,
@@ -902,7 +902,7 @@
 }
 .music-library-playlist-heading > .music-playlist-build-status {
   margin: -6px 0 0;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   line-height: 1.5;
   color: var(--color-ink-muted);
 }

@@ -39,12 +39,12 @@
   gap: 5px;
 }
 .music-label-line {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   color: var(--color-ink);
 }
 .music-label-note {
-  font-size: 12.5px;
+  font-size: var(--music-type-12-5, 12.5px);
   line-height: 1.55;
   color: var(--color-ink-muted);
   display: -webkit-box;
@@ -54,7 +54,7 @@
 }
 .music-label-facts button {
   align-self: flex-start;
-  font-size: 12.5px;
+  font-size: var(--music-type-12-5, 12.5px);
   font-weight: 600;
   color: var(--color-accent);
 }
@@ -63,7 +63,7 @@
 }
 .music-label-count {
   flex-shrink: 0;
-  font-size: 12.5px;
+  font-size: var(--music-type-12-5, 12.5px);
   color: var(--color-ink-subtle);
   font-variant-numeric: tabular-nums;
 }

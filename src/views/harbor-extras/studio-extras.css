@@ -1,0 +1,162 @@
+/* Studio look for Harbor's own screens (calendar, sports, anime, Subling, feed, people, profile,
+   groups, brands, Watch Together and the rest). Everything is gated on the Studio layout, so
+   every other look renders exactly as before. */
+
+/* Calendar: the reminders bell from the shared reminders manager, sized like Studio icon buttons. */
+[data-theme-layout="studio"] .studio-cal-reminders > button:first-child {
+  height: 32px;
+  width: 32px;
+  border: 0;
+  background: var(--color-elevated);
+}
+[data-theme-layout="studio"] .studio-cal-reminders > button:first-child:hover {
+  background: var(--color-raised);
+}
+
+/* Page titles and page tops on Harbor's own pages (feed, groups, people, brands, awards and the
+   rest). The class only marks the element; the old look ignores it. */
+[data-theme-layout="studio"] .studio-xt-title {
+  font-family: var(--font-sans);
+  font-size: var(--studio-text-title);
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+}
+[data-theme-layout="studio"] .studio-xt-eyebrow {
+  display: none;
+}
+[data-theme-layout="studio"] .studio-xt-top {
+  padding-top: var(--studio-page-top);
+}
+[data-theme-layout="studio"] .studio-xt-wash {
+  display: none;
+}
+
+/* Sports: same structure, Studio spacing and type. */
+[data-theme-layout="studio"] .sports-hub .sh-masthead {
+  padding: var(--studio-page-top) var(--studio-page-x) 16px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-eyebrow {
+  display: none;
+}
+[data-theme-layout="studio"] .sports-hub .sh-masthead h1 {
+  margin: 0;
+  font-size: var(--studio-text-title);
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+}
+[data-theme-layout="studio"] .sports-hub .sh-today {
+  margin-top: 2px;
+  font-size: 13px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-view-tabs {
+  gap: 20px;
+  margin: 0 var(--studio-page-x) 20px;
+  border-bottom-color: var(--color-edge);
+}
+[data-theme-layout="studio"] .sports-hub .sh-view-tabs > button:not(.sh-icon) {
+  padding: 10px 0 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+[data-theme-layout="studio"] .sports-hub .sh-view-tabs > button[aria-pressed="true"]:after {
+  height: 2px;
+  border-radius: 2px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-body {
+  padding-inline: var(--studio-page-x);
+}
+[data-theme-layout="studio"] :is(.sports-hub, .sh-match-page) .sh-button {
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--studio-radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  gap: 6px;
+}
+[data-theme-layout="studio"] :is(.sports-hub, .sh-match-page) .sh-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--studio-radius-pill);
+}
+[data-theme-layout="studio"] .sports-hub .sh-sport-tabs {
+  gap: 8px;
+  padding-bottom: 16px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-sport-tabs button {
+  min-height: 32px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: var(--studio-radius-pill);
+  background: var(--color-elevated);
+  font-weight: 500;
+}
+[data-theme-layout="studio"] .sports-hub .sh-sport-tabs button:hover {
+  background: var(--color-raised);
+}
+[data-theme-layout="studio"] .sports-hub .sh-sport-tabs button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+[data-theme-layout="studio"] .sports-hub .sh-section {
+  margin: 8px 0 36px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-section-head {
+  margin-bottom: 14px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-section-head h2 {
+  font-size: var(--studio-text-section);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-theme-layout="studio"] .sports-hub .sh-personalize-banner {
+  border-radius: var(--studio-radius-lg);
+  padding: 16px 18px;
+}
+[data-theme-layout="studio"] .sports-hub .sh-event-card {
+  border-radius: var(--studio-radius-lg);
+}
+[data-theme-layout="studio"] .sh-match-page {
+  padding-top: var(--studio-page-top);
+  padding-inline: var(--studio-page-x);
+}
+[data-theme-layout="studio"] .sh-match-page h1 {
+  letter-spacing: -0.01em;
+}
+
+/* Watch Together: the floating card and the invite dialog, as Studio menus. */
+[data-theme-layout="studio"] .harbor-together-surface {
+  background-image: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--studio-radius-lg);
+  box-shadow: var(--studio-shadow-pop, 0 24px 60px -20px rgb(0 0 0 / 0.7));
+}
+[data-theme-layout="studio"] .harbor-together-surface button.rounded-lg,
+[data-theme-layout="studio"] .harbor-together-surface button.rounded-md,
+[data-theme-layout="studio"] .harbor-together-surface button.rounded-xl {
+  border-radius: var(--studio-radius-pill);
+}
+[data-theme-layout="studio"] .harbor-together-surface input.rounded-lg,
+[data-theme-layout="studio"] .harbor-together-surface input.rounded-md {
+  border-radius: var(--studio-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme-layout="studio"] .sports-hub .sh-event-card:hover {
+    transform: none;
+  }
+}
+
+/* Hero names (a person, a folder, an award) stay large, in Studio's sans. */
+[data-theme-layout="studio"] .studio-xt-display {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+[data-theme-layout="studio"] .studio-xt-px {
+  padding-inline: var(--studio-page-x);
+}

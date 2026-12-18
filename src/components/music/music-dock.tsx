@@ -1,3 +1,4 @@
+import { isAppleMusicError, needsAppleMusicSetup } from "@/lib/music/apple-music";
 import { trackViewportBottom } from "@/lib/viewport-bottom";
 import {
   musicDockCanAutoHide,
@@ -48,6 +49,9 @@ import { MusicSourcePicker } from "./music-source-picker";
 import { requestMusicConnection } from "./music-connections";
 import { MusicServiceLogo } from "./music-service-logo";
 import { MusicQualityBadge } from "./music-quality-badge";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import "./studio-music-type.css";
+import "./studio-music-dock.css";
 import { useMusicTrackContextMenu } from "./music-track-menu";
 import { useMusicDockLayout } from "@/lib/music/dock-layout";
 import { MusicDockVisualizer } from "./music-dock-visualizer";
@@ -71,6 +75,8 @@ import { getMusicSpeakerState, subscribeMusicSpeakerState } from "@/lib/music/ca
 import "./music-dock.css";
 
 const DOCK_HEIGHT = 76;
+/** Studio floats the bar 12px off the window edge; the gap is part of the dock's height. */
+const STUDIO_DOCK_HEIGHT = 84;
 const TAB_HEIGHT = 48;
 const SKIP_AFTER_SECONDS = 20;
 const SETTLE_MS = 1200;
@@ -113,11 +119,14 @@ function useDockInset(
     if (!dock || !root || !visible) return;
     let sizeObserver: ResizeObserver | null = null;
     let observed: HTMLElement | null | undefined;
+    let applyRef: (() => void) | null = null;
     const attach = () => {
       let rail: HTMLElement | null = null;
       for (const child of Array.from(root.children)) {
         if (child === dock) break;
-        if (child instanceof HTMLElement && child.tagName === "ASIDE") rail = child;
+        // The assistant is an aside too, but it opens on the far edge.
+        if (child instanceof HTMLElement && child.matches("aside:not([data-assistant-root])"))
+          rail = child;
       }
       // Games swaps navigation in one reserved column. Themes without a main
       // sidebar keep their normal full-width player, including on leaving Games.
@@ -138,17 +147,39 @@ function useDockInset(
       const apply = () => {
         const position = getComputedStyle(measured).position;
         const outOfFlow = position === "fixed" || position === "absolute";
-        setInset(gamesActive && rail ? measured.offsetWidth : outOfFlow ? 0 : measured.offsetWidth);
+        if (gamesActive && rail) {
+          // Studio keeps its icon rail beside the games list, so the dock clears both.
+          const beside =
+            measured !== rail && document.documentElement.dataset.themeLayout === "studio";
+          setInset(measured.offsetWidth + (beside ? rail.offsetWidth : 0));
+          return;
+        }
+        // Studio's floating menu is out of flow but keeps a column of its own while it is shown.
+        const docked = document.documentElement.dataset.studioPanel === "shown";
+        setInset(
+          outOfFlow
+            ? docked && measured.matches("[data-studio-menu-panel]")
+              ? measured.offsetLeft + measured.offsetWidth
+              : 0
+            : measured.offsetWidth,
+        );
       };
       apply();
       sizeObserver = new ResizeObserver(apply);
       sizeObserver.observe(measured);
+      applyRef = apply;
     };
     attach();
+    const panelObserver = new MutationObserver(() => applyRef?.());
+    panelObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-studio-panel"],
+    });
     const treeObserver = new MutationObserver(attach);
     treeObserver.observe(root, { childList: true, subtree: gamesActive });
     return () => {
       treeObserver.disconnect();
+      panelObserver.disconnect();
       sizeObserver?.disconnect();
     };
   }, [ref, visible, collapsed, gamesActive]);
@@ -235,6 +266,7 @@ export function MusicDock() {
   }, [topKind]);
   const { settings: dockSettings } = useSettings();
   const appearance = useMusicAppearance();
+  const studio = useIsStudio();
   const dockParts = useMusicDockLayout();
   const toggleLyrics = useCallback((mode: "karaoke" | "compact") => {
     setLyricsMenuOpen(false);
@@ -375,7 +407,10 @@ export function MusicDock() {
   // Readers hide the navigation without removing its layout column. Their
   // fixed full-window surface must not inherit that invisible sidebar width.
   const inset = chromeHidden ? 0 : measuredInset;
-  const stuckError = player.error && !player.error.startsWith("music.cast.") ? player.error : null;
+  const stuckError =
+    player.error && !player.error.startsWith("music.cast.") && !needsAppleMusicSetup(player.error)
+      ? player.error
+      : null;
   const stuckKey = `${player.current?.connectorId ?? ""}:${player.current?.id ?? ""}`;
   const hasNext = player.queueIndex >= 0 && player.queueIndex < player.queue.length - 1;
   const autoHideAllowed = musicDockCanAutoHide({
@@ -710,6 +745,75 @@ export function MusicDock() {
     );
   }
 
+  const seekBar = (
+    <div
+      className="music-dock-seek"
+      data-dragging={dragging || undefined}
+      onPointerMove={(event) => {
+        approachThumb(event, position / duration);
+        const rect = event.currentTarget.getBoundingClientRect();
+        setHoverFrac(
+          rect.width ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0,
+        );
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty("--dock-thumb-approach");
+        setHoverFrac(null);
+      }}
+    >
+      <span className="music-dock-seek-track" aria-hidden="true">
+        {hoverFrac !== null && !resolving && (
+          <span className="music-dock-seek-preview" style={{ width: `${hoverFrac * 100}%` }} />
+        )}
+        <span className="music-dock-seek-fill" style={{ width: percent }} />
+        {dockSettings.musicSeekThumb &&
+          (dockSettings.musicSeekThumbHover === false || hoverFrac !== null || dragging) && (
+            <span
+              className="music-dock-seek-thumb"
+              style={{ insetInlineStart: `clamp(12px, ${percent}, calc(100% - 12px))` }}
+            />
+          )}
+      </span>
+      {hoverFrac !== null && !resolving && (
+        <span
+          className="music-dock-seek-tip"
+          aria-hidden="true"
+          style={{ insetInlineStart: `clamp(22px, ${hoverFrac * 100}%, calc(100% - 22px))` }}
+        >
+          {timeLabel(hoverFrac * duration)}
+        </span>
+      )}
+      <input
+        type="range"
+        min={0}
+        max={duration}
+        step={1}
+        value={position}
+        disabled={resolving}
+        aria-label={t("music.position")}
+        aria-valuetext={`${timeLabel(position)} / ${timeLabel(duration)}`}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || resolving) return;
+          draggingRef.current = true;
+          setDragging(true);
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={cancelScrub}
+        onLostPointerCapture={() => {
+          if (draggingRef.current) cancelScrub();
+        }}
+        onBlur={(event) => commitScrub(Number(event.currentTarget.value))}
+        onChange={(event) => {
+          const value = Number(event.currentTarget.value);
+          setScrub(value);
+          if (!draggingRef.current) seekMusic(value);
+        }}
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent opacity-0 disabled:cursor-default"
+      />
+    </div>
+  );
+
   return (
     <>
       {autoHidden && (
@@ -731,6 +835,7 @@ export function MusicDock() {
         key="music-dock-bar"
         ref={dockRef}
         data-music-dock
+        data-studio={studio || undefined}
         data-auto-hidden={autoHidden || undefined}
         data-expanded={expanded || undefined}
         data-lyrics-open={lyricsMode !== null || undefined}
@@ -765,7 +870,7 @@ export function MusicDock() {
           {
             insetInlineStart: inset,
             insetInlineEnd: 0,
-            height: DOCK_HEIGHT,
+            height: studio ? STUDIO_DOCK_HEIGHT : DOCK_HEIGHT,
             bottom: "var(--harbor-viewport-bottom, 0px)",
             ...(artworkColor
               ? { "--music-art-accent": artworkColor.color, "--music-art-ink": artworkColor.ink }
@@ -806,74 +911,11 @@ export function MusicDock() {
             onToggleSize={toggleLyricSize}
           />
         )}
-        <div
-          className="music-dock-seek"
-          data-dragging={dragging || undefined}
-          onPointerMove={(event) => {
-            approachThumb(event, position / duration);
-            const rect = event.currentTarget.getBoundingClientRect();
-            setHoverFrac(
-              rect.width ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0,
-            );
-          }}
-          onPointerLeave={(event) => {
-            event.currentTarget.style.removeProperty("--dock-thumb-approach");
-            setHoverFrac(null);
-          }}
-        >
-          <span className="music-dock-seek-track" aria-hidden="true">
-            {hoverFrac !== null && !resolving && (
-              <span className="music-dock-seek-preview" style={{ width: `${hoverFrac * 100}%` }} />
-            )}
-            <span className="music-dock-seek-fill" style={{ width: percent }} />
-            {dockSettings.musicSeekThumb &&
-              (dockSettings.musicSeekThumbHover === false || hoverFrac !== null || dragging) && (
-                <span
-                  className="music-dock-seek-thumb"
-                  style={{ insetInlineStart: `clamp(12px, ${percent}, calc(100% - 12px))` }}
-                />
-              )}
-          </span>
-          {hoverFrac !== null && !resolving && (
-            <span
-              className="music-dock-seek-tip"
-              aria-hidden="true"
-              style={{ insetInlineStart: `clamp(22px, ${hoverFrac * 100}%, calc(100% - 22px))` }}
-            >
-              {timeLabel(hoverFrac * duration)}
-            </span>
-          )}
-          <input
-            type="range"
-            min={0}
-            max={duration}
-            step={1}
-            value={position}
-            disabled={resolving}
-            aria-label={t("music.position")}
-            aria-valuetext={`${timeLabel(position)} / ${timeLabel(duration)}`}
-            onPointerDown={(event) => {
-              if (event.button !== 0 || resolving) return;
-              draggingRef.current = true;
-              setDragging(true);
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerUp={onPointerUp}
-            onPointerCancel={cancelScrub}
-            onLostPointerCapture={() => {
-              if (draggingRef.current) cancelScrub();
-            }}
-            onBlur={(event) => commitScrub(Number(event.currentTarget.value))}
-            onChange={(event) => {
-              const value = Number(event.currentTarget.value);
-              setScrub(value);
-              if (!draggingRef.current) seekMusic(value);
-            }}
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent opacity-0 disabled:cursor-default"
-          />
-        </div>
+        {!studio && seekBar}
 
-        <div className="grid h-full grid-cols-[1fr_auto_auto] items-center gap-1 px-3 pt-2 pb-2 @[700px]:gap-2 @[700px]:px-5 @[900px]:grid-cols-[1fr_auto_1fr]">
+        <div
+          className={`${studio ? "studio-dock-grid " : ""}grid h-full grid-cols-[1fr_auto_auto] items-center gap-1 px-3 pt-2 pb-2 @[700px]:gap-2 @[700px]:px-5 @[900px]:grid-cols-[1fr_auto_1fr]`}
+        >
           <div className="flex items-center gap-2 @[900px]:pe-4">
             <button
               type="button"
@@ -966,91 +1008,107 @@ export function MusicDock() {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-0.5">
-            <button
-              type="button"
-              onClick={toggleMusicShuffle}
-              aria-pressed={transport.shuffle}
-              data-music-tooltip=""
-              aria-label={t("music.transport.shuffle")}
-              className={`${dockParts.shuffle ? "hidden @[600px]:grid" : "hidden"} ${transport.shuffle ? ICON_BUTTON_ON : ICON_BUTTON}`}
-            >
-              <MusicGlyph name="shuffle" size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => previousMusic()}
-              aria-label={t("music.previous")}
-              className={ICON_BUTTON}
-            >
-              <MusicGlyph name="previous" size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={toggleMusicPlayback}
-              disabled={resolving}
-              aria-label={playing ? t("music.pause") : t("music.play")}
-              className="music-dock-play grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-canvas transition-opacity duration-200 ease-out disabled:opacity-55"
-            >
-              {resolving ? (
-                <MusicGlyph name="loading" size={20} className="animate-spin" aria-hidden="true" />
-              ) : playing ? (
-                <MusicGlyph name="pause" size={20} aria-hidden="true" />
-              ) : (
-                <MusicGlyph name="play" size={20} aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => nextMusic()}
-              aria-label={t("music.next")}
-              className={ICON_BUTTON}
-            >
-              <MusicGlyph name="next" size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={cycleMusicRepeat}
-              aria-pressed={transport.repeat !== "off"}
-              aria-label={repeatLabel}
-              data-music-tooltip=""
-              className={`${dockParts.repeat ? "hidden @[600px]:grid" : "hidden"} ${transport.repeat === "off" ? ICON_BUTTON : ICON_BUTTON_ON}`}
-            >
-              {transport.repeat === "one" ? (
-                <MusicGlyph name="repeat-one" size={18} aria-hidden="true" />
-              ) : (
-                <MusicGlyph name="repeat" size={18} aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={openQueue}
-              aria-expanded={queueOpen}
-              aria-label={t("music.transport.openQueue")}
-              data-music-tooltip=""
-              className={`${speaker.active ? "hidden" : ""} @[700px]:hidden ${queueOpen ? ICON_BUTTON_ON : ICON_BUTTON}`}
-            >
-              <MusicGlyph name="queue" size={18} aria-hidden="true" />
-            </button>
-            {speaker.active && speaker.device && (
+          <div className={studio ? "studio-dock-center" : "contents"}>
+            <div className="flex items-center justify-center gap-0.5">
               <button
                 type="button"
-                onClick={openSpeakers}
-                aria-label={`${t("music.cast.title")} · ${speaker.device.name}`}
+                onClick={toggleMusicShuffle}
+                aria-pressed={transport.shuffle}
                 data-music-tooltip=""
-                className={`@[700px]:hidden ${ICON_BUTTON_ON}`}
+                aria-label={t("music.transport.shuffle")}
+                className={`${dockParts.shuffle ? "hidden @[600px]:grid" : "hidden"} ${transport.shuffle ? ICON_BUTTON_ON : ICON_BUTTON}`}
               >
-                <span className="music-dock-device size-8">
-                  <CastIcon device={speaker.device} size={32} />
-                </span>
+                <MusicGlyph name="shuffle" size={18} aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                onClick={() => previousMusic()}
+                aria-label={t("music.previous")}
+                className={ICON_BUTTON}
+              >
+                <MusicGlyph name="previous" size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleMusicPlayback}
+                disabled={resolving}
+                aria-label={playing ? t("music.pause") : t("music.play")}
+                className="music-dock-play grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-canvas transition-opacity duration-200 ease-out disabled:opacity-55"
+              >
+                {resolving ? (
+                  <MusicGlyph
+                    name="loading"
+                    size={20}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : playing ? (
+                  <MusicGlyph name="pause" size={20} aria-hidden="true" />
+                ) : (
+                  <MusicGlyph name="play" size={20} aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => nextMusic()}
+                aria-label={t("music.next")}
+                className={ICON_BUTTON}
+              >
+                <MusicGlyph name="next" size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={cycleMusicRepeat}
+                aria-pressed={transport.repeat !== "off"}
+                aria-label={repeatLabel}
+                data-music-tooltip=""
+                className={`${dockParts.repeat ? "hidden @[600px]:grid" : "hidden"} ${transport.repeat === "off" ? ICON_BUTTON : ICON_BUTTON_ON}`}
+              >
+                {transport.repeat === "one" ? (
+                  <MusicGlyph name="repeat-one" size={18} aria-hidden="true" />
+                ) : (
+                  <MusicGlyph name="repeat" size={18} aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={openQueue}
+                aria-expanded={queueOpen}
+                aria-label={t("music.transport.openQueue")}
+                data-music-tooltip=""
+                className={`${speaker.active ? "hidden" : ""} @[700px]:hidden ${queueOpen ? ICON_BUTTON_ON : ICON_BUTTON}`}
+              >
+                <MusicGlyph name="queue" size={18} aria-hidden="true" />
+              </button>
+              {speaker.active && speaker.device && (
+                <button
+                  type="button"
+                  onClick={openSpeakers}
+                  aria-label={`${t("music.cast.title")} · ${speaker.device.name}`}
+                  data-music-tooltip=""
+                  className={`@[700px]:hidden ${ICON_BUTTON_ON}`}
+                >
+                  <span className="music-dock-device size-8">
+                    <CastIcon device={speaker.device} size={32} />
+                  </span>
+                </button>
+              )}
+            </div>
+            {studio && (
+              <div className="studio-dock-progress" dir="ltr">
+                <span style={MUSIC_TIME_FONT}>{timeLabel(position)}</span>
+                {seekBar}
+                <span style={MUSIC_TIME_FONT}>{timeLabel(duration)}</span>
+              </div>
             )}
           </div>
 
           <div className="flex items-center justify-end gap-1">
             <div className="hidden items-center justify-end gap-1 @[700px]:flex">
               {dockParts.quality && !isMusicVideoActive() && (
-                <span className="hidden shrink-0 @[1320px]:inline-flex">
+                <span
+                  className={`hidden shrink-0 ${studio ? "@[1040px]:inline-flex" : "@[1320px]:inline-flex"}`}
+                >
                   <MusicQualityBadge track={current} />
                 </span>
               )}
@@ -1073,7 +1131,7 @@ export function MusicDock() {
                   />
                 </button>
               )}
-              {dockParts.time && (
+              {dockParts.time && !studio && (
                 <span
                   style={MUSIC_TIME_FONT}
                   className="hidden shrink-0 ps-1 pe-1 text-[15px] font-semibold tabular-nums text-ink @[820px]:block"
@@ -1193,6 +1251,23 @@ export function MusicDock() {
                 className={`${dockParts.lyrics ? "@[1350px]:hidden" : "@[1150px]:hidden"} ${ICON_BUTTON}`}
               />
             )}
+            {studio && (
+              <button
+                type="button"
+                data-music-dock-expand
+                aria-expanded={expanded}
+                aria-label={t(expanded ? "music.now.collapse" : "music.now.expand")}
+                data-music-tooltip=""
+                className={`hidden @[560px]:grid ${ICON_BUTTON}`}
+                onClick={() => {
+                  setQueueOpen(false);
+                  setLyricsMode(null);
+                  setExpanded((open) => !open);
+                }}
+              >
+                <MusicGlyph name="expand" size={18} aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               data-music-dock-close
@@ -1233,7 +1308,7 @@ export function MusicDock() {
                 />
               )}
               <span className="min-w-0 flex-1 leading-snug text-ink">
-                {player.error.startsWith("music.cast.")
+                {player.error.startsWith("music.cast.") || isAppleMusicError(player.error)
                   ? t(player.error)
                   : t("music.recovery.failed", { source: musicSourceName(current) })}
               </span>

@@ -28,7 +28,7 @@ export function MusicFreshRow({
     );
   }
   return (
-    <section className="flex min-w-0 flex-col gap-3 ps-[9px]">
+    <section className="music-fresh-empty flex min-w-0 flex-col gap-3 ps-[9px]">
       <MusicSectionHead title={title} subtitle={subtitle} />
       <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-ink-muted">
         <p role="status">

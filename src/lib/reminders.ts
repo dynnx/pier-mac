@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
+import { recordNotice } from "@/lib/notice-center/notice-store";
 
 const KEY = "harbor.reminders.v1";
 
@@ -197,6 +198,7 @@ export async function ensureNotifyPermission(): Promise<boolean> {
 
 export function fireReminderNotification(entry: ReminderEntry, title: string, body: string): void {
   playTone(entry.tone);
+  recordNotice({ kind: "reminder", title, body, action: "calendar" });
   try {
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification(title, { body, silent: true });

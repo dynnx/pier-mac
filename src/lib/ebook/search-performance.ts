@@ -35,6 +35,22 @@ export function createAsyncIndexCache<K, V>() {
   };
 }
 
+/**
+ * Starts the open catalogues at once and the sites that need heavy work in the page only after
+ * those are done, so one difficult site can never use up everyone else's time.
+ */
+export function inSearchOrder<P, T>(
+  list: P[],
+  heavy: (item: P) => boolean,
+  waitFor: (item: P) => boolean,
+  run: (item: P) => Promise<T>,
+): Promise<T>[] {
+  const started = new Map<P, Promise<T>>();
+  for (const item of list) if (!heavy(item)) started.set(item, run(item));
+  const ready = Promise.allSettled([...started].filter(([item]) => waitFor(item)).map(([, p]) => p));
+  return list.map((item) => started.get(item) ?? ready.then(() => run(item)));
+}
+
 /** Stop awaiting stale or unresponsive providers, even when their SDK ignores AbortSignal. */
 export function withSearchDeadline<T>(
   start: (signal: AbortSignal) => Promise<T>,
@@ -51,11 +67,12 @@ export function withSearchDeadline<T>(
       parentSignal?.removeEventListener("abort", abort);
       callback();
     };
-    const abort = () => {
+    const stop = (message: string) => {
       controller.abort();
-      finish(() => reject(new Error("eBook search cancelled or timed out")));
+      finish(() => reject(new Error(message)));
     };
-    const timer = setTimeout(abort, timeoutMs);
+    const abort = () => stop("Search cancelled.");
+    const timer = setTimeout(() => stop("Took too long to answer."), timeoutMs);
     parentSignal?.addEventListener("abort", abort, { once: true });
     if (parentSignal?.aborted) {
       abort();

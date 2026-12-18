@@ -44,6 +44,8 @@ const chrome: Record<string, string> = {
   "chrome.lockedShort": "{label}・ロック中",
   "chrome.harborHome": "Harborホーム",
   "chrome.sectionLibrary": "ライブラリ",
+  "chrome.sectionWatch": "視聴",
+  "chrome.sectionExplore": "探す",
   "profile.whoWatching": "誰が観ていますか？",
   "profile.editThis": "このプロフィールを編集",
   "profile.new": "新しいプロフィール",

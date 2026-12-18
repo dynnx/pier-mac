@@ -1,6 +1,10 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import { anime4kChain, type Anime4kMode, type Anime4kTier } from "@/lib/player/anime4k-modes";
+import {
+  anime4kChain,
+  type Anime4kMode,
+  type Anime4kTier,
+} from "@/lib/player/anime4k-modes";
 import { metaIsAnime } from "@/lib/player/anime-src";
 import { mpvExtraOptionKeys } from "@/lib/player/mpv-tuning";
 import { isWindowsDesktop } from "@/lib/platform";
@@ -18,12 +22,20 @@ import {
   withoutUserKeys,
   type SmartPlan,
 } from "@/lib/player/smart-picture";
-import { applySmartPictureProps, noteSmartPictureChain } from "@/lib/player/smart-picture-props";
+import {
+  applySmartPictureProps,
+  noteSmartPictureChain,
+} from "@/lib/player/smart-picture-props";
 import { setSmartPictureStatus } from "@/lib/player/smart-picture-status";
 import { useSettings, type Settings } from "@/lib/settings";
 import type { PlayerSrc } from "@/lib/view";
 
 export type Anime4kChoice = "auto" | "off" | Anime4kMode;
+
+/** A mode chosen by name in the player. It counts for this title whatever the settings say. */
+export function anime4kPicked(c: Anime4kChoice): c is Anime4kMode {
+  return c !== "auto" && c !== "off";
+}
 
 /** Anime4K may run for this title: enabled, and either unrestricted or actually anime. */
 export function anime4kWantedFor(settings: Settings, src: PlayerSrc): boolean {
@@ -38,7 +50,10 @@ type VideoSize = { width: number; height: number };
 
 /** Smart picture is in charge of the chain: switched on, and nothing makes it rest. */
 export function smartPictureOn(settings: Settings): boolean {
-  return settings.playerSmartPicture && smartRestReason(settings, isWindowsDesktop()) === null;
+  return (
+    settings.playerSmartPicture &&
+    smartRestReason(settings, isWindowsDesktop()) === null
+  );
 }
 
 /** What Smart picks for this title, or null while the manual choices are in charge. */
@@ -48,12 +63,14 @@ export function smartPlanFor(
   c: Anime4kChoice,
   size?: VideoSize,
 ): SmartPlan | null {
-  if (!smartPictureOn(settings)) return null;
+  if (!smartPictureOn(settings) || anime4kPicked(c)) return null;
   const anime = !!src.isAnime || metaIsAnime(src.meta);
   const width = size?.width ?? 0;
   const height = size?.height ?? 0;
   const tier = smartTier(width, height);
-  const steps = tier ? (settings.playerSmartStepDown?.[smartStepKey(anime, tier)] ?? 0) : 0;
+  const steps = tier
+    ? (settings.playerSmartStepDown?.[smartStepKey(anime, tier)] ?? 0)
+    : 0;
   return smartPicturePlan({
     anime,
     width,
@@ -68,7 +85,10 @@ export function smartPlanFor(
 }
 
 /** Properties Smart sets next to its chain, minus every key the user set themself. */
-export function smartPropsFor(settings: Settings, plan: SmartPlan | null): Record<string, string> {
+export function smartPropsFor(
+  settings: Settings,
+  plan: SmartPlan | null,
+): Record<string, string> {
   if (!plan) return {};
   const own = mpvExtraOptionKeys(settings.mpvExtraOptions);
   for (const [key, value] of Object.entries(settings.mpvTweaks ?? {})) {
@@ -123,7 +143,8 @@ export function anime4kShadersFor(
   c: Anime4kChoice,
   dims?: Anime4kDims,
 ): string[] {
-  if (c === "off" || !anime4kWantedFor(settings, src)) return [];
+  if (c === "off" || (c === "auto" && !anime4kWantedFor(settings, src)))
+    return [];
   const tier = gatedTier(settings);
   if (c === "auto") {
     return anime4kChain(
@@ -151,7 +172,8 @@ export function fullShaderChain(
   const custom = (settings.customGlslShaders || [])
     .filter((s) => s.enabled && s.path?.trim())
     .map((s) => s.path.replace(/\\/g, "/"));
-  const plan = known === undefined ? smartPlanFor(settings, src, choice, size) : known;
+  const plan =
+    known === undefined ? smartPlanFor(settings, src, choice, size) : known;
   if (plan) {
     const picked = plan.anime4k
       ? anime4kChain(
@@ -163,7 +185,12 @@ export function fullShaderChain(
     return [...picked, ...tonemapShaderChain(settings), ...custom];
   }
   const { before, after } = splitShaderChainAroundUpscaler(settings);
-  return [...before, ...anime4kShadersFor(settings, src, choice, dims), ...after, ...custom];
+  return [
+    ...before,
+    ...anime4kShadersFor(settings, src, choice, dims),
+    ...after,
+    ...custom,
+  ];
 }
 
 export function useAnime4k(
@@ -178,10 +205,14 @@ export function useAnime4k(
 ) {
   const { settings, update } = useSettings();
   const choice = (settings.playerAnime4kOverride as Anime4kChoice) || "auto";
-  const size: VideoSize = { width: videoSourceWidth, height: videoSourceHeight };
+  const size: VideoSize = {
+    width: videoSourceWidth,
+    height: videoSourceHeight,
+  };
   const smart = smartPlanFor(settings, src, choice, size);
-  const wanted = smart ? true : anime4kWantedFor(settings, src);
-  const available = smart ? true : !!settings.playerAnime4kFolder && wanted;
+  const wanted = smart
+    ? true
+    : anime4kPicked(choice) || anime4kWantedFor(settings, src);
   const dims: Anime4kDims = {
     srcWidth: videoSourceWidth,
     displayWidth: displayWidthPx(videoWidth),
@@ -222,7 +253,9 @@ export function useAnime4k(
 
   const smartStatus = smart ? JSON.stringify(smart) : "";
   useEffect(() => {
-    setSmartPictureStatus(smartStatus ? (JSON.parse(smartStatus) as SmartPlan) : null);
+    setSmartPictureStatus(
+      smartStatus ? (JSON.parse(smartStatus) as SmartPlan) : null,
+    );
     return () => setSmartPictureStatus(null);
   }, [smartStatus]);
 
@@ -230,8 +263,28 @@ export function useAnime4k(
   // the configured default instead of inheriting the last selection.
   useEffect(() => () => update({ playerAnime4kOverride: "auto" }), [update]);
 
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
   const setMode = (c: string) => {
-    update({ playerAnime4kOverride: c });
+    if (!anime4kPicked(c as Anime4kChoice) || settings.playerAnime4kFolder) {
+      update({ playerAnime4kOverride: c });
+      return;
+    }
+    // The first pick fetches the shader files, so it works without a trip to Settings.
+    void import("@/lib/anime4k")
+      .then((m) => m.downloadAnime4k(false))
+      .then((folder) => {
+        update({ playerAnime4kFolder: folder });
+        if (open.current) update({ playerAnime4kOverride: c });
+      })
+      .catch((e) =>
+        console.warn("[anime4k] the shader files could not be fetched", e),
+      );
   };
 
   const displayMode: Anime4kChoice = smart
@@ -244,5 +297,14 @@ export function useAnime4k(
         ? (settings.playerAnime4kMode as Anime4kMode)
         : choice;
 
-  return { mode: displayMode, setMode, available };
+  // The keyboard's "on": the usual choice where it applies, or the default mode by name elsewhere.
+  const turnOn = () =>
+    setMode(
+      smartPictureOn(settings) ||
+        (settings.playerAnime4kFolder && anime4kWantedFor(settings, src))
+        ? "auto"
+        : settings.playerAnime4kMode || "A",
+    );
+
+  return { mode: displayMode, setMode, turnOn, available: true };
 }

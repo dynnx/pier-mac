@@ -2366,6 +2366,8 @@ const catalogAC: Record<string, string> = {
   "chrome.restore": "बहाल करें",
   "chrome.scrollForMore": "और देखने के लिए स्क्रॉल करें",
   "chrome.sectionLibrary": "लाइब्रेरी",
+  "chrome.sectionWatch": "देखें",
+  "chrome.sectionExplore": "ब्राउज़ करें",
   "chrome.watchTogether": "साथ में देखें",
   "click to cancel": "रद्द करने के लिए क्लिक करें",
   "commentary, descriptive": "कमेंट्री, वर्णनात्मक",

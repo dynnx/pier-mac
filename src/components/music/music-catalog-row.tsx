@@ -272,7 +272,7 @@ export function MusicCatalogRow({
 
   if (connect || status === "error" || (status === "ready" && visible.length === 0)) {
     return (
-      <section className={`flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
+      <section className={`music-section flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
         <MusicSectionHead
           title={heading}
           subtitle={caption}
@@ -293,7 +293,7 @@ export function MusicCatalogRow({
   if (row.layout === "wide") {
     const feature = visible[0];
     return (
-      <section className={`flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
+      <section className={`music-section flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
         <MusicSectionHead
           title={heading}
           subtitle={caption}
@@ -325,9 +325,13 @@ export function MusicCatalogRow({
     <span className="flex min-w-0 items-center gap-2.5">
       {titleLogo && <span className="grid shrink-0 place-items-center">{titleLogo}</span>}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[17px] font-medium tracking-tight text-ink">{heading}</span>
+        <span className="music-section-title truncate text-[17px] font-medium tracking-tight text-ink">
+          {heading}
+        </span>
         {caption && (
-          <span className="truncate text-[12px] font-medium text-ink-subtle">{caption}</span>
+          <span className="music-section-caption truncate text-[12px] font-medium text-ink-subtle">
+            {caption}
+          </span>
         )}
       </span>
     </span>

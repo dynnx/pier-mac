@@ -1,4 +1,6 @@
+import { useEffect, type MouseEvent, type RefObject } from "react";
 import { DmUnreadBadge } from "@/components/dm/dm-unread-badge";
+import { GitHubAccountDialog } from "@/views/account/github-account-dialog";
 import { HarborAccountDialog } from "@/views/account/harbor-account-dialog";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { useT } from "@/lib/i18n";
@@ -23,6 +25,8 @@ export function AccountMenu({
   onOpenSettings,
   settingsActive = false,
   triggerClassName,
+  showName = false,
+  menuBefore,
 }: {
   trigger?: TriggerKind;
   placement?: "up" | "down";
@@ -32,6 +36,17 @@ export function AccountMenu({
   onOpenSettings?: () => void;
   settingsActive?: boolean;
   triggerClassName?: string;
+  /** The avatar trigger also says whose profile it is. */
+  showName?: boolean;
+  /**
+   * A shorter menu of the caller's own that the avatar opens instead. The caller opens this one
+   * through `openRef`; a click on the avatar closes it again.
+   */
+  menuBefore?: {
+    expanded: boolean;
+    onToggle: (e: MouseEvent<HTMLElement>) => void;
+    openRef: RefObject<() => void>;
+  };
 }) {
   const t = useT();
   const { settings } = useSettings();
@@ -41,6 +56,7 @@ export function AccountMenu({
     user,
     activeProfile,
     author,
+    synced,
     status,
     menuOpen,
     setMenuOpen,
@@ -51,6 +67,11 @@ export function AccountMenu({
     setPendingSwitch,
     selectProfile,
   } = ctrl;
+
+  const openRef = menuBefore?.openRef;
+  useEffect(() => {
+    if (openRef) openRef.current = () => setMenuOpen(true);
+  }, [openRef, setMenuOpen]);
 
   const isNuvio =
     settings.accountProvider === "nuvio" ||
@@ -143,37 +164,41 @@ export function AccountMenu({
           >
             <div className="truncate text-[14.5px] font-medium tracking-tight text-ink">{name}</div>
             <div className="text-[12px] text-ink-subtle">
-              {!author && !kid && !collapsed ? (
+              {!synced && !kid && !collapsed ? (
                 <button
                   type="button"
                   onClick={ctrl.openHarborAuth}
-                  aria-label={t("Sign in to Harbor")}
+                  aria-label={t("Sign in with GitHub")}
                   className="group/harbor-signin pointer-events-auto grid max-w-full text-start underline underline-offset-2 transition-colors hover:text-ink focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   <span
                     aria-hidden
                     className="col-start-1 row-start-1 truncate group-hover/harbor-signin:invisible group-focus-visible/harbor-signin:invisible"
                   >
-                    {t("Signed out of Harbor")}
+                    {t("Not synced")}
                   </span>
                   <span
                     aria-hidden
                     className="invisible col-start-1 row-start-1 truncate group-hover/harbor-signin:visible group-focus-visible/harbor-signin:visible"
                   >
-                    {t("Sign in to Harbor")}
+                    {t("Sign in with GitHub")}
                   </span>
                 </button>
               ) : (
-                <SubtitleText author={author} />
+                <SubtitleText />
               )}
             </div>
           </div>
         </div>
       ) : trigger === "avatar" ? (
         <button
-          onClick={() => setMenuOpen((o) => !o)}
+          type="button"
+          onClick={(e) => {
+            if (menuBefore && !menuOpen) menuBefore.onToggle(e);
+            else setMenuOpen((o) => !o);
+          }}
           aria-haspopup="menu"
-          aria-expanded={menuOpen}
+          aria-expanded={menuOpen || !!menuBefore?.expanded}
           aria-label={name}
           className={
             triggerClassName ??
@@ -181,6 +206,9 @@ export function AccountMenu({
           }
         >
           {avatar("md")}
+          {showName && (
+            <span className="min-w-0 flex-1 truncate text-start text-[15px] text-ink">{name}</span>
+          )}
         </button>
       ) : (
         <button
@@ -219,8 +247,14 @@ export function AccountMenu({
       )}
 
       {ctrl.authOpen && (
-        <HarborAccountDialog
+        <GitHubAccountDialog
           onClose={() => ctrl.setAuthOpen(false)}
+          returnFocus={ctrl.authReturnFocus.current}
+        />
+      )}
+      {ctrl.harborAuthOpen && (
+        <HarborAccountDialog
+          onClose={() => ctrl.setHarborAuthOpen(false)}
           returnFocus={ctrl.authReturnFocus.current}
         />
       )}

@@ -1,3 +1,4 @@
+import { isAppleMusicError } from "@/lib/music/apple-music";
 import { useMemo, useState } from "react";
 import { FolderOpen, Music2, Pause, Play, Radio, Server } from "@/components/icons/music-icons";
 import { Poster } from "@/components/poster";
@@ -140,7 +141,9 @@ function ResumeHero({
             {track.title}
           </h2>
           {player.error && current ? (
-            <p className={`${DECK} text-danger`}>{player.error}</p>
+            <p className={`${DECK} text-danger`}>
+              {isAppleMusicError(player.error) ? t(player.error) : player.error}
+            </p>
           ) : (
             <p className={DECK} title={line}>
               {line}

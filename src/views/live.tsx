@@ -27,6 +27,8 @@ import { useEpg, useNowTick } from "./live/hooks/use-epg";
 import { useXtreamEpgFallback } from "./live/hooks/use-xtream-epg-fallback";
 import { useIptvPlaylist } from "./live/hooks/use-iptv-playlist";
 import { MultiviewView } from "./multiview";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioLiveView } from "./live/studio/studio-live-view";
 import {
   supportsMultiview,
   VIEW_MODE_EVENT,
@@ -73,6 +75,10 @@ function writeMode(m: ViewMode) {
 }
 
 export function LiveView({ active }: { active: boolean }) {
+  return useIsStudio() ? <StudioLiveView active={active} /> : <ClassicLiveView active={active} />;
+}
+
+function ClassicLiveView({ active }: { active: boolean }) {
   const t = useT();
   const { settings } = useSettings();
   const { openMeta, setView } = useView();

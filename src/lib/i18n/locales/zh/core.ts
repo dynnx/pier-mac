@@ -42,6 +42,8 @@ const core: Record<string, string> = {
   "chrome.lockedShort": "{label} · 已锁定",
   "chrome.harborHome": "Harbor 首页",
   "chrome.sectionLibrary": "媒体库",
+  "chrome.sectionWatch": "观看",
+  "chrome.sectionExplore": "探索",
   "profile.whoWatching": "谁在看",
   "profile.editThis": "编辑此个人资料",
   "profile.new": "新建个人资料",

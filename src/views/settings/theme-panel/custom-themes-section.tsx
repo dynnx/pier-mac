@@ -36,6 +36,8 @@ import { isHarborStyleName, parseHarborStyle, serializeHarborStyle } from "@/lib
 import { useSettings, type Settings } from "@/lib/settings";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import {
+  DEFAULT_THEME,
+  drawnPreset,
   FEATURED_CUSTOM_THEMES,
   getThemeById,
   TEMPLATE_THEMES,
@@ -227,13 +229,15 @@ export function CustomThemesSection({
       ? nextBackgroundImage(
           settings.theme.backgroundImage,
           getThemeById(id),
-          getThemeById("cool-grey"),
+          getThemeById(DEFAULT_THEME.preset),
         )
       : null;
     removeCustomTheme(id);
     revokeThemeJsConsent(id);
     if (wasActive) {
-      update({ theme: { ...settings.theme, preset: "cool-grey", backgroundImage: image } });
+      update({
+        theme: { ...settings.theme, preset: DEFAULT_THEME.preset, backgroundImage: image },
+      });
     }
   };
 
@@ -278,7 +282,7 @@ export function CustomThemesSection({
   return (
     <div className="flex flex-col gap-6">
       <ActiveBanner
-        theme={activeTheme}
+        theme={activeTheme && drawnPreset(activeTheme, settings.theme.ownLayouts)}
         onExport={() => activeTheme && showExport(activeTheme.id)}
         onCustomize={requestThemeEditor}
       />

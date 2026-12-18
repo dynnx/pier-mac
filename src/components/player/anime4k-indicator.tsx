@@ -3,9 +3,14 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "@/lib/settings";
 import type { Anime4kMode } from "@/lib/player/anime4k-modes";
-import { smartPictureOn, type Anime4kChoice } from "@/views/player/hooks/use-anime4k";
+import {
+  anime4kPicked,
+  smartPictureOn,
+  type Anime4kChoice,
+} from "@/views/player/hooks/use-anime4k";
 
-const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+const isTauri =
+  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function Anime4kIndicator({
   engine,
@@ -17,6 +22,7 @@ export function Anime4kIndicator({
   suppressed?: boolean;
 }) {
   const { settings } = useSettings();
+  const override = (settings.playerAnime4kOverride as Anime4kChoice) || "auto";
   // `vo-passes` is a large node map. Reading it every two seconds on an idle
   // badge competes with playback on slow GPUs, so poll only when Anime4K can
   // actually be running and the badge is on screen. The badge is hidden with
@@ -24,9 +30,9 @@ export function Anime4kIndicator({
   // Smart picture runs an Anime4K pass of its own; the badge would name a mode
   // nobody chose.
   const enabled =
-    !smartPictureOn(settings) &&
+    (!smartPictureOn(settings) || anime4kPicked(override)) &&
     settings.playerAnime4kIndicator &&
-    settings.playerAnime4k === true &&
+    (settings.playerAnime4k === true || anime4kPicked(override)) &&
     !!settings.playerAnime4kFolder &&
     chromeVisible &&
     engine === "mpv" &&
@@ -46,7 +52,9 @@ export function Anime4kIndicator({
     const tick = async () => {
       const passes = await invoke<string[]>("mpv_vo_passes").catch(() => null);
       if (!cancelled) {
-        setActive(Array.isArray(passes) && passes.some((p) => p.includes("Anime4K")));
+        setActive(
+          Array.isArray(passes) && passes.some((p) => p.includes("Anime4K")),
+        );
       }
     };
     void tick();
@@ -59,9 +67,10 @@ export function Anime4kIndicator({
 
   if (!active) return null;
 
-  const choice = (settings.playerAnime4kOverride as Anime4kChoice) || "auto";
+  const choice = override;
   const isAuto = choice === "auto";
-  const autoActive = isAuto && settings.playerAnime4k && settings.playerAnime4kFolder;
+  const autoActive =
+    isAuto && settings.playerAnime4k && settings.playerAnime4kFolder;
   const effectiveMode =
     isAuto && autoActive
       ? (settings.playerAnime4kMode as Anime4kMode)
@@ -75,7 +84,9 @@ export function Anime4kIndicator({
     >
       <Sparkles size={13} className="text-accent" />
       <span>Anime4K</span>
-      {effectiveMode && <span className="text-ink-subtle">{effectiveMode}</span>}
+      {effectiveMode && (
+        <span className="text-ink-subtle">{effectiveMode}</span>
+      )}
     </div>
   );
 }

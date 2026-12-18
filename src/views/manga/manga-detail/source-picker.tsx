@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 import { coverage, readableChapters, type SourceRow } from "@/lib/manga/source-match";
 import { listMangaSources, sourceIconUrl } from "@/lib/manga/sources";
 import { ALL_SOURCES } from "@/lib/manga/title-sources";
+import { sourceFailureLine } from "../source-words";
 
 function Icon({ src }: { src?: string }) {
   const [failed, setFailed] = useState(false);
@@ -21,7 +22,7 @@ function Icon({ src }: { src?: string }) {
 
 const RANK = { found: 0, looking: 1, failed: 2, missing: 3 } as const;
 
-/** Which source the chapters come from, with what each of them has. */
+/** Which source the chapters come from, what each of them has, and what is wrong with the rest. */
 export function SourcePicker({
   rows,
   selected,
@@ -33,15 +34,20 @@ export function SourcePicker({
   selected: string | null;
   language: string;
   onSelect: (id: string) => void;
-  onRetry?: () => void;
+  onRetry: (id: string) => void;
 }) {
   const t = useT();
   const sources = listMangaSources();
-  const sorted = [...rows].sort((a, b) => RANK[a.state.kind] - RANK[b.state.kind]);
+  const sorted = rows
+    .filter((row) => row.state.kind !== "failed")
+    .sort((a, b) => RANK[a.state.kind] - RANK[b.state.kind]);
+  const failed = rows.flatMap((row) =>
+    row.state.kind === "failed" ? [{ ...row, why: row.state.why }] : [],
+  );
   const status = (row: SourceRow) => {
     if (row.state.kind === "looking") return t("Looking…");
     if (row.state.kind === "missing") return t("Doesn't have it");
-    if (row.state.kind === "failed") return t("Not answering");
+    if (row.state.kind === "failed") return "";
     const { count, latest } = coverage(readableChapters(row.state.chapters, language));
     return latest > 0
       ? t("{n} chapters · up to {latest}", { n: count, latest })
@@ -56,53 +62,70 @@ export function SourcePicker({
   const found = rows.filter((row) => row.state.kind === "found").length;
 
   return (
-    <div role="group" aria-label={t("Sources")} className="flex flex-wrap gap-2">
-      {sorted.map((row) => {
-        const source = sources.find((one) => one.id === row.id);
-        const failed = row.state.kind === "failed";
-        return (
+    <div className="flex flex-col gap-3">
+      <div role="group" aria-label={t("Sources")} className="flex flex-wrap gap-2 empty:hidden">
+        {sorted.map((row) => {
+          const source = sources.find((one) => one.id === row.id);
+          return (
+            <button
+              key={row.id}
+              type="button"
+              aria-pressed={selected === row.id}
+              disabled={row.state.kind === "looking" || row.state.kind === "missing"}
+              onClick={() => onSelect(row.id)}
+              className={tile(selected === row.id)}
+            >
+              {row.state.kind === "looking" ? (
+                <Loader2
+                  size={18}
+                  className="shrink-0 animate-spin text-ink-subtle motion-reduce:animate-none"
+                />
+              ) : (
+                <Icon src={source ? sourceIconUrl(source) : undefined} />
+              )}
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-[13.5px] font-semibold text-ink">{row.name}</span>
+                <span className="truncate text-[12px] tabular-nums text-ink-subtle">
+                  {status(row)}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+        {found > 1 && (
           <button
-            key={row.id}
             type="button"
-            aria-pressed={selected === row.id}
-            disabled={row.state.kind === "looking" || row.state.kind === "missing"}
-            onClick={() => (failed ? onRetry?.() : onSelect(row.id))}
-            className={tile(selected === row.id)}
+            aria-pressed={selected === ALL_SOURCES}
+            onClick={() => onSelect(ALL_SOURCES)}
+            className={tile(selected === ALL_SOURCES)}
           >
-            {row.state.kind === "looking" ? (
-              <Loader2
-                size={18}
-                className="shrink-0 animate-spin text-ink-subtle motion-reduce:animate-none"
-              />
-            ) : (
-              <Icon src={source ? sourceIconUrl(source) : undefined} />
-            )}
+            <Layers size={18} className="shrink-0 text-ink-subtle" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[13.5px] font-semibold text-ink">{row.name}</span>
-              <span className="truncate text-[12px] tabular-nums text-ink-subtle">
-                {status(row)}
+              <span className="truncate text-[13.5px] font-semibold text-ink">
+                {t("All sources")}
+              </span>
+              <span className="truncate text-[12px] text-ink-subtle">
+                {t("Every copy of each chapter")}
               </span>
             </span>
           </button>
-        );
-      })}
-      {found > 1 && (
-        <button
-          type="button"
-          aria-pressed={selected === ALL_SOURCES}
-          onClick={() => onSelect(ALL_SOURCES)}
-          className={tile(selected === ALL_SOURCES)}
-        >
-          <Layers size={18} className="shrink-0 text-ink-subtle" />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[13.5px] font-semibold text-ink">
-              {t("All sources")}
-            </span>
-            <span className="truncate text-[12px] text-ink-subtle">
-              {t("Every copy of each chapter")}
-            </span>
-          </span>
-        </button>
+        )}
+      </div>
+      {failed.length > 0 && (
+        <ul className="flex flex-col gap-1.5">
+          {failed.map((row) => (
+            <li key={row.id} className="text-[15px] leading-relaxed text-ink-muted">
+              {sourceFailureLine(t, row.name, row.why)}{" "}
+              <button
+                type="button"
+                onClick={() => onRetry(row.id)}
+                className="font-semibold text-ink underline decoration-edge underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                {t("Try again")}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

@@ -97,7 +97,7 @@ export function GameSourceAlertsRunner() {
             const { hasDesktopNotifyPermission, sendDesktopNotification } =
               await import("@/lib/calendar");
             if (current() && (await hasDesktopNotifyPermission()) && current())
-              await sendDesktopNotification(title, body);
+              await sendDesktopNotification(title, body, undefined, undefined, false);
           },
           cursors,
         );

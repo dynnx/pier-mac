@@ -19,7 +19,7 @@
   outline: none;
 }
 .music-speakers p {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   line-height: 1.55;
   color: var(--color-ink-muted);
   margin-block: 5px;
@@ -34,7 +34,7 @@
   border-radius: 8px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -97,7 +97,7 @@
   max-width: 300px;
 }
 .music-speakers .music-speakers-note {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   max-width: 72ch;
   margin-block: 18px;
 }

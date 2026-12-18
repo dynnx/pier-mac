@@ -3,15 +3,19 @@ import { Info } from "./icons";
 import { useT } from "@/lib/i18n";
 import { loadPluginKinds } from "@/lib/plugins";
 import { schedulePluginAutoCheck } from "@/lib/plugins/auto-check";
+import { harborServer } from "@/lib/server/info";
 import { useSettings } from "@/lib/settings";
+import { VideoSitesTab } from "@/views/video-sites/settings-tab";
 import { InstalledTab } from "./plugins-panel/installed-tab";
 import { RepositoriesTab } from "./plugins-panel/repositories-tab";
 import { Section } from "./shared";
 import { useSubTabs } from "./sub-tabs";
 
-type Tab = "plugins" | "repositories";
+type Tab = "plugins" | "repositories" | "video-sites";
 
-const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** They need a way to reach other sites: the app's own, or Harbor Server's. */
+const canRunPlugins = () =>
+  typeof window !== "undefined" && ("__TAURI_INTERNALS__" in window || harborServer() !== null);
 
 export function PluginsPanel() {
   const t = useT();
@@ -20,16 +24,17 @@ export function PluginsPanel() {
   const tabs = [
     { id: "plugins" as const, label: t("Plugins") },
     { id: "repositories" as const, label: t("Repositories") },
+    { id: "video-sites" as const, label: t("Video sites") },
   ];
   useSubTabs(tabs, tab, (id) => setTab(id as Tab));
 
   useEffect(() => {
-    if (!isTauri) return;
+    if (!canRunPlugins()) return;
     void loadPluginKinds();
     schedulePluginAutoCheck(settings.pluginsAutoCheck);
   }, [settings.pluginsAutoCheck]);
 
-  if (!isTauri) {
+  if (!canRunPlugins()) {
     return (
       <Section title={t("Desktop only")}>
         <div className="flex items-start gap-2.5 rounded-[10px] bg-elevated px-4 py-3">
@@ -46,11 +51,9 @@ export function PluginsPanel() {
 
   return (
     <div key={tab} className="harbor-cascade flex flex-col gap-10">
-      {tab === "plugins" ? (
-        <InstalledTab onAddRepository={() => setTab("repositories")} />
-      ) : (
-        <RepositoriesTab />
-      )}
+      {tab === "plugins" && <InstalledTab onAddRepository={() => setTab("repositories")} />}
+      {tab === "repositories" && <RepositoriesTab />}
+      {tab === "video-sites" && <VideoSitesTab />}
     </div>
   );
 }

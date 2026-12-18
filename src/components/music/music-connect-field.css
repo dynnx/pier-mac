@@ -5,7 +5,7 @@
   min-width: 0;
 }
 .music-connect-folder > label {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 500;
   color: var(--color-ink-muted);
 }
@@ -25,7 +25,7 @@
   border-radius: 8px;
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   text-overflow: ellipsis;
 }
 .music-connect-folder-control input::placeholder {

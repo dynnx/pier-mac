@@ -1,6 +1,7 @@
 import { fetchListing, type MangaListing } from "./directory";
 import type { MangaChapter, MangaSummary } from "./model";
 import { linkListing, linkedIds } from "./reading-links";
+import { untilSlow, type SourceFailure } from "./source-failure";
 import { checkSource, splitRouted } from "./source-match";
 import { aggregateSubProviders, ensureMangaSources } from "./sources";
 
@@ -10,7 +11,8 @@ const PREFIX = "al::";
 const CAP = 200;
 const held = new Map<string, MangaListing>();
 
-export type SourceAnswer = "found" | "missing" | "failed";
+/** What a source said about a title; a failure is told by its reason. */
+export type SourceAnswer = "looking" | "found" | "missing" | SourceFailure;
 
 export const isCatalogueId = (id: string): boolean => /^al::\d+$/.test(id);
 
@@ -53,11 +55,15 @@ export function listingSummary(listing: MangaListing): MangaSummary {
   };
 }
 
-/** The title's chapters from every source that has it, as each one answers. */
+/**
+ * The title's chapters from every source that has it, as each one answers. Ends once
+ * every source has answered or been found too slow; one of those can still answer later.
+ */
 export async function streamCatalogueChapters(
   id: string,
   onChunk: (chapters: MangaChapter[]) => void,
   onSource?: (sourceId: string, answer: SourceAnswer) => void,
+  only?: string,
 ): Promise<void> {
   const [listing] = await Promise.all([catalogueListing(id), ensureMangaSources()]);
   if (!listing) return;
@@ -65,21 +71,31 @@ export async function streamCatalogueChapters(
     linkedIds(listing.key).map((linked) => [splitRouted(linked)?.source ?? "", linked]),
   );
   await Promise.all(
-    aggregateSubProviders().map(async (provider) => {
-      const copy = known.get(provider.id);
-      let state = await checkSource(
-        provider,
-        listing,
-        copy ? { id: copy, title: listing.title, cover: listing.cover } : undefined,
-      );
-      // The copy met before may have moved inside its source.
-      if (copy && state.kind === "missing") state = await checkSource(provider, listing);
-      if (state.kind === "found") {
-        linkListing(state.manga.id, listing);
-        onChunk(state.chapters);
-      }
-      if (state.kind !== "looking") onSource?.(provider.id, state.kind);
-    }),
+    aggregateSubProviders()
+      .filter((provider) => !only || provider.id === only)
+      .map((provider) => {
+        const ask = async () => {
+          const copy = known.get(provider.id);
+          let state = await checkSource(
+            provider,
+            listing,
+            copy ? { id: copy, title: listing.title, cover: listing.cover } : undefined,
+          );
+          // The copy met before may have moved inside its source.
+          if (
+            copy &&
+            (state.kind === "missing" || (state.kind === "failed" && state.why === "changed"))
+          )
+            state = await checkSource(provider, listing);
+          if (state.kind === "found") {
+            linkListing(state.manga.id, listing);
+            onChunk(state.chapters);
+          }
+          if (state.kind === "failed") onSource?.(provider.id, state.why ?? "failed");
+          else onSource?.(provider.id, state.kind);
+        };
+        return untilSlow(ask(), () => onSource?.(provider.id, "slow"));
+      }),
   );
 }
 

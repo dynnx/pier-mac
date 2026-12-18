@@ -1,7 +1,7 @@
 import { anilistRequest } from "@/lib/anilist/client";
 import { animeRelations } from "@/lib/anilist/relations";
 import { getUiLanguage } from "@/lib/i18n";
-import { safeFetch } from "@/lib/safe-fetch";
+import { bookFetch } from "./book-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 
 export type EBook = {
@@ -867,7 +867,7 @@ async function cachedJson<T>(url: string, timeoutMs = 8_000): Promise<T> {
   const request =
     existing ??
     (async () => {
-      const response = await safeFetch(url, {
+      const response = await bookFetch(url, {
         signal: AbortSignal.timeout(timeoutMs),
         headers:
           cacheUrl.hostname === "query.wikidata.org"
@@ -951,7 +951,7 @@ export async function validateGoogleBooksApiKey(value: string): Promise<void> {
   url.searchParams.set("q", "intitle:Harbor");
   url.searchParams.set("maxResults", "1");
   url.searchParams.set("key", key);
-  const response = await safeFetch(url.toString(), { signal: AbortSignal.timeout(10_000) });
+  const response = await bookFetch(url.toString(), { signal: AbortSignal.timeout(10_000) });
   if (response.ok) return;
   let message = "Google Books rejected this API key.";
   try {
@@ -2233,6 +2233,14 @@ function sourceFallback(ebook: EBook): EBook {
         .at(-1)
         ?.replace(/[-_]+/g, " ") ?? "";
   } catch {}
+  // The address only stands in for a title in another script. It can be a bare id.
+  const readable =
+    language === "ru"
+      ? /^[\p{Script=Cyrillic}\P{L}]+$/u
+      : language === "ar"
+        ? /^[\p{Script=Arabic}\P{L}]+$/u
+        : /^[\p{Script=Latin}\P{L}]+$/u;
+  if (readable.test(ebook.title)) slug = "";
   const alternatives = [...(ebook.altTitle?.split("|") ?? []), slug].filter(Boolean);
   const localized = alternatives.find((title) =>
     language === "ar"

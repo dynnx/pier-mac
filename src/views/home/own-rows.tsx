@@ -10,6 +10,8 @@ import { useViewActions } from "@/lib/view";
 import { HubCard } from "@/views/sports/hub-cards";
 import { useHomeSports } from "./hooks/use-home-sports";
 import "@/views/sports/hub.css";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioContinueReading } from "./studio/studio-continue-reading";
 
 /** Live and coming games of the teams and sports picked in Sports. Nothing at all without any. */
 export function HomeSportsRow({ title }: { title: string }) {
@@ -41,6 +43,18 @@ export function HomeSportsRow({ title }: { title: string }) {
 
 export function HomeMangaRow({ title }: { title: string }) {
   const { openManga } = useViewActions();
+  const studio = useIsStudio();
+  if (studio)
+    return (
+      <StudioContinueReading
+        title={title}
+        onResume={(entry) => {
+          setMangaReadIntent(entry);
+          openManga(entry.id);
+        }}
+        onOpen={openManga}
+      />
+    );
   return (
     <MangaContinue
       title={title}

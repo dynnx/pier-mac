@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import * as sourceFailure from "../src/lib/manga/source-failure.ts";
 
 function load(file, deps, globals = {}) {
   const out = {};
@@ -364,6 +365,7 @@ function mangaApiFixture(hasSource) {
         portableMangaDetail: async () => ({ title: "Manga", year: 2020 }),
         portableMangaInfo: async () => ({ title: "Manga", altTitles: [], authors: [] }),
       },
+      "./source-failure": sourceFailure,
       "@/lib/storage-recovery": { setItemWithRecovery: () => {} },
       "./sources": {
         ensureMangaSources: async () => {},

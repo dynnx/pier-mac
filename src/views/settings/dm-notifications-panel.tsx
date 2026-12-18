@@ -11,6 +11,7 @@ import {
 } from "@/lib/social/dm-preferences";
 import { requestDmToastPreview } from "@/lib/social/dm-store";
 import { playDmChime } from "@/lib/social/dm-chime";
+import { Switch } from "./plugins-panel/bits";
 import { Section, ToggleRow } from "./shared";
 
 const MAX_SOUND_BYTES = 1.5 * 1024 * 1024;
@@ -108,18 +109,11 @@ export function DmNotificationsPanel() {
           >
             <Eye size={18} />
           </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={prefs.toastEnabled}
-            aria-label={t("Message preview toast")}
-            onClick={() => toggleToast(!prefs.toastEnabled)}
-            className={`relative inline-flex h-8 w-12 shrink-0 items-center rounded-full p-[3px] transition-colors ${prefs.toastEnabled ? "bg-ink" : "bg-edge"}`}
-          >
-            <span
-              className={`block h-[26px] w-[26px] rounded-full bg-canvas transition-transform ${prefs.toastEnabled ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0"}`}
-            />
-          </button>
+          <Switch
+            value={prefs.toastEnabled}
+            label={t("Message preview toast")}
+            onChange={toggleToast}
+          />
         </span>
       </div>
 

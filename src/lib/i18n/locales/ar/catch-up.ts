@@ -1,0 +1,174 @@
+// Words from many screens that had no translation yet, caught up on 2026-12-18.
+const catchUp: Record<string, string> = {
+  "open Harbor": "فتح Harbor",
+  "Harbor is locked": "Harbor مقفل",
+  Unlock: "إلغاء القفل",
+  "Home couldn't load right now": "تعذّر تحميل الصفحة الرئيسية الآن",
+  "Use offline mode": "استخدام وضع عدم الاتصال",
+  "Sync and account": "المزامنة والحساب",
+  "Sign in with GitHub": "تسجيل الدخول عبر GitHub",
+  "Synced as {name}": "تمت المزامنة باسم {name}",
+  "Not synced": "غير متزامن",
+  "{n} new episodes": "حلقات جديدة: {n}",
+  "S{s} E{e} comes out {when}": "S{s} E{e} تصدر {when}",
+  "Always show": "إظهار دائمًا",
+  "Single episodes first": "الحلقات المفردة أولًا",
+  "Let the safety filter decide": "ترك القرار لمرشّح الأمان",
+  "Filmed in a cinema": "مصوّر داخل سينما",
+  "Below your lowest quality": "أقل من أدنى جودة لديك",
+  "Above your highest quality": "أعلى من أقصى جودة لديك",
+  "Larger than your limit": "أكبر من الحد الذي حددته",
+  "A whole season, not this episode": "موسم كامل، وليس هذه الحلقة",
+  "Nothing to play in it": "لا يوجد فيه ما يمكن تشغيله",
+  "A message from the addon, not a video": "رسالة من الإضافة، وليست فيديو",
+  "Not a video file": "ليس ملف فيديو",
+  "Trailer or extra": "إعلان أو مادة إضافية",
+  "From a group known for fakes": "من مجموعة معروفة بالملفات المزيفة",
+  "Could be a harmful file": "قد يكون ملفًا ضارًا",
+  "Too small to be the real video": "أصغر من أن يكون الفيديو الحقيقي",
+  "Claims a quality that is not out yet": "يدّعي جودة لم تصدر بعد",
+  "A different title": "عنوان مختلف",
+  "A different year": "سنة مختلفة",
+  "A different season": "موسم مختلف",
+  "A different episode": "حلقة مختلفة",
+  "Not in your languages": "ليس بلغاتك",
+  "Looks like a fake": "يبدو مزيفًا",
+  "Did not pass the checks": "لم يجتز الفحوصات",
+  "No name": "بلا اسم",
+  "GitHub wants you to sign in again.": "يطلب GitHub تسجيل الدخول مرة أخرى.",
+  "The sync file on GitHub can't be read, so it is left alone.":
+    "تعذّرت قراءة ملف المزامنة على GitHub، لذلك تُرك كما هو.",
+  "GitHub asks for a break. Harbor tries again by itself.":
+    "يطلب GitHub التوقف قليلًا. سيحاول Harbor مجددًا تلقائيًا.",
+  "The last sync didn't work. Harbor tries again by itself.":
+    "لم تنجح المزامنة الأخيرة. سيحاول Harbor مجددًا تلقائيًا.",
+  "Only profiles are synced while Nuvio is your account provider.":
+    "تتم مزامنة الملفات الشخصية فقط ما دام Nuvio هو مزوّد حسابك.",
+  "Not synced yet.": "لم تتم المزامنة بعد.",
+  "Open last channels": "فتح آخر القنوات",
+  "Best quality": "أفضل جودة",
+  "When Harbor opens": "عند فتح Harbor",
+  "Open Harbor on": "فتح Harbor على",
+  "The page you see first.": "الصفحة التي تراها أولًا.",
+  "Lock Harbor": "قفل Harbor",
+  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
+    "يطلب Touch ID أو كلمة مرورك أو رمز PIN لملفك الشخصي عند فتح Harbor.",
+  "Asks for your profile's PIN when Harbor opens.": "يطلب رمز PIN لملفك الشخصي عند فتح Harbor.",
+  "Give your profile a PIN first.": "عيّن أولًا رمز PIN لملفك الشخصي.",
+  "Live TV watch history": "سجل مشاهدة البث المباشر",
+  "The channels under Recent and Most watched. Favorites and pins stay.":
+    "القنوات ضمن «الأحدث» و«الأكثر مشاهدة». تبقى المفضّلة والمثبّتة.",
+  "Your own app ID": "معرّف التطبيق الخاص بك",
+  "App ID": "معرّف التطبيق",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
+    "اختياري. استخدم تطبيقًا أنشأته على anilist.co/settings/developer، مع https://anilist.co/api/v2/oauth/pin كعنوان لإعادة التوجيه. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Harbor.",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
+    "اختياري. استخدم تطبيقًا أنشأته على myanimelist.net/apiconfig من النوع Other. بعد تسجيل الدخول، الصق عنوان الصفحة التي تصل إليها. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Harbor.",
+  "Quality and size": "الجودة والحجم",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
+    "حدود بسيطة لكل قوائم المصادر. إذا كان حد الجودة أو الحجم أو الموسم لن يُبقي شيئًا، يعرض Harbor المتاح. تذكر نافذة الاختيار دائمًا ما أُخفي وسبب ذلك.",
+  "Lowest quality": "أدنى جودة",
+  "Highest quality": "أقصى جودة",
+  "Largest file": "أكبر ملف",
+  "Whole seasons are not counted, because their size says little about one episode.":
+    "لا تُحتسب المواسم الكاملة، لأن حجمها لا يدل كثيرًا على حجم حلقة واحدة.",
+  "Whole seasons in one file": "مواسم كاملة في ملف واحد",
+  "Some sources hold a full season. Harbor plays the right episode out of them.":
+    "بعض المصادر تحتوي على موسم كامل. يشغّل Harbor الحلقة الصحيحة منها.",
+  "Hide cinema recordings": "إخفاء تسجيلات السينما",
+  "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
+    "يستبعد الأفلام المسجّلة بكاميرا داخل السينما، حتى عند عدم وجود غيرها.",
+  "Prefer HDR": "تفضيل HDR",
+  "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
+    "يضع HDR وDolby Vision قبل المصادر الأخرى ذات الجودة نفسها. أوقفه إذا كانت شاشتك لا تعرض HDR.",
+  "Tell me about new episodes": "أخبرني بالحلقات الجديدة",
+  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
+    "للمسلسلات في «متابعة المشاهدة» أثناء فتح Harbor. المسلسل الذي له تذكير خاص يستمر في استخدامه. متوقف افتراضيًا.",
+  "When it's out": "عند صدورها",
+  "15 min before": "قبل 15 دقيقة",
+  "{voice} isn't answering right now. Try again, or pick another voice.":
+    "{voice} لا يستجيب الآن. حاول مرة أخرى أو اختر صوتًا آخر.",
+  "There is nothing to read aloud on this page.": "لا يوجد ما يُقرأ بصوت عالٍ في هذه الصفحة.",
+  "The voice service is slow right now. Still trying…": "خدمة الصوت بطيئة الآن. ما زلنا نحاول…",
+  "{voice} isn't answering right now, so your device's own voice is reading.":
+    "{voice} لا يستجيب الآن، لذلك يقرأ صوت جهازك.",
+  "None of your sources has a book that matches.": "لا يوجد كتاب مطابق في أي من مصادرك.",
+  "Some sources did not answer.": "لم تستجب بعض المصادر.",
+  "nothing matching ({count} unrelated results hidden)":
+    "لا شيء مطابق (نتائج غير ذات صلة مخفية: {count})",
+  "nothing found": "لم يُعثر على شيء",
+  "Open Library, Project Gutenberg, Unglue.it and the Internet Archive only carry free, mostly older books. Z-Library has most newer books.":
+    "لا تقدّم Open Library وProject Gutenberg وUnglue.it وInternet Archive سوى كتب مجانية معظمها قديم. تضم Z-Library معظم الكتب الأحدث.",
+  "Add Z-Library and search again": "إضافة Z-Library والبحث مجددًا",
+  "Your library may have this book.": "قد يكون هذا الكتاب في مكتبتك.",
+  "No free copy found.": "لم يُعثر على نسخة مجانية.",
+  "Borrow from your library": "الاستعارة من مكتبتك",
+  "Buy on Apple Books": "الشراء من Apple Books",
+  "Watch two at once": "مشاهدة اثنين معًا",
+  "{n} live now": "مباشر الآن: {n}",
+  "{n} more today": "المزيد اليوم: {n}",
+  "Next for you: {away} at {home}, {when}": "التالي لك: {away} على ملعب {home}، {when}",
+  "Hide scores until I ask": "إخفاء النتائج حتى أطلبها",
+  "Scores and winners stay covered until you open a game and show them.":
+    "تبقى النتائج والفائزون مخفيين حتى تفتح مباراة وتُظهرهم.",
+  "Market odds": "احتمالات السوق",
+  "Hide odds": "إخفاء الاحتمالات",
+  "View market": "عرض السوق",
+  "Fetched {time}": "جُلبت في {time}",
+  "Market-implied probabilities. Prices can change; this is not a prediction.":
+    "احتمالات مستنتجة من السوق. قد تتغير الأسعار؛ هذا ليس توقعًا.",
+  Where: "المكان",
+  Crowd: "الحضور",
+  Weather: "الطقس",
+  Officials: "الحكام",
+  "Ones to watch": "لاعبون يستحقون المتابعة",
+  "Top performers": "أفضل أداء",
+  Plays: "مجريات اللعب",
+  "Match facts": "معلومات المباراة",
+  "Key moments": "أبرز اللحظات",
+  "Every play": "كل مجريات اللعب",
+  "Show the score": "إظهار النتيجة",
+  "Add to Multiview": "إضافة إلى العرض المتعدد",
+  "{name} is ready in Multiview": "{name} جاهز في العرض المتعدد",
+  "Open on Polymarket": "فتح على Polymarket",
+  "Your profiles, settings, themes, teams and lists stay the same on all your devices.":
+    "تبقى ملفاتك الشخصية وإعداداتك وسماتك وفرقك وقوائمك نفسها على كل أجهزتك.",
+  "Turn it off here to give this device a look of its own.":
+    "أوقفه هنا لتمنح هذا الجهاز مظهرًا خاصًا به.",
+  "Everything stays on this device. It just stops following your other ones.":
+    "يبقى كل شيء على هذا الجهاز. لكنه يتوقف عن متابعة أجهزتك الأخرى.",
+  "Scan this, or open github.com/login/device, and enter the code.":
+    "امسح هذا الرمز، أو افتح github.com/login/device، ثم أدخل الرمز.",
+  "Address of GitHub's sign-in page": "عنوان صفحة تسجيل الدخول إلى GitHub",
+  "Waiting for GitHub": "في انتظار GitHub",
+  "Harbor goes on by itself once GitHub has said yes.": "يتابع Harbor تلقائيًا بمجرد موافقة GitHub.",
+  "Signing in works in the Harbor app, not on this web page.":
+    "يعمل تسجيل الدخول في تطبيق Harbor، وليس في صفحة الويب هذه.",
+  "Shows a code to enter on your phone.": "يعرض رمزًا لإدخاله على هاتفك.",
+  "Getting a code…": "جارٍ الحصول على رمز…",
+  "Sign out of GitHub?": "تسجيل الخروج من GitHub؟",
+  "1 source hidden as fake, mismatched or outside your limits":
+    "أُخفي مصدر واحد لأنه مزيف أو غير مطابق أو خارج حدودك",
+  "{n} sources hidden as fake, mismatched or outside your limits":
+    "مصادر مخفية لأنها مزيفة أو غير مطابقة أو خارج حدودك: {n}",
+  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "لا يستطيع Harbor في المتصفح فتح التورنت بنفسه. أضف TorBox أو خدمة debrid أخرى من الإعدادات، أو اختر مصدرًا آخر.",
+  "Harbor community": "مجتمع Harbor",
+  "Enter this code at github.com/login/device": "أدخل هذا الرمز على github.com/login/device",
+  "Copy code and open GitHub": "نسخ الرمز وفتح GitHub",
+  "Copied. Paste it on GitHub; Harbor goes on by itself.":
+    "تم النسخ. الصقه على GitHub؛ وسيتابع Harbor تلقائيًا.",
+  "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
+    "سجّل الدخول مرة واحدة على كل جهاز لتبقى ملفاتك الشخصية وإعداداتك وسماتك وفرقك وقوائمك نفسها على جميعها.",
+  "Everything is kept in a secret gist of your own GitHub account.":
+    "يُحفظ كل شيء في gist سري ضمن حسابك على GitHub.",
+  "The original Harbor's own sign-in, only for public profiles and shared themes.":
+    "تسجيل الدخول الخاص بتطبيق Harbor الأصلي، للملفات الشخصية العامة والسمات المشتركة فقط.",
+  "Some recordings could not be moved to the Trash.": "تعذّر نقل بعض التسجيلات إلى سلة المهملات.",
+  "Move {n} to the Trash": "نقل {n} إلى سلة المهملات",
+  "Move to the Trash": "نقل إلى سلة المهملات",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
+    "المُرحِّل اختياري: «المشاهدة معًا» تعمل بدونه. أما «الاستماع معًا» فيحتاج إلى مُرحِّل، ويستخدم مُرحِّل Harbor إن لم يكن لديك واحد.",
+};
+
+export default catchUp;

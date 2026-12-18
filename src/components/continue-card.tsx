@@ -66,6 +66,12 @@ import {
 } from "@/lib/streams/anime-identity-core";
 import { classifyAnimeNumbering } from "@/lib/subtitles/anime-numbering";
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import {
+  StudioContinueCardView,
+  studioEpisodeCode,
+} from "@/views/home/studio/studio-continue-card";
+import { registerCwCommands } from "@/views/home/studio/cw-commands";
 import { emitListToast } from "@/components/lists/list-toast";
 import {
   continueCardIdentity,
@@ -984,6 +990,11 @@ export const ContinueCard = memo(function ContinueCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [identity, authKey, activeProfile?.id, !!onDismiss, t, settings.cwPlayUnreleased]);
   const pending = useSyncExternalStore(commands.subscribe, commands.isPending, commands.isPending);
+  const studio = useIsStudio();
+  useEffect(() => {
+    if (!studio) return;
+    return registerCwCommands(item._id, commands);
+  }, [studio, item._id, commands]);
   const runControl = (event: React.MouseEvent, command: () => Promise<void>) => {
     event.stopPropagation();
     // Shared commands report errors for both original controls and context-menu execution.
@@ -1007,6 +1018,48 @@ export const ContinueCard = memo(function ContinueCard({
         : (ep ?? undefined),
       primary: commands.primary,
     });
+
+  if (studio)
+    return (
+      <StudioContinueCardView
+        cardRef={cardRef}
+        src={src}
+        onImageError={() => setImgIdx((i) => i + 1)}
+        title={displayTitle}
+        logo={logo}
+        code={studioEpisodeCode(sub)}
+        episodeTitle={isWaiting || caughtUp || upNext ? null : episodeTitle}
+        pill={
+          isWaiting && countdown
+            ? countdown
+            : caughtUp
+              ? t("Caught up")
+              : upNext
+                ? t("Up Next")
+                : remaining
+        }
+        pillTone={isWaiting && countdown ? "waiting" : upNext && !caughtUp ? "accent" : "plain"}
+        externalLogo={isExternal ? externalLogo : undefined}
+        externalLabel={isExternal ? externalLabel : undefined}
+        progress={progress}
+        waiting={isWaiting}
+        watched={watched}
+        newEpisodes={newEpisode}
+        newEpisodesLabel={
+          newEpisode === 1
+            ? t("1 new episode since you last watched")
+            : t("{n} new episodes since you last watched", { n: newEpisode })
+        }
+        watcher={showWatcher ? watcher : null}
+        disabled={pending || playbackBlocked}
+        dismissDisabled={pending}
+        onChoose={(event) => runControl(event, commands.chooseSource)}
+        onPlay={(event) => runControl(event, commands.play)}
+        onOpenDetails={onOpenDetails}
+        onDismiss={onDismiss ? (event) => runControl(event, commands.dismiss) : undefined}
+        onContextMenu={onCardContext}
+      />
+    );
 
   return (
     <div

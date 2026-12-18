@@ -11,6 +11,7 @@ import {
 } from "./direct-host-policy";
 import { hasSensitiveRequestHeaders, shouldFallbackToPluginHttp } from "./fetch-fallback-policy";
 import { isLocalNetworkUrl } from "./local-network";
+import { type AddonFetch, harborServer } from "./server/info";
 import {
   isSafeProviderSubtitleUrl,
   SUBTITLE_PUBLIC_NETWORK_HEADER,
@@ -102,6 +103,20 @@ const PROXY_HOSTS = new Set([
   "cdn.cloudflare.steamstatic.com",
   "lolesports.com",
   "valorantesports.com",
+  // FMHY ebook sources: no CORS headers (several sit behind Cloudflare), so web
+  // builds must fetch them through the VPS /api-proxy like OpenSubtitles does.
+  "z-lib.gd",
+  "booksee.org",
+  "m.booksee.org",
+  "dl.booksee.org",
+  "libgen.se",
+  "libgen.st",
+  "libgen.rs",
+  "libgen.li",
+  "welib.org",
+  "bdebooks.com",
+  "ebookoz.net",
+  "manybooks.net",
 ]);
 const DEV_PROXY_HOSTS = new Set([
   "mcp-api.op.gg",
@@ -129,6 +144,19 @@ const DEV_PROXY_HOSTS = new Set([
   "api.deepseek.com",
   "lolesports.com",
   "valorantesports.com",
+  // FMHY ebook sources (see PROXY_HOSTS note above).
+  "z-lib.gd",
+  "booksee.org",
+  "m.booksee.org",
+  "dl.booksee.org",
+  "libgen.se",
+  "libgen.st",
+  "libgen.rs",
+  "libgen.li",
+  "welib.org",
+  "bdebooks.com",
+  "ebookoz.net",
+  "manybooks.net",
 ]);
 
 const PROXY_SUFFIXES = [
@@ -355,13 +383,46 @@ export type Base64FetchResult = {
   url?: string;
 };
 
+/** The same answer from Harbor Server, which keeps the rules the desktop app's own layer keeps. */
+async function serverFetchBase64(
+  ask: AddonFetch,
+  url: string,
+  init: RequestInit | undefined,
+  timeoutMs: number,
+  limit = 32 * 1024 * 1024,
+): Promise<Base64FetchResult> {
+  const headers = Object.fromEntries(
+    Object.entries((init?.headers ?? {}) as Record<string, string>).filter(
+      ([name]) => name.toLowerCase() !== SUBTITLE_PUBLIC_NETWORK_HEADER.toLowerCase(),
+    ),
+  );
+  const answer = await ask({
+    url,
+    method: init?.method,
+    headers,
+    body: init?.body,
+    redirect: init?.redirect,
+    signal: init?.signal,
+    timeoutMs,
+    limit,
+  });
+  return {
+    status: answer.status,
+    ok: answer.ok,
+    headers: answer.headers,
+    body: bytesToBase64(answer.bytes),
+    url: answer.url,
+  };
+}
+
 export function safeFetchBase64(
   target: string,
   init: RequestInit | undefined,
   timeoutMs = 30000,
   maxResponseBytes?: number,
 ): Promise<Base64FetchResult> | null {
-  if (!isTauri) return null;
+  const server = isTauri ? undefined : harborServer()?.addonFetch;
+  if (!isTauri && !server) return null;
   const policyHeaders = new Headers(init?.headers as HeadersInit | undefined);
   if (
     policyHeaders.get(SUBTITLE_PUBLIC_NETWORK_HEADER) === "1" &&
@@ -373,6 +434,7 @@ export function safeFetchBase64(
     noteBlocked();
     return Promise.reject(new TrackerBlockedError(new URL(target).hostname));
   }
+  if (server) return serverFetchBase64(server, target, init, timeoutMs, maxResponseBytes);
   const raw = invokeHarborFetch(target, init, "base64", timeoutMs, maxResponseBytes).then(
     (resp) => ({
       status: resp.status,
@@ -451,7 +513,12 @@ function withDeadline<T>(
   signal?: AbortSignal | null,
   deadlineMs = HARBOR_FETCH_DEADLINE_MS,
 ): Promise<T> {
-  if (signal?.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
+  if (signal?.aborted) {
+    // The request may already be on its way; nobody is left to hear it fail, so without this
+    // its failure would surface as the app-wide "Oops" page.
+    p.catch(() => undefined);
+    return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
   return new Promise<T>((resolve, reject) => {
     let settled = false;
     const cleanups: Array<() => void> = [];
@@ -701,6 +768,7 @@ export function safeFetchBytes(
     noteBlocked();
     return Promise.reject(new TrackerBlockedError(new URL(target).hostname));
   }
+  if (init?.signal?.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
   return withDeadline(
     tauriHarborFetch(
       target,

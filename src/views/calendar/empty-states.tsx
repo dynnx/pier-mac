@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { CalendarFilter } from "@/lib/calendar";
 import type { Settings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Button, EmptyState as StudioEmptyState } from "@/components/studio";
 
 type Source = Settings["calendarSource"];
 
@@ -15,6 +17,18 @@ function EmptyShell({
   body: string;
   action?: ReactNode;
 }) {
+  const studio = useIsStudio();
+  if (studio) {
+    return (
+      <StudioEmptyState
+        icon={<CalendarIcon size={20} strokeWidth={1.75} />}
+        title={heading}
+        description={body}
+        action={action}
+        className="min-h-[360px]"
+      />
+    );
+  }
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
       <CalendarIcon size={28} strokeWidth={1.6} className="text-ink-subtle" />
@@ -26,6 +40,14 @@ function EmptyShell({
 }
 
 function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  const studio = useIsStudio();
+  if (studio) {
+    return (
+      <Button variant="primary" size="sm" onClick={onClick}>
+        {children}
+      </Button>
+    );
+  }
   return (
     <button
       onClick={onClick}
@@ -128,6 +150,17 @@ export function EmptyState({
 
 export function ErrorState({ message }: { message: string }) {
   const t = useT();
+  const studio = useIsStudio();
+  if (studio) {
+    return (
+      <StudioEmptyState
+        icon={<CalendarIcon size={20} strokeWidth={1.75} />}
+        title={t("Couldn't load the calendar")}
+        description={message}
+        className="min-h-[360px]"
+      />
+    );
+  }
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-rose-300/30 bg-rose-400/[0.06] px-8 py-14 text-center">
       <p className="text-[14px] font-semibold text-rose-100">{t("Couldn't load the calendar")}</p>

@@ -11,6 +11,7 @@ import { isLinuxDesktop, isMacDesktop, isWeb, isWindowsDesktop } from "@/lib/pla
 import { ensureNotifyPermission } from "@/lib/reminders";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { focusWindow } from "@/lib/window";
+import { kindForDeepLink, recordNotice } from "@/lib/notice-center/notice-store";
 import { tmdbImdbId } from "./providers/tmdb";
 import { automaticNotificationPermission } from "./notification-permission";
 import type { CalendarItem } from "./calendar-core";
@@ -506,7 +507,11 @@ export async function sendDesktopNotification(
   body: string,
   deepLink?: string,
   posterUrl?: string,
+  /** False when the caller already lists the notice in the bell itself. */
+  record = true,
 ): Promise<boolean> {
+  if (record)
+    recordNotice({ kind: kindForDeepLink(deepLink), title, body, image: posterUrl, deepLink });
   if (isWeb()) {
     try {
       if (!("Notification" in window) || Notification.permission !== "granted") return false;

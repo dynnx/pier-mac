@@ -25,7 +25,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -34,7 +34,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 

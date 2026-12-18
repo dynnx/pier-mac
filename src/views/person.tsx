@@ -41,6 +41,7 @@ import {
   isCameoOrGuest,
   notableScore,
 } from "./person/person-utils";
+import "./harbor-extras/studio-extras.css";
 
 export function PersonView({ personId }: { personId: number }) {
   const t = useT();
@@ -170,7 +171,7 @@ export function PersonView({ personId }: { personId: number }) {
           </div>
         )}
 
-        <div className="relative flex flex-col gap-12 px-12 pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
+        <div className="studio-xt-top studio-xt-px relative flex flex-col gap-12 px-12 pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
           <div className="w-64 shrink-0 lg:w-72">
             <div className="overflow-hidden rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <Poster src={photo} seed={String(personId)} ratio="portrait" />
@@ -197,7 +198,7 @@ export function PersonView({ personId }: { personId: number }) {
                 </button>
               )}
             </div>
-            <h1 className="font-display text-[88px] font-medium leading-[0.95] tracking-tight text-ink">
+            <h1 className="studio-xt-display font-display text-[88px] font-medium leading-[0.95] tracking-tight text-ink">
               {person?.name ?? (loading ? "" : t("Unknown"))}
             </h1>
 

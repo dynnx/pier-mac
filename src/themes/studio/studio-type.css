@@ -1,0 +1,135 @@
+/*
+ * Studio's type sizes.
+ *
+ * The app was drawn with 11-13px text, which is hard to read on a desktop screen. This file raises
+ * every step together, so pages keep their own classes: `text-[13px]` reads as 14.5px while Studio
+ * is the look. Nothing a person has to read ends up under 13px.
+ *
+ * Left alone: the other looks, the player's controls (they sit over the video and are sized for
+ * it), Big Picture, the phone page, and the menu, which sets its own sizes in studio.css.
+ */
+
+:root[data-theme-layout="studio"] {
+  --studio-text-display: 32px;
+  --studio-text-title: 28px;
+  --studio-text-section: 20px;
+  --studio-text-body: 15px;
+  --studio-text-label: 14.5px;
+  --studio-text-meta: 14px;
+  --studio-text-micro: 13px;
+}
+
+@media (min-width: 640px) {
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    :is(.text-\[9px\], .text-\[9\.5px\]):not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 12px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    :is(.text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]):not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 13px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    :is(.text-\[12px\], .text-xs):not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 13.5px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    .text-\[12\.5px\]:not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 14px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    .text-\[13px\]:not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 14.5px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    :is(.text-\[13\.5px\], .text-\[14px\], .text-sm):not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 15px;
+  }
+
+  :where(:root[data-theme-layout="studio"]:not([data-player-chrome-mounted]))
+    :is(.text-\[14\.5px\], .text-\[15px\]):not(
+      :where([data-studio-rail] *, [data-studio-menu-panel] *, [data-bp-root] *)
+    ) {
+    font-size: 15.5px;
+  }
+}
+
+/* Shared tabs, pills and filter chips */
+
+:root[data-theme-layout="studio"] .studio-tab {
+  height: 44px;
+  font-size: 16px;
+}
+
+:root[data-theme-layout="studio"] .studio-tab-count {
+  font-size: 14px;
+}
+
+:root[data-theme-layout="studio"] .studio-seg {
+  height: 34px;
+  font-size: 15px;
+}
+
+:root[data-theme-layout="studio"] .studio-seg[data-size="sm"] {
+  height: 32px;
+  font-size: 14.5px;
+}
+
+:root[data-theme-layout="studio"] .studio-chip {
+  height: 36px;
+  font-size: 15px;
+}
+
+/* More tabs than fit: the side with more fades out */
+
+.studio-tabs[data-more-after] {
+  --tabs-end: transparent;
+}
+
+.studio-tabs[data-more-before] {
+  --tabs-start: transparent;
+}
+
+.studio-tabs:is([data-more-after], [data-more-before]) {
+  mask-image: linear-gradient(
+    to right,
+    var(--tabs-start, #000),
+    #000 40px calc(100% - 40px),
+    var(--tabs-end, #000)
+  );
+}
+
+[dir="rtl"] .studio-tabs:is([data-more-after], [data-more-before]) {
+  mask-image: linear-gradient(
+    to left,
+    var(--tabs-start, #000),
+    #000 40px calc(100% - 40px),
+    var(--tabs-end, #000)
+  );
+}
+
+/* Titles that wrap need the room of the bigger letters */
+
+:root[data-theme-layout="studio"] [data-studio-heading="page"] {
+  line-height: 36px;
+}
+
+:root[data-theme-layout="studio"] [data-studio-heading="section"] {
+  line-height: 28px;
+}

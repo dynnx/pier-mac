@@ -15,6 +15,7 @@ import {
 import { getDownvotedIds, getUpvotedIds } from "@/lib/feed/preferences";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import "./harbor-extras/studio-extras.css";
 
 const LOW_WATER_MARK = 6;
 
@@ -193,7 +194,7 @@ export function QueueView() {
     <main ref={rootRef} className="harbor-queue-page min-w-0 flex-1 overflow-hidden pb-12 pt-20">
       <div className="mx-auto flex h-full min-w-0 max-w-[1180px] flex-col gap-5 px-6 sm:px-12">
         <header className="harbor-queue-head flex shrink-0 items-baseline gap-3">
-          <h1 className="font-display text-[20px] font-medium tracking-tight text-ink">
+          <h1 className="studio-xt-title font-display text-[20px] font-medium tracking-tight text-ink">
             {t("Discovery Queue")}
           </h1>
           {loading && (

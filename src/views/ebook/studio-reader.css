@@ -1,0 +1,100 @@
+/* Studio reader chrome (eBook and manga readers in the Studio look). */
+
+.studio-reader-range {
+  --fill: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: var(--harbor-cursor-pointer, pointer);
+}
+.studio-reader-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--studio-range-fill, #f2f2f2) var(--fill),
+    var(--studio-range-track, rgba(255, 255, 255, 0.2)) var(--fill)
+  );
+}
+.studio-reader-range[dir="rtl"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to left,
+    var(--studio-range-fill, #f2f2f2) var(--fill),
+    var(--studio-range-track, rgba(255, 255, 255, 0.2)) var(--fill)
+  );
+}
+.studio-reader-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 13px;
+  margin-top: -4.5px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.35),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  transition: transform var(--studio-dur-fast, 150ms) var(--studio-ease, ease-out);
+}
+.studio-reader-range:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+.studio-reader-range:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+.studio-reader-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--studio-range-track, rgba(255, 255, 255, 0.2));
+}
+.studio-reader-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--studio-range-fill, #f2f2f2);
+}
+.studio-reader-range::-moz-range-thumb {
+  width: 20px;
+  height: 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.studio-reader-range:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.studio-reader-range:disabled {
+  opacity: 0.35;
+  cursor: var(--harbor-cursor-default, default);
+}
+
+/* The chrome fades in and out as one piece, as in the reference. */
+.studio-reader-chrome {
+  transition: opacity var(--studio-dur-base, 220ms) var(--studio-ease, ease-out);
+}
+.studio-reader-chrome[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-reader-popover {
+  transform-origin: top right;
+}
+[dir="rtl"] .studio-reader-popover,
+.studio-reader-popover:dir(rtl) {
+  transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-reader-range::-webkit-slider-thumb {
+    transition: none;
+  }
+  .studio-reader-chrome {
+    transition: none;
+  }
+}

@@ -2,10 +2,14 @@ import { Check, Copy, LogOut, MousePointer2, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
+import { useInstallFeatures } from "@/lib/features/install";
 import { useSettings } from "@/lib/settings";
 import { useKnobAnim } from "@/lib/knob-anim";
+import { useEscape } from "@/components/modal-shell";
 import { useTogether } from "@/lib/together/provider";
-import { parseInviteParams, emitTogetherInvite } from "@/lib/together/invite";
+import { emitTogetherInvite } from "@/lib/together/invite";
+import { interpretRoomEntry } from "@/lib/together/room-entry";
+import { showCode } from "@/lib/together/simple/code";
 import { useSelfIdentity } from "@/lib/together/use-self-identity";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -26,36 +30,53 @@ import { ListenTogetherCta } from "./together-modal/listen-together-cta";
 import { useListenTogether } from "@/lib/listen-together/provider";
 import { TogetherRelayBanner } from "./together-relay-banner";
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
+import "@/views/harbor-extras/studio-extras.css";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioTogetherPanel } from "@/views/together/studio-together-panel";
 
 export function TogetherModalShell() {
   const { closeModal } = useTogether();
   const panelRef = useRef<HTMLDivElement>(null);
+  useEscape(closeModal);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
     const onDown = (e: MouseEvent) => {
       const target = e.target as Element | null;
       if (panelRef.current?.contains(target as Node)) return;
       if (target?.closest?.(".harbor-together-btn")) return;
       closeModal();
     };
-    document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDown);
-    };
+    return () => document.removeEventListener("mousedown", onDown);
   }, [closeModal]);
   return createPortal(
-    <div ref={panelRef} className="animate-panel-in fixed end-4 top-[88px] z-[220]">
+    <div
+      ref={panelRef}
+      data-together-shell
+      className="animate-panel-in fixed end-4 top-[88px] z-[220]"
+    >
       <TogetherPopover modal />
     </div>,
     document.body,
   );
 }
 
-export function TogetherPopover({
+type TogetherPopoverProps = {
+  placement?: "below-right" | "above-left";
+  connectStyle?: "tab" | "popover";
+  modal?: boolean;
+};
+
+/** The Studio look has a card of its own; every other look keeps the classic one. */
+export function TogetherPopover(props: TogetherPopoverProps = {}) {
+  const studio = useIsStudio();
+  return studio ? (
+    <StudioTogetherPanel modal={props.modal} />
+  ) : (
+    <ClassicTogetherPopover {...props} />
+  );
+}
+
+function ClassicTogetherPopover({
   placement = "below-right",
   connectStyle = "popover",
   modal = false,
@@ -65,7 +86,6 @@ export function TogetherPopover({
   modal?: boolean;
 } = {}) {
   const {
-    enabled,
     snapshot,
     chat,
     displayName,
@@ -77,6 +97,8 @@ export function TogetherPopover({
     sendChat,
     closeModal,
     clientId,
+    useRelay,
+    setUseRelay,
   } = useTogether();
   const { openSettings, openPicker, topKind } = useView();
   const { settings, update } = useSettings();
@@ -104,28 +126,17 @@ export function TogetherPopover({
   const handleJoin = () => {
     const value = joinCode.trim();
     if (!value) return;
-    if (/^https?:\/\//i.test(value) || value.includes("harbor-relay=")) {
-      try {
-        const url = new URL(
-          value.startsWith("http")
-            ? value
-            : `https://x${value.startsWith("?") ? value : `?${value}`}`,
-        );
-        const invite = parseInviteParams(url.searchParams);
-        if (invite) {
-          setJoinCode(invite.roomCode);
-          emitTogetherInvite(invite);
-        }
-      } catch {}
-      return;
-    }
-    joinSession(value);
+    const entry = interpretRoomEntry(value);
+    if (entry.kind === "invite") {
+      setJoinCode(entry.invite.roomCode);
+      emitTogetherInvite(entry.invite);
+    } else if (entry.kind === "code") joinSession(entry.code);
   };
 
   const handleCopy = async () => {
     if (!snapshot.room) return;
     try {
-      await navigator.clipboard.writeText(snapshot.room);
+      await navigator.clipboard.writeText(showCode(snapshot.room));
       setCopied(true);
       setTimeout(() => setCopied(false), 1400);
     } catch {
@@ -148,6 +159,7 @@ export function TogetherPopover({
   );
 
   const listen = useListenTogether();
+  const musicEnabled = useInstallFeatures().music;
   const roomMedia = snapshot.syncState;
   const canReturn = inSession && !!roomMedia?.mediaId && topKind !== "player";
   const surfaceShape = modal
@@ -244,7 +256,7 @@ export function TogetherPopover({
             onClose={() => setView("default")}
           />
         )}
-        {view === "default" && listen.relayReady && !listen.watchingBlocks && (
+        {musicEnabled && view === "default" && listen.relayReady && !listen.watchingBlocks && (
           <ListenTogetherCta
             room={listen.room}
             listeners={listen.listeners}
@@ -258,7 +270,7 @@ export function TogetherPopover({
             onGuestQueueChange={listen.setGuestQueueAllowed}
           />
         )}
-        {view === "default" && listen.isHost && listen.suggestions.length > 0 && (
+        {musicEnabled && view === "default" && listen.isHost && listen.suggestions.length > 0 && (
           <section className="space-y-2 rounded-lg bg-canvas/50 p-3">
             <h3 className="text-sm font-semibold">{t("Song suggestions")}</h3>
             <ul className="max-h-48 space-y-2 overflow-auto">
@@ -283,42 +295,7 @@ export function TogetherPopover({
             </ul>
           </section>
         )}
-        {view === "default" && !enabled && (
-          <div className="flex flex-col gap-3 rounded-lg bg-canvas/50 p-3.5">
-            <div>
-              <p className="text-[13px] text-ink">{t("Watch Together needs a relay.")}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
-                {t(
-                  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.",
-                )}
-              </p>
-            </div>
-            <input
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleJoin()}
-              placeholder={t("Paste invite link")}
-              className="h-10 rounded-lg bg-canvas px-3 text-[12px] text-ink transition-colors focus:outline-none focus:ring-1 focus:ring-inset focus:ring-accent/50"
-            />
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleJoin}
-                disabled={!joinCode.trim()}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3 text-[13px] font-medium text-canvas transition-transform hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
-              >
-                {t("Join")}
-              </button>
-              <button
-                onClick={goToSettings}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-white/[0.06] px-3 text-[13px] font-medium text-ink-muted transition-colors hover:bg-white/[0.10] hover:text-ink"
-              >
-                {t("Open Settings")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {view === "default" && enabled && !inSession && (
+        {view === "default" && !inSession && (
           <>
             <label className="flex flex-col gap-1.5">
               <span className="text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
@@ -355,12 +332,12 @@ export function TogetherPopover({
                   value={joinCode}
                   onChange={(e) => {
                     const v = e.target.value;
-                    setJoinCode(v.includes("/") || v.length > 6 ? v : v.toUpperCase());
+                    setJoinCode(v.includes("/") || v.length > 9 ? v : v.toUpperCase());
                   }}
                   onKeyDown={(e) => e.key === "Enter" && handleJoin()}
-                  placeholder="ABCD23"
+                  placeholder="ABCD-EFGH"
                   className={`h-10 flex-1 rounded-lg bg-canvas px-3 text-ink transition-colors focus:outline-none focus:ring-1 focus:ring-inset focus:ring-accent/50 ${
-                    joinCode.length > 6 || joinCode.includes("/")
+                    joinCode.length > 9 || joinCode.includes("/")
                       ? "text-[12px]"
                       : "text-center text-[15px] font-mono tracking-[0.3em]"
                   }`}
@@ -378,7 +355,7 @@ export function TogetherPopover({
 
             {errored && snapshot.lastError && (
               <div className="flex flex-col gap-2 rounded-lg bg-danger/15 px-3 py-2.5">
-                <p className="text-[12px] leading-snug text-danger">{snapshot.lastError}</p>
+                <p className="text-[12px] leading-snug text-danger">{t(snapshot.lastError)}</p>
                 <button
                   onClick={retrySession}
                   className="self-start rounded-md bg-danger/15 px-2.5 py-1 text-[11.5px] font-medium text-danger transition-colors hover:bg-danger/25"
@@ -387,10 +364,18 @@ export function TogetherPopover({
                 </button>
               </div>
             )}
+            <button
+              onClick={() => (settings.togetherRelayUrl ? setUseRelay(!useRelay) : goToSettings())}
+              aria-pressed={useRelay}
+              className="flex items-center gap-1.5 self-start px-1 text-[11.5px] text-ink-subtle transition-colors hover:text-ink"
+            >
+              {t("Use my own relay")}
+              {useRelay && <Check size={12} strokeWidth={2.4} />}
+            </button>
           </>
         )}
 
-        {view === "default" && enabled && inSession && (
+        {view === "default" && inSession && (
           <>
             {canReturn && roomMedia && <ReturnToVideo media={roomMedia} onReturn={returnToVideo} />}
 
@@ -400,7 +385,7 @@ export function TogetherPopover({
                   {t("Room code")}
                 </span>
                 <span className="font-mono text-[18px] tracking-[0.35em] text-ink">
-                  {snapshot.room}
+                  {snapshot.room && showCode(snapshot.room)}
                 </span>
               </div>
               <button

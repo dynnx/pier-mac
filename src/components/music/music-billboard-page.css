@@ -18,7 +18,7 @@
 }
 .music-billboard-page p {
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-billboard-filters {
   display: grid;
@@ -29,7 +29,7 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-billboard-filters input {
@@ -91,7 +91,7 @@
 }
 .music-billboard-copy > .music-artist-link,
 .music-billboard-copy > span {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-billboard-source {

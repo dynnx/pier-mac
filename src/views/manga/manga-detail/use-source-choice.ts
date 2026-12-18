@@ -11,6 +11,8 @@ import type { MangaProgressEntry } from "@/lib/manga-progress";
 
 // Long enough for the quick sources to be compared, short enough not to be felt.
 const FIRST_HIT_MS = 2_000;
+// How long the source of choice is waited for while another has the title ready.
+const CHOSEN_MS = 6_000;
 
 /** Where a choice made before titles had a key was kept. */
 function olderChoice(mangaId: string): string | undefined {
@@ -51,7 +53,10 @@ export function useSourceChoice({
     null,
   );
   const [waited, setWaited] = useState(false);
-  const routed = chapters.some((c) => c.id.includes("::"));
+  const [impatient, setImpatient] = useState(false);
+  // With nothing to read, what went wrong is all there is to show.
+  const routed =
+    chapters.some((c) => c.id.includes("::")) || (chapters.length === 0 && answers.size > 0);
   const rows = useMemo(
     () =>
       routed || isCatalogueId(mangaId)
@@ -65,12 +70,19 @@ export function useSourceChoice({
     [routed, mangaId, chapters, answers, pending],
   );
 
-  useEffect(() => setWaited(false), [mangaId]);
+  useEffect(() => {
+    setWaited(false);
+    setImpatient(false);
+  }, [mangaId]);
   const any = chapters.length > 0;
   useEffect(() => {
     if (!any) return;
     const timer = window.setTimeout(() => setWaited(true), FIRST_HIT_MS);
-    return () => window.clearTimeout(timer);
+    const chosen = window.setTimeout(() => setImpatient(true), CHOSEN_MS);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(chosen);
+    };
   }, [any, mangaId]);
 
   const made = choice?.title === mangaId ? choice : null;
@@ -86,8 +98,20 @@ export function useSourceChoice({
           : undefined,
       near: isCatalogueId(mangaId) ? prefs.source : chapterSourceIdFromId(mangaId),
       settled: !pending || waited,
+      impatient,
     });
-  }, [made, rows, language, key, mangaId, progress?.chapterId, chapters, pending, waited]);
+  }, [
+    made,
+    rows,
+    language,
+    key,
+    mangaId,
+    progress?.chapterId,
+    chapters,
+    pending,
+    waited,
+    impatient,
+  ]);
   // The quick sources show something to read at once; the last answer settles it. In
   // between nothing moves, so the chapters being looked at are swapped once at most.
   useEffect(() => {

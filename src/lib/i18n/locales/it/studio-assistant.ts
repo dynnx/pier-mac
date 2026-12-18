@@ -1,0 +1,108 @@
+// Studio look: Assistant (src/components/assistant).
+const studioAssistant: Record<string, string> = {
+  "AI settings": "Impostazioni IA",
+  "Add a title": "Aggiungi un titolo",
+  "Added to the collection": "Aggiunto alla raccolta",
+  "Adding to the collection": "Aggiunta alla raccolta",
+  "Ask anything, @ to add a title, / for commands":
+    "Chiedi qualsiasi cosa, @ per aggiungere un titolo, / per i comandi",
+  Assistant: "Assistente",
+  "Assistant options": "Opzioni dell’assistente",
+  "Best match from your add-ons": "La migliore dai tuoi add-on",
+  "Check my downloads": "Controlla i miei download",
+  "Checked downloads": "Download controllati",
+  "Checking your downloads": "Controllo dei tuoi download",
+  "Choose a source": "Scegli una fonte",
+  Commands: "Comandi",
+  "Could not reach {service}. Check your connection.":
+    "Impossibile raggiungere {service}. Controlla la connessione.",
+  "Create a collection": "Crea una raccolta",
+  "Create a collection called ": "Crea una raccolta chiamata ",
+  'Created "{name}"': 'Creata "{name}"',
+  'Creating "{name}"': 'Creazione di "{name}"',
+  "Delete all chats": "Elimina tutte le chat",
+  "Delete all chats?": "Eliminare tutte le chat?",
+  "Done in 1 step": "Fatto in 1 passaggio",
+  "Done in {n} steps": "Fatto in {n} passaggi",
+  "Download {title}": "Scarica {title}",
+  "Find me something new to watch based on what I like.":
+    "Trovami qualcosa di nuovo da guardare in base ai miei gusti.",
+  "Find something new": "Trova qualcosa di nuovo",
+  "Find something to watch, sort your library into collections, or check on your downloads.":
+    "Trova qualcosa da guardare, ordina la libreria in raccolte o controlla i download.",
+  "Finding posters": "Ricerca delle locandine",
+  "Finding the best source…": "Ricerca della fonte migliore…",
+  "Found posters": "Locandine trovate",
+  "Harbor applies personal changes right away. Other changes need your confirmation.":
+    "Harbor applica subito le modifiche personali. Le altre richiedono la tua conferma.",
+  "Harbor downloads": "Download di Harbor",
+  "Help me organize my library into collections.":
+    "Aiutami a organizzare la mia libreria in raccolte.",
+  "Help organize my library": "Aiutami a organizzare la libreria",
+  "Hide chats": "Nascondi chat",
+  "Message the assistant": "Scrivi all’assistente",
+  "New chat": "Nuova chat",
+  "No chats found": "Nessuna chat trovata",
+  "No direct source found.": "Nessuna fonte diretta trovata.",
+  "No titles found": "Nessun titolo trovato",
+  "Not started.": "Non avviato.",
+  Older: "Meno recenti",
+  "Open AI settings": "Apri impostazioni IA",
+  "Open as side panel": "Apri come pannello laterale",
+  "Open full page": "Apri a pagina intera",
+  "OpenRouter has free models, so you can try it without paying.":
+    "OpenRouter ha modelli gratuiti, quindi puoi provarlo senza pagare.",
+  "Opened the page": "Pagina aperta",
+  "Opened the title": "Titolo aperto",
+  "Opening the page": "Apertura della pagina",
+  "Opening the title": "Apertura del titolo",
+  "Prepared the download": "Download preparato",
+  "Preparing the download": "Preparazione del download",
+  "Previous 7 days": "Ultimi 7 giorni",
+  "Read collections": "Raccolte lette",
+  "Read library": "Libreria letta",
+  "Reading your collections": "Lettura delle tue raccolte",
+  "Reading your library": "Lettura della tua libreria",
+  "Rename chat": "Rinomina chat",
+  "Saved to your watchlist": "Salvato nella tua lista",
+  "Saves to": "Salva in",
+  "Saving to your watchlist": "Salvataggio nella tua lista",
+  "Search chats": "Cerca nelle chat",
+  'Searched for "{q}"': 'Cercato "{q}"',
+  'Searching for "{q}"': 'Ricerca di "{q}"',
+  "Season {s}, episode {e}": "Stagione {s}, episodio {e}",
+  "Set up the assistant": "Configura l’assistente",
+  "Show chats": "Mostra chat",
+  "Show my collections": "Mostra le mie raccolte",
+  "Stopped.": "Interrotto.",
+  "That model is not available right now. Pick another one.":
+    "Questo modello non è disponibile ora. Scegline un altro.",
+  "The assistant uses your own OpenRouter or Groq key, the same one AI search uses. Your chats go only to the service you pick.":
+    "L’assistente usa la tua chiave OpenRouter o Groq, la stessa della ricerca IA. Le tue chat vanno solo al servizio che scegli.",
+  "The download could not start.": "Impossibile avviare il download.",
+  "The model sent back an empty answer. Try again.":
+    "Il modello ha restituito una risposta vuota. Riprova.",
+  "This chat got too long for the model. Start a new chat.":
+    "Questa chat è troppo lunga per il modello. Iniziane una nuova.",
+  "This removes every assistant chat on this device. It cannot be undone.":
+    "Rimuove tutte le chat dell’assistente su questo dispositivo. Non si può annullare.",
+  "Type a title name": "Digita il nome di un titolo",
+  "Used a tool": "Usato uno strumento",
+  "Wait for the current reply to finish.": "Attendi che la risposta in corso finisca.",
+  "What would you like help with?": "In cosa posso aiutarti?",
+  "What's in my library?": "Cosa c’è nella mia libreria?",
+  "Your chats will show up here.": "Le tue chat appariranno qui.",
+  "Your {service} account is out of credits. Pick a free model or add credits.":
+    "Il tuo account {service} ha esaurito i crediti. Scegli un modello gratuito o aggiungi crediti.",
+  "{model} via {service}": "{model} tramite {service}",
+  "{service} did not accept your key. Check it in Settings, AI.":
+    "{service} non ha accettato la tua chiave. Controllala in Impostazioni, IA.",
+  "{service} is busy or your limit was reached. Wait a moment and try again.":
+    "{service} è occupato o hai raggiunto il limite. Attendi un attimo e riprova.",
+  'Created the collection "{name}"': 'Raccolta "{name}" creata',
+  'Added to "{name}": {titles}': 'Aggiunto a "{name}": {titles}',
+  "Saved to your watchlist: {titles}": "Salvato nella tua lista: {titles}",
+  Undone: "Annullato",
+};
+
+export default studioAssistant;

@@ -71,7 +71,9 @@ report(
         !d.rel.startsWith("views/manga/") &&
         !d.rel.startsWith("chrome/") &&
         !d.rel.includes("player") &&
-        !/onboarding|remote-app|together-deploy/.test(d.rel),
+        !/onboarding|remote-app|together-deploy/.test(d.rel) &&
+        // The Studio title panel moves below the hybrid bar itself (data-hybrid-bar).
+        d.rel !== "views/detail/studio/title-panel.tsx",
     )
     .map((d) => d.rel + ":" + d.line + " (z-" + d.z + ")"),
   "the hybrid title bar is z-[" +

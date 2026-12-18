@@ -92,7 +92,10 @@ export function MusicArtistCard({
         )}
       </span>
       <span className="mt-[10px] flex min-w-0 items-center justify-center gap-[5px]">
-        <span className="truncate text-[13px] font-semibold text-ink" title={name}>
+        <span
+          className="music-artist-name truncate text-[13px] font-semibold text-ink"
+          title={name}
+        >
           {name}
         </span>
       </span>

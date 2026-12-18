@@ -44,6 +44,8 @@ const chrome: Record<string, string> = {
   "chrome.lockedShort": "{label} · đã khóa",
   "chrome.harborHome": "Trang chủ Harbor",
   "chrome.sectionLibrary": "Thư viện",
+  "chrome.sectionWatch": "Xem",
+  "chrome.sectionExplore": "Duyệt",
   "profile.whoWatching": "Ai đang xem",
   "profile.editThis": "Chỉnh sửa hồ sơ này",
   "profile.new": "Hồ sơ mới",

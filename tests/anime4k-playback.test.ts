@@ -88,6 +88,7 @@ function fixture() {
   };
   const mocks: Record<string, unknown> = {
     react: {
+      useRef: (current: unknown) => ({ current }),
       useEffect: (fn: () => void, deps: unknown[]) => {
         const index = effectIndex++;
         const previous = effectDeps[index];
@@ -174,27 +175,31 @@ test("an explicit anime source uses shaders even when its catalog has no anime g
   assert.ok(h.api.anime4kShadersFor(h.settings, h.source, "auto").length > 0);
 });
 
-test("only-on-anime also gates an explicit mode and the startup chain", () => {
+test("only-on-anime gates the automatic mode, and a mode picked by name runs anyway", () => {
   const h = fixture();
   const liveAction = {
     ...h.source,
     isAnime: false,
     meta: { id: "tt777", genres: ["Drama"] },
   } as PlayerSrc;
-  assert.deepEqual(h.api.anime4kShadersFor(h.settings, liveAction, "A"), []);
-  assert.deepEqual(h.api.fullShaderChain(h.settings, liveAction, "A"), []);
-  assert.ok(h.api.anime4kShadersFor(h.settings, h.source, "A").length > 0);
-  h.settings.playerAnime4kAnimeOnly = false;
+  assert.deepEqual(h.api.anime4kShadersFor(h.settings, liveAction, "auto"), []);
+  assert.deepEqual(h.api.fullShaderChain(h.settings, liveAction, "auto"), []);
   assert.ok(h.api.anime4kShadersFor(h.settings, liveAction, "A").length > 0);
+  h.settings.playerAnime4k = false;
+  assert.ok(h.api.fullShaderChain(h.settings, liveAction, "A").length > 0);
+  h.settings.playerAnime4k = true;
+  h.settings.playerAnime4kAnimeOnly = false;
+  assert.ok(h.api.anime4kShadersFor(h.settings, liveAction, "auto").length > 0);
 });
 
-test("the player menu is unavailable on non-anime while only-on-anime is set", () => {
+test("the player menu works on any title, and shows off until a mode applies", () => {
   const h = fixture();
   h.source.isAnime = false;
   h.source.meta = { id: "tt777", genres: ["Drama"] } as PlayerSrc["meta"];
-  assert.equal(h.render().available, false);
-  h.source.isAnime = true;
   assert.equal(h.render().available, true);
+  assert.equal(h.render().mode, "off");
+  h.settings.playerAnime4kOverride = "B";
+  assert.equal(h.render().mode, "B");
 });
 
 test("tier, folder and off/on changes replace the active shader chain without changing the source", () => {

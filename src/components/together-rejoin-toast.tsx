@@ -1,5 +1,6 @@
 import { ArrowRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { showCode } from "@/lib/together/simple/code";
 import { useT } from "@/lib/i18n";
 import { useTogether } from "@/lib/together/provider";
 import type { SavedRoom } from "@/lib/together/rejoin";
@@ -68,7 +69,7 @@ export function TogetherRejoinToast() {
             {t("Rejoin watch party")}
           </span>
           <span className="max-w-[300px] truncate text-[13.5px] font-semibold text-ink">
-            {rejoinOffer.media?.name ?? rejoinOffer.room}
+            {rejoinOffer.media?.name ?? showCode(rejoinOffer.room)}
           </span>
         </div>
         <button

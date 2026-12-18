@@ -209,7 +209,7 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
     assert.equal(snapshots.at(-1)?.labels.error, "Could not apply this change. Try again.");
     assert.equal(
       snapshots.at(-1)?.tokens["--tray-row-hover"],
-      "oklch(0.27 0.004 260)",
+      resolveTokens(DEFAULT_THEME)["--color-elevated"],
       "the popup needs its own row highlight tone",
     );
 
@@ -277,7 +277,7 @@ test("main tray bridge publishes theme and CSS changes, syncs custom themes, and
     settings = { ...settings, theme: { ...settings.theme, preset: "user:deleted" } };
     bridge?.refresh();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.equal(snapshots.at(-1)?.themeId, "cool-grey");
+    assert.equal(snapshots.at(-1)?.themeId, DEFAULT_THEME.preset);
     assert.equal(
       frames.size,
       0,

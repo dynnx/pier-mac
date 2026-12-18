@@ -46,7 +46,7 @@
   align-items: center;
   gap: 0;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
 }
 .music-now-options {
@@ -61,7 +61,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   border-radius: 7px;
   color: var(--color-ink-muted);
 }
@@ -151,7 +151,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
   min-height: 32px;
   margin-bottom: 16px;
@@ -225,7 +225,7 @@
   gap: 8px;
   align-items: center;
   text-align: start;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
   margin-top: 8px;
 }
@@ -327,7 +327,7 @@
   border-radius: 7px;
   background: transparent;
   padding: 10px 6px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
 }
 .music-now-action {
@@ -379,12 +379,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   margin-inline-start: auto;
   min-height: 44px;
 }
 .music-now-quality .music-quality-badge {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   padding: 0;
   flex-wrap: wrap;
   gap: 6px;
@@ -399,7 +399,7 @@
   color: var(--color-ink-muted);
   border-bottom: 2px solid transparent;
   padding-block: 10px 12px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-now-tabs [role="tab"]:disabled,
 .music-now-options button:disabled {
@@ -458,7 +458,7 @@
   align-items: center;
   gap: 7px;
   min-height: 40px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
   color: var(--color-ink-muted);
 }
@@ -475,7 +475,7 @@
 }
 .music-now-more-notice {
   margin: 0 8px 8px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-now-queue-placeholders {
@@ -669,15 +669,15 @@
   overflow: hidden;
 }
 .music-now-next-title strong {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
 }
 .music-now-next-title span {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-now-next-time {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -700,7 +700,7 @@
   gap: 9px;
   min-height: 36px;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   min-width: 0;
 }
 .music-now-output span {
@@ -717,7 +717,7 @@
   justify-content: center;
   padding: 24px 8px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   min-height: 210px;
 }
 .music-now-empty button {
@@ -772,7 +772,7 @@
 .music-now-lyric-translation {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 500;
   line-height: 1.35;
   color: var(--color-ink-muted);
@@ -793,7 +793,7 @@
   border-radius: 50%;
   background: var(--color-accent);
   color: var(--color-canvas);
-  font-size: 10px;
+  font-size: var(--music-type-10, 10px);
   font-weight: 700;
   line-height: 1;
   vertical-align: middle;
@@ -810,7 +810,7 @@
   border-radius: 8px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 12.5px;
+  font-size: var(--music-type-12-5, 12.5px);
   font-weight: 600;
 }
 .music-now-lyric-sync-actions button:first-child {
@@ -1124,7 +1124,7 @@
   border-radius: 7px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
   transition:
     background-color 150ms ease-out,
@@ -1158,7 +1158,7 @@
   gap: 8px;
   padding: 2px 12px 10px 0;
   color: var(--color-ink-subtle);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-now-lyric-sync > span {
   margin-inline-end: auto;
@@ -1200,7 +1200,7 @@
   gap: 8px;
   padding: 2px 12px 10px 0;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   line-height: 1.45;
 }
 .music-now-lyric-live-hint > span {
@@ -1212,7 +1212,7 @@
   border-radius: 7px;
   background: var(--color-elevated);
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
   transition:
     background-color 150ms ease-out,

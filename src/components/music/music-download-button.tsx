@@ -1,3 +1,4 @@
+import { isAppleMusicTrack } from "@/lib/music/apple-music";
 import { useRef, useState } from "react";
 import { MusicActionGlyph } from "./music-action-feedback";
 import { MusicGlyph } from "@/components/icons/music-glyph";
@@ -45,7 +46,8 @@ export function MusicDownloadButton({
     void downloadMusic(track, withFilters).catch(() => {});
   };
 
-  const tooltipLabel = track.connectorId === "spotify" ? t("music.download.unsupported") : label;
+  const unsupported = track.connectorId === "spotify" || isAppleMusicTrack(track);
+  const tooltipLabel = unsupported ? t("music.download.unsupported") : label;
   const button = (
     <button
       ref={anchor}
@@ -53,7 +55,7 @@ export function MusicDownloadButton({
       className={`${className} music-action-button`}
       data-music-action-state={done ? "done" : busy ? "busy" : "idle"}
       aria-busy={busy}
-      disabled={busy || done || track.connectorId === "spotify"}
+      disabled={busy || done || unsupported}
       title={withTooltip ? undefined : tooltipLabel}
       aria-label={label}
       aria-haspopup={filtered ? "menu" : undefined}

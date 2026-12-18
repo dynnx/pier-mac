@@ -1,0 +1,39 @@
+// Studio look on Google TV: theme names and the new empty and error pages.
+const googleTvStudio: Record<string, string> = {
+  "Harbor classic": "Harbor classico",
+  "Quiet and dark, with a slim icon rail. Harbor's default look.":
+    "Sobrio e scuro, con una sottile barra di icone. L’aspetto predefinito di Harbor.",
+  "Harbor's original look.": "L’aspetto originale di Harbor.",
+  "Studio's typeface. One quiet sans everywhere.":
+    "Il carattere di Studio. Un solo sans sobrio ovunque.",
+  "Nothing saved yet": "Non hai ancora salvato nulla",
+  "Add a title from any details page.": "Aggiungi un titolo da una pagina dei dettagli.",
+  "Save a movie or show to see it here.": "Salva un film o una serie per trovarli qui.",
+  "Press play on something.": "Riproduci qualcosa.",
+  "No files from your computer yet": "Ancora nessun file dal tuo computer",
+  "Add a folder in Settings.": "Aggiungi una cartella nelle Impostazioni.",
+  "Couldn't load your library": "Impossibile caricare la tua libreria",
+  "Couldn't reach {name}": "Impossibile raggiungere {name}",
+  "Check your connection, then try again.": "Controlla la connessione, poi riprova.",
+  "It may be turned off or out of reach right now.":
+    "Potrebbe essere spento o non raggiungibile in questo momento.",
+  "This page needs a TMDB key": "Questa pagina richiede una chiave TMDB",
+  "Every saga in one place.": "Tutte le saghe in un unico posto.",
+  "Add a list by link, then pick what you want from it.":
+    "Aggiungi un elenco tramite link, poi scegli cosa ti interessa.",
+  "New Releases": "Nuove uscite",
+  "Coming Up": "In arrivo",
+  "Home rows": "Righe della Home",
+  "Choose which of these rows Home shows, and move them up or down.":
+    "Scegli quali di queste righe mostra la Home e spostale in alto o in basso.",
+  "Under Continue Watching": "Sotto Continua a guardare",
+  "Under {name}": "Sotto {name}",
+  "New and dub labels on cards": "Etichette Nuovo e doppiaggio sulle schede",
+  "Coming soon": "Prossimamente",
+  "Start a room, or join one with the code a friend gives you.":
+    "Avvia una stanza o entra in una con il codice che ti dà un amico.",
+  "Friends type {code} in Harbor, under Watch together.":
+    "Gli amici digitano {code} in Harbor, in Guarda insieme.",
+};
+
+export default googleTvStudio;

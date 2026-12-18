@@ -39,7 +39,7 @@ export function emptyDraft(
       navCustomization,
       name: "",
       blurb: "",
-      layout: "sidebar",
+      layout: "studio",
       cardStyle: "flat",
       buttonStyle: "flat",
       fontPair: "sentient-switzer",

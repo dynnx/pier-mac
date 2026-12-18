@@ -8,13 +8,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  Download,
   ExternalLink,
+  FileText,
   Heart,
   LayoutGrid,
   Library,
   List,
   Loader2,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings,
   X,
@@ -57,7 +60,7 @@ import {
   useResolveNytBooks,
 } from "@/lib/ebook/use-nyt";
 import { useAnilist } from "@/lib/anilist/provider";
-import { useT, useUiLanguage } from "@/lib/i18n";
+import { getUiLanguage, useT, useUiLanguage } from "@/lib/i18n";
 import {
   EBOOK_CATEGORIES,
   browsePopularEBooks,
@@ -117,8 +120,12 @@ import {
   type EBookChapterContent,
   type EBookCursor,
   type EBookProvider,
+  type EBookSourceReport,
   ebookProviderIcon,
 } from "@/lib/ebook/providers";
+import { rankEBookSearchResults } from "@/lib/ebook/search-rank";
+import { EBookBorrowOrBuy } from "./ebook/ebook-borrow-or-buy";
+import { EBookSearchReport } from "./ebook/ebook-search-report";
 import { subscribeEBookExtensions } from "@/lib/ebook/extensions";
 import { subscribeEBookSources } from "@/lib/ebook/sources";
 import {
@@ -135,10 +142,21 @@ import { EBookSourcesView } from "./ebook/ebook-sources-panel";
 import { EBookSetup } from "./ebook/ebook-setup";
 import { EBookReader } from "./ebook/ebook-reader";
 import { DEFAULT_PDF_VIEW, type PdfViewSettings } from "@/lib/ebook/pdf-view-settings";
+import { enqueueEBookExport, type EBookExportFormat } from "@/lib/ebook/offline-export";
 import { EBookLocalDetailsEditor } from "./ebook/ebook-local-details-editor";
 import { applyLocalEBookDetails, isLocalEBook } from "@/lib/ebook/local-details";
 import { EBookWheelMenu, type EBookWheelTarget } from "./ebook/ebook-wheel-menu";
 import { MangaRail } from "./manga/manga-rail";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { isMacDesktop } from "@/lib/platform";
+import {
+  Button,
+  IconButton,
+  MenuItem,
+  SplitButton,
+  UnderlineTabs,
+  type TabItem,
+} from "@/components/studio";
 
 type Rail = {
   title: string;
@@ -280,6 +298,9 @@ export function EBookView() {
   const [selectedProviderId, setSelectedProviderId] = useState("");
   const [query, setQuery] = useSessionState("ebook.query", "");
   const [results, setResults] = useState<EBook[] | null>(null);
+  const [searchReport, setSearchReport] = useState<EBookSourceReport[]>([]);
+  /** The search every source has finished answering. */
+  const [finishedSearch, setFinishedSearch] = useState("");
   const [categoryGroup, setCategoryGroup] = useSessionState<EBookBrowseType>(
     "ebook.categoryGroup",
     "All",
@@ -719,6 +740,7 @@ export function EBookView() {
     const seq = ++searchSeq.current;
     searchController.current?.abort();
     window.clearTimeout(searchTimer.current);
+    setFinishedSearch("");
     if (value.trim().length < 2) {
       setResults(null);
       if (wasSearching) loadSources();
@@ -727,6 +749,7 @@ export function EBookView() {
     cursorRef.current = {};
     setHasMore(false);
     setResults(null);
+    setSearchReport([]);
     const controller = new AbortController();
     searchController.current = controller;
     searchTimer.current = window.setTimeout(() => {
@@ -744,6 +767,13 @@ export function EBookView() {
             if (seq === searchSeq.current && items.length)
               setResults((current) => updateSourceItems(current, items, true));
           },
+          onReport: (report) => {
+            if (seq === searchSeq.current)
+              setSearchReport((current) => [
+                ...current.filter((entry) => entry.providerId !== report.providerId),
+                report,
+              ]);
+          },
         },
         browseTagRef.current,
         { signal: controller.signal },
@@ -753,6 +783,7 @@ export function EBookView() {
             setResults((current) => updateSourceItems(current, page.items));
             cursorRef.current = page.cursor;
             setHasMore(page.hasMore);
+            setFinishedSearch(value.trim());
             void page.enriched.then((items) => {
               if (seq === searchSeq.current)
                 setResults((current) => updateSourceItems(current, items, true));
@@ -760,7 +791,9 @@ export function EBookView() {
           }
         })
         .catch(() => {
-          if (seq === searchSeq.current) setResults([]);
+          if (seq !== searchSeq.current) return;
+          setResults([]);
+          setFinishedSearch(value.trim());
         });
     }, 300);
   };
@@ -1064,7 +1097,10 @@ export function EBookView() {
   // The local-details event rerenders this view with the latest saved overrides.
   const displayedSourceItems = sourceItems?.map(applyLocalEBookDetails) ?? null;
   const displayedCatalogItems = sourceCatalogItems?.map(applyLocalEBookDetails) ?? null;
-  const displayedResults = results?.map(applyLocalEBookDetails) ?? null;
+  // Best matches first, copies of one book in one card, unrelated answers gone.
+  const displayedResults = results
+    ? rankEBookSearchResults(query, results, getUiLanguage()).map(applyLocalEBookDetails)
+    : null;
   const filteredSourceItems = displayedSourceItems
     ? applyEBookBrowseFilters(displayedSourceItems, {
         status: appliedBrowseStatus,
@@ -1080,6 +1116,10 @@ export function EBookView() {
         sort: appliedBrowseSort,
       }).filter(matchesCategory)
     : displayedResults;
+  const borrowOrBuy =
+    finishedSearch && finishedSearch === query.trim() ? (
+      <EBookBorrowOrBuy query={finishedSearch} items={displayedResults ?? []} />
+    ) : null;
   const popularBooks = preferredEBookPopular(displayedCatalogItems, popular);
   const featuredBooks = (popularBooks ?? []).filter(
     (ebook) => ebook.cover && !/(?:^|\/)default(?:\.[a-z0-9]+)?(?:[?#]|$)/i.test(ebook.cover),
@@ -1436,6 +1476,7 @@ export function EBookView() {
                 </button>
               </div>
             </div>
+            {!!filteredResults?.length && borrowOrBuy}
             <EBookGrid
               items={query.trim().length >= 2 ? filteredResults : catalog}
               loadingMore={loadingMore}
@@ -1443,6 +1484,14 @@ export function EBookView() {
               onEndReached={loadMore}
               onOpen={(ebook) => openEBook(String(ebook.id))}
             />
+            {!filteredResults?.length && borrowOrBuy}
+            {query.trim().length >= 2 && (
+              <EBookSearchReport
+                reports={searchReport}
+                found={filteredResults?.length ?? null}
+                onRetry={() => search(query)}
+              />
+            )}
           </div>
         </main>
         {wheelMenu}
@@ -2477,12 +2526,21 @@ function EBookChapterSection({
   );
 }
 
+/** Some sources send the exact moment, others words of their own such as "2 days ago". */
+function chapterDate(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime())) return value;
+  return at.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
 function EBookChapterMeta({ chapter }: { chapter: EBookChapter }) {
   const t = useT();
+  const published = chapterDate(chapter.publishAt);
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-subtle">
-      {chapter.publishAt && <span className="shrink-0">{chapter.publishAt}</span>}
-      {chapter.publishAt && chapter.views !== undefined && <span aria-hidden>·</span>}
+      {published && <span className="shrink-0">{published}</span>}
+      {published && chapter.views !== undefined && <span aria-hidden>·</span>}
       {chapter.views !== undefined && (
         <span className="shrink-0">
           {t("{count} views", {
@@ -3263,6 +3321,24 @@ function EBookDetails({
     savedChapters,
     sourceRoute,
   ]);
+  const downloadBook = useCallback(
+    async (format: EBookExportFormat) => {
+      if (!ebook || !sourceRoute) return;
+      try {
+        // The chosen source, not simply the first one that has the book.
+        await enqueueEBookExport({ ...ebook, id: sourceRoute, source: "source" }, format);
+        emitListToast(t("{format} added to Downloads", { format: format.toUpperCase() }));
+      } catch (error) {
+        emitListToast(
+          error instanceof Error ? error.message : t("This eBook could not be exported"),
+        );
+      }
+    },
+    [ebook, sourceRoute, t],
+  );
+  const canDownload = !!ebook && !!sourceRoute && !!chapters?.length && !isLocalEBook(ebook);
+  const studio = useIsStudio();
+  const [studioTab, setStudioTab] = useState<"read" | "details" | "more">("read");
   if (!ebook)
     return (
       <div className="flex flex-1 items-center justify-center text-ink-muted">
@@ -3275,6 +3351,322 @@ function EBookDetails({
     ebook.volumes ? t("{count} volumes", { count: ebook.volumes }) : null,
     ebook.chapters ? t("{count} chapters", { count: ebook.chapters }) : null,
   ].filter(Boolean);
+  const chapterSection = (resolvingSource || sourceRoute) && (
+    <EBookChapterSection
+      chapters={chapters}
+      loading={resolvingSource}
+      volumeGroups={volumeGroups}
+      selectedVolume={selectedVolume}
+      onSelectVolume={setSelectedVolume}
+      sourceRoute={sourceRoute}
+      onRead={readChapter}
+    />
+  );
+  const sourcesSection = (ebook.books?.length ?? 0) > 1 && (
+    <section className="flex w-fit max-w-full items-center gap-4 rounded-xl bg-elevated/40 p-3 ring-1 ring-edge-soft">
+      <div className="shrink-0 px-1">
+        <h2 className="text-[13.5px] font-semibold text-ink">{t("Available sources")}</h2>
+        <p className="text-[11.5px] text-ink-subtle">{t("Read from")}</p>
+      </div>
+      <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {ebook.books!.map((book) => (
+          <div
+            key={book.id}
+            className={`flex w-[248px] shrink-0 items-center gap-3 rounded-lg p-2.5 ring-1 ring-inset transition-colors ${
+              sourceRoute === book.id
+                ? "bg-elevated ring-accent/45"
+                : "bg-surface ring-edge-soft hover:bg-elevated"
+            }`}
+          >
+            <span className="w-12 shrink-0 overflow-hidden rounded ring-1 ring-inset ring-edge-soft">
+              <Poster src={book.cover} seed={`ebook-book:${book.id}`} ratio="portrait" />
+            </span>
+            <button
+              type="button"
+              onClick={() => book.source === "source" && setSourceRoute(book.id)}
+              className="min-w-0 flex-1 text-left"
+            >
+              <span className="block truncate text-[13px] font-semibold text-ink">
+                {book.providerName ?? book.title}
+              </span>
+              <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-snug text-ink-subtle">
+                {book.title}
+              </span>
+            </button>
+            {book.siteUrl && (
+              <button
+                type="button"
+                aria-label={t("Open {title}", { title: book.title })}
+                onClick={() => openUrl(book.siteUrl!)}
+                className="grid size-6 shrink-0 place-items-center rounded-full text-ink-subtle hover:bg-elevated hover:text-ink"
+              >
+                <ExternalLink size={12} />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const authorSection = ebook.authors[0] && (
+    <EBookRail
+      title={t("More by {author}", { author: ebook.authors[0] })}
+      subtitle={t("Other titles from the same author")}
+      items={authorBooks}
+      onOpen={onOpen}
+      hideEmpty
+    />
+  );
+  const recommendationsSection = recommendationsError ? (
+    <section className="flex items-center justify-between gap-4 rounded-2xl border border-edge-soft bg-elevated/25 px-5 py-4">
+      <div>
+        <h2 className="text-[18px] font-semibold text-ink">{t("Recommended eBooks")}</h2>
+        <p className="text-[13px] text-ink-subtle">
+          {t("Recommendations are temporarily unavailable.")}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setRecommendationsAttempt((attempt) => attempt + 1)}
+        className="rounded-full border border-edge-soft bg-canvas/50 px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-elevated"
+      >
+        {t("Retry")}
+      </button>
+    </section>
+  ) : (
+    <EBookRail
+      title={t("Recommended eBooks")}
+      subtitle={t("Same-genre picks from your installed sources")}
+      items={recommendations}
+      onOpen={onOpen}
+      hideEmpty
+    />
+  );
+  const studioResume = loadEBookResume(profile, ebook.id);
+  const studioFirstChapter = chapters?.length
+    ? [...chapters].sort(
+        (left, right) =>
+          (left.position ?? Number.MAX_SAFE_INTEGER) - (right.position ?? Number.MAX_SAFE_INTEGER),
+      )[0]
+    : undefined;
+  const studioResumeChapter = studioResume
+    ? [...(chapters ?? []), ...savedChapters].find(
+        (chapter) => chapter.id === studioResume.chapterId,
+      )
+    : undefined;
+  const studioReadTarget = studioResumeChapter ?? studioFirstChapter;
+  const studioTabs: TabItem<"read" | "details" | "more">[] = [
+    { id: "read", label: t("Read"), count: chapters?.length || undefined },
+    { id: "details", label: t("Details") },
+    { id: "more", label: t("More like this") },
+  ];
+  const studioHeader = (
+    <div className="relative -mx-12 -mt-24 overflow-hidden">
+      <div aria-hidden className="absolute inset-0 z-0">
+        {(ebook.banner || ebook.cover) && (
+          <img
+            src={ebook.banner || ebook.cover}
+            alt=""
+            className="studio-anim-fade-in absolute inset-0 h-full w-full object-cover opacity-60"
+            style={
+              ebook.banner
+                ? { objectPosition: "50% 22%" }
+                : { filter: "blur(40px)", transform: "scale(1.25)", objectPosition: "50% 25%" }
+            }
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-canvas)] via-[color-mix(in_srgb,var(--color-canvas),transparent_30%)] to-[color-mix(in_srgb,var(--color-canvas),transparent_70%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-[var(--color-canvas)] to-transparent" />
+      </div>
+      <div className="relative z-10 px-12 pb-6 pt-20">
+        <IconButton
+          label={t("Back")}
+          icon={<ChevronLeft size={20} />}
+          variant="secondary"
+          onClick={onBack}
+        />
+        <div className="studio-anim-fade-up mt-6 flex flex-col gap-7 sm:flex-row sm:items-end">
+          <div className="relative w-44 shrink-0 overflow-hidden rounded-xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] ring-1 ring-edge">
+            <Poster src={ebook.cover} seed={`ebook:${ebook.id}`} ratio="portrait" />
+            {readStatus && <EBookReadMark status={readStatus} />}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+            <div className="flex flex-col gap-1">
+              <h1
+                className="text-[38px] font-semibold leading-[1.08] tracking-tight text-ink"
+                style={{ fontFamily: "var(--font-book)" }}
+              >
+                {ebook.title}
+              </h1>
+              {ebook.altTitle && ebook.altTitle !== ebook.title && (
+                <p className="text-[15px] text-ink-muted">{ebook.altTitle}</p>
+              )}
+            </div>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-ink-muted">
+              {ebook.authors.length > 0 && (
+                <span className="text-ink">
+                  {t("by {authors}", { authors: ebook.authors.join(", ") })}
+                </span>
+              )}
+              {facts.map((fact) => (
+                <span key={String(fact)} className="flex items-center gap-2 capitalize">
+                  <span aria-hidden className="text-ink-subtle">
+                    ·
+                  </span>
+                  {fact}
+                </span>
+              ))}
+            </p>
+            {ebook.genres.length > 0 && (
+              <p className="text-[13px] text-ink-subtle">{ebook.genres.join(", ")}</p>
+            )}
+            {detailRank && (
+              <p className="text-[12.5px] font-medium text-ink-muted">
+                {`#${detailRank.rank} New York Times Bestseller`}
+                {detailRank.weeksOnList > 0 &&
+                  ` · ${
+                    detailRank.weeksOnList === 1
+                      ? "1 week on the list"
+                      : `${detailRank.weeksOnList} weeks on the list`
+                  }`}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {sourceRoute && studioReadTarget && (
+                <SplitButton
+                  label={studioResumeChapter ? t("Continue reading") : t("Start reading")}
+                  icon={<BookOpen size={17} />}
+                  onClick={() => readChapter(studioReadTarget)}
+                  menu={(close) => (
+                    <>
+                      {studioFirstChapter && (
+                        <MenuItem
+                          icon={<RotateCcw size={15} />}
+                          label={t("Start over")}
+                          onSelect={() => {
+                            close();
+                            readChapter(studioFirstChapter);
+                          }}
+                        />
+                      )}
+                      <MenuItem
+                        icon={<List size={15} />}
+                        label={t("Chapters")}
+                        onSelect={() => {
+                          close();
+                          setStudioTab("read");
+                        }}
+                      />
+                    </>
+                  )}
+                />
+              )}
+              {/* macOS has no print window here, so a PDF would never be saved. */}
+              {canDownload && isMacDesktop() && (
+                <Button variant="secondary" size="lg" onClick={() => void downloadBook("epub")}>
+                  <Download size={17} />
+                  {t("Download")}
+                </Button>
+              )}
+              {canDownload && !isMacDesktop() && (
+                <SplitButton
+                  variant="secondary"
+                  label={t("Download")}
+                  icon={<Download size={17} />}
+                  onClick={() => void downloadBook("epub")}
+                  menu={(close) => (
+                    <>
+                      <MenuItem
+                        icon={<BookOpen size={15} />}
+                        label="EPUB"
+                        hint={t("Reflowable eBook")}
+                        onSelect={() => {
+                          close();
+                          void downloadBook("epub");
+                        }}
+                      />
+                      <MenuItem
+                        icon={<FileText size={15} />}
+                        label="PDF"
+                        hint={t("Print or save")}
+                        onSelect={() => {
+                          close();
+                          void downloadBook("pdf");
+                        }}
+                      />
+                    </>
+                  )}
+                />
+              )}
+              <Button
+                variant={sourceRoute && studioReadTarget ? "secondary" : "primary"}
+                size="lg"
+                aria-pressed={saved}
+                onClick={() => setSaved(toggleEBookLibrary(ebook))}
+              >
+                {saved ? <Library size={17} /> : <Bookmark size={17} />}
+                {saved ? t("Bookmarked") : t("Bookmark")}
+              </Button>
+              <IconButton
+                label={favorite ? t("Remove favorite") : t("Add favorite")}
+                aria-pressed={favorite}
+                variant="secondary"
+                size="lg"
+                icon={<Heart size={18} fill={favorite ? "currentColor" : "none"} />}
+                onClick={() => setFavorite(toggleEBookFavorite(ebook))}
+              />
+              {sourceOptions.length > 0 && sourceRoute && (
+                <EBookDetailDropdown
+                  options={sourceOptions.map((source) => ({
+                    id: source.id,
+                    label: source.providerName ?? source.title,
+                    icon: ebookProviderIcon(source.providerId),
+                  }))}
+                  selected={sourceRoute}
+                  onSelect={setSourceRoute}
+                  buttonLabel={t("Source")}
+                />
+              )}
+              {ebook.siteUrl && (
+                <IconButton
+                  label={t("Open in {provider}", {
+                    provider: ebook.source === "anilist" ? "AniList" : "Open Library",
+                  })}
+                  variant="secondary"
+                  size="lg"
+                  icon={<ExternalLink size={18} />}
+                  onClick={() => openUrl(ebook.siteUrl!)}
+                />
+              )}
+              {isLocalEBook(ebook) && (
+                <Button variant="secondary" size="lg" onClick={() => setEditingLocalDetails(true)}>
+                  <Pencil size={16} /> Edit details
+                </Button>
+              )}
+            </div>
+            <div className="mt-1 max-w-3xl">
+              <p
+                ref={descriptionRef}
+                className={`whitespace-pre-line text-[14.5px] leading-relaxed text-ink-muted ${descriptionExpanded ? "" : "line-clamp-3"}`}
+              >
+                {ebook.description || t("No description is available for this eBook.")}
+              </p>
+              {(descriptionClipped || descriptionExpanded) && (
+                <button
+                  type="button"
+                  aria-expanded={descriptionExpanded}
+                  onClick={() => setDescriptionExpanded((expanded) => !expanded)}
+                  className="mt-1.5 text-[13px] font-semibold text-ink transition-colors hover:text-ink-muted"
+                >
+                  {descriptionExpanded ? t("Less") : t("More")}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <main
       data-ebook-page
@@ -3283,283 +3675,239 @@ function EBookDetails({
       className="relative flex-1 overflow-y-auto overflow-x-hidden px-12 pb-20 pt-24"
     >
       <div className="flex flex-col gap-10 pb-4">
-        <div className="relative -mx-12 -mt-24 min-h-[360px] overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            {(ebook.banner || ebook.cover) && (
-              <img
-                src={ebook.banner || ebook.cover}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                style={
-                  ebook.banner
-                    ? { objectPosition: "50% 22%" }
-                    : { filter: "blur(28px)", transform: "scale(1.18)", objectPosition: "50% 25%" }
-                }
+        {studio ? (
+          studioHeader
+        ) : (
+          <div className="relative -mx-12 -mt-24 min-h-[360px] overflow-hidden">
+            <div className="absolute inset-0 z-0">
+              {(ebook.banner || ebook.cover) && (
+                <img
+                  src={ebook.banner || ebook.cover}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={
+                    ebook.banner
+                      ? { objectPosition: "50% 22%" }
+                      : {
+                          filter: "blur(28px)",
+                          transform: "scale(1.18)",
+                          objectPosition: "50% 25%",
+                        }
+                  }
+                />
+              )}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-r from-[var(--color-canvas)] from-0% via-[color-mix(in_oklch,var(--color-canvas),transparent_45%)] via-55% to-[color-mix(in_oklch,var(--color-canvas),transparent_88%)] to-100%"
               />
-            )}
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-gradient-to-r from-[var(--color-canvas)] from-0% via-[color-mix(in_oklch,var(--color-canvas),transparent_45%)] via-55% to-[color-mix(in_oklch,var(--color-canvas),transparent_88%)] to-100%"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-x-0 bottom-0 h-[70%]"
-              style={{
-                background:
-                  "linear-gradient(to top, var(--color-canvas), color-mix(in oklch, var(--color-canvas), transparent 55%) 45%, transparent)",
-              }}
-            />
-          </div>
-          <div className="relative z-10 px-12 pt-24 pb-8">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-4 py-2 text-[14px] text-ink-muted backdrop-blur-sm transition-colors hover:bg-elevated hover:text-ink"
-            >
-              <ChevronLeft size={18} /> {t("Back")}
-            </button>
-            <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
-              <div className="w-52 shrink-0 sm:self-start">
-                <div className="ebook-details-book-cover">
-                  <div className="ebook-details-book-rear" aria-hidden="true" />
-                  <div className="ebook-details-book-pages" aria-hidden="true" />
-                  <Poster
-                    src={ebook.cover}
-                    seed={`ebook:${ebook.id}`}
-                    ratio="portrait"
-                    className="ebook-details-book-poster"
-                  />
-                  <span className="ebook-details-book-spine" aria-hidden="true" />
-                  {readStatus && <EBookReadMark status={readStatus} />}
+              <div
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-[70%]"
+                style={{
+                  background:
+                    "linear-gradient(to top, var(--color-canvas), color-mix(in oklch, var(--color-canvas), transparent 55%) 45%, transparent)",
+                }}
+              />
+            </div>
+            <div className="relative z-10 px-12 pt-24 pb-8">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-4 py-2 text-[14px] text-ink-muted backdrop-blur-sm transition-colors hover:bg-elevated hover:text-ink"
+              >
+                <ChevronLeft size={18} /> {t("Back")}
+              </button>
+              <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
+                <div className="w-52 shrink-0 sm:self-start">
+                  <div className="ebook-details-book-cover">
+                    <div className="ebook-details-book-rear" aria-hidden="true" />
+                    <div className="ebook-details-book-pages" aria-hidden="true" />
+                    <Poster
+                      src={ebook.cover}
+                      seed={`ebook:${ebook.id}`}
+                      ratio="portrait"
+                      className="ebook-details-book-poster"
+                    />
+                    <span className="ebook-details-book-spine" aria-hidden="true" />
+                    {readStatus && <EBookReadMark status={readStatus} />}
+                  </div>
                 </div>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <h1
-                    className="text-[40px] font-medium leading-[1.05] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.5)]"
-                    style={{ fontFamily: "var(--font-book)" }}
-                  >
-                    {ebook.title}
-                  </h1>
-                  {ebook.altTitle && ebook.altTitle !== ebook.title && (
-                    <p className="text-[16px] text-ink-muted">{ebook.altTitle}</p>
-                  )}
-                  {ebook.authors.length > 0 && (
-                    <p className="text-[14px] text-ink-muted">
-                      {t("by {authors}", { authors: ebook.authors.join(", ") })}
-                    </p>
-                  )}
-                </div>
-                {detailRank && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-accent-soft px-3 py-1 text-[13px] font-semibold text-accent ring-1 ring-inset ring-accent/25">
-                      {`#${detailRank.rank} New York Times Bestseller`}
-                    </span>
-                    {detailRank.weeksOnList > 0 && (
-                      <span className="rounded-full bg-elevated/60 px-3 py-1 text-[13px] text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm">
-                        {detailRank.weeksOnList === 1
-                          ? "1 week on the list"
-                          : `${detailRank.weeksOnList} weeks on the list`}
-                      </span>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <h1
+                      className="text-[40px] font-medium leading-[1.05] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.5)]"
+                      style={{ fontFamily: "var(--font-book)" }}
+                    >
+                      {ebook.title}
+                    </h1>
+                    {ebook.altTitle && ebook.altTitle !== ebook.title && (
+                      <p className="text-[16px] text-ink-muted">{ebook.altTitle}</p>
+                    )}
+                    {ebook.authors.length > 0 && (
+                      <p className="text-[14px] text-ink-muted">
+                        {t("by {authors}", { authors: ebook.authors.join(", ") })}
+                      </p>
                     )}
                   </div>
-                )}
-                <div className="flex flex-wrap items-center gap-2">
-                  {facts.map((fact) => (
-                    <span
-                      key={String(fact)}
-                      className="rounded-full bg-elevated/60 px-3 py-1 text-[13px] capitalize text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm"
-                    >
-                      {fact}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {ebook.genres.map((genre) => (
-                    <span
-                      key={genre}
-                      className="rounded-full bg-elevated/60 px-3 py-1 text-[12px] text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm"
-                    >
-                      {genre}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = toggleEBookLibrary(ebook);
-                      setSaved(next);
-                    }}
-                    className="inline-flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
-                  >
-                    {saved ? <Library size={19} /> : <Bookmark size={19} />}
-                    {saved ? t("Bookmarked") : t("Bookmark")}
-                  </button>
-                  {isLocalEBook(ebook) && (
+                  {detailRank && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-accent-soft px-3 py-1 text-[13px] font-semibold text-accent ring-1 ring-inset ring-accent/25">
+                        {`#${detailRank.rank} New York Times Bestseller`}
+                      </span>
+                      {detailRank.weeksOnList > 0 && (
+                        <span className="rounded-full bg-elevated/60 px-3 py-1 text-[13px] text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm">
+                          {detailRank.weeksOnList === 1
+                            ? "1 week on the list"
+                            : `${detailRank.weeksOnList} weeks on the list`}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {facts.map((fact) => (
+                      <span
+                        key={String(fact)}
+                        className="rounded-full bg-elevated/60 px-3 py-1 text-[13px] capitalize text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm"
+                      >
+                        {fact}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {ebook.genres.map((genre) => (
+                      <span
+                        key={genre}
+                        className="rounded-full bg-elevated/60 px-3 py-1 text-[12px] text-ink-muted ring-1 ring-edge-soft backdrop-blur-sm"
+                      >
+                        {genre}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setEditingLocalDetails(true)}
-                      className="inline-flex h-12 items-center gap-2.5 rounded-full bg-white/[0.06] px-5 text-[14px] font-semibold text-ink ring-1 ring-inset ring-edge-soft transition-colors hover:bg-white/[0.10]"
+                      onClick={() => {
+                        const next = toggleEBookLibrary(ebook);
+                        setSaved(next);
+                      }}
+                      className="inline-flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
                     >
-                      <Pencil size={17} /> Edit details
+                      {saved ? <Library size={19} /> : <Bookmark size={19} />}
+                      {saved ? t("Bookmarked") : t("Bookmark")}
                     </button>
-                  )}
-                  {sourceOptions.length > 0 && sourceRoute && (
-                    <EBookDetailDropdown
-                      options={sourceOptions.map((source) => ({
-                        id: source.id,
-                        label: source.providerName ?? source.title,
-                        icon: ebookProviderIcon(source.providerId),
-                      }))}
-                      selected={sourceRoute}
-                      onSelect={setSourceRoute}
-                      buttonLabel={t("Source")}
-                    />
-                  )}
-                  <button
-                    type="button"
-                    aria-pressed={favorite}
-                    aria-label={favorite ? t("Remove favorite") : t("Add favorite")}
-                    onClick={() => setFavorite(toggleEBookFavorite(ebook))}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-ink transition-[transform,background-color] duration-200 hover:bg-white/[0.10] active:scale-[0.94]"
-                  >
-                    <Heart
-                      size={21}
-                      fill={favorite ? "currentColor" : "none"}
-                      className={favorite ? "text-accent" : "text-ink"}
-                    />
-                  </button>
-                  {ebook.siteUrl && (
+                    {canDownload && (
+                      <button
+                        type="button"
+                        onClick={() => void downloadBook("epub")}
+                        className="inline-flex h-12 items-center gap-2.5 rounded-full bg-white/[0.06] px-5 text-[14px] font-semibold text-ink ring-1 ring-inset ring-edge-soft transition-colors hover:bg-white/[0.10]"
+                      >
+                        <Download size={17} /> {t("Download")}
+                      </button>
+                    )}
+                    {isLocalEBook(ebook) && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingLocalDetails(true)}
+                        className="inline-flex h-12 items-center gap-2.5 rounded-full bg-white/[0.06] px-5 text-[14px] font-semibold text-ink ring-1 ring-inset ring-edge-soft transition-colors hover:bg-white/[0.10]"
+                      >
+                        <Pencil size={17} /> Edit details
+                      </button>
+                    )}
+                    {sourceOptions.length > 0 && sourceRoute && (
+                      <EBookDetailDropdown
+                        options={sourceOptions.map((source) => ({
+                          id: source.id,
+                          label: source.providerName ?? source.title,
+                          icon: ebookProviderIcon(source.providerId),
+                        }))}
+                        selected={sourceRoute}
+                        onSelect={setSourceRoute}
+                        buttonLabel={t("Source")}
+                      />
+                    )}
                     <button
                       type="button"
-                      aria-label={t("Open in {provider}", {
-                        provider: ebook.source === "anilist" ? "AniList" : "Open Library",
-                      })}
-                      title={ebook.source === "anilist" ? "AniList" : "Open Library"}
-                      onClick={() => openUrl(ebook.siteUrl!)}
+                      aria-pressed={favorite}
+                      aria-label={favorite ? t("Remove favorite") : t("Add favorite")}
+                      onClick={() => setFavorite(toggleEBookFavorite(ebook))}
                       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-ink transition-[transform,background-color] duration-200 hover:bg-white/[0.10] active:scale-[0.94]"
                     >
-                      <ExternalLink size={21} />
+                      <Heart
+                        size={21}
+                        fill={favorite ? "currentColor" : "none"}
+                        className={favorite ? "text-accent" : "text-ink"}
+                      />
                     </button>
-                  )}
-                </div>
-                <div className="max-w-3xl">
-                  <p
-                    ref={descriptionRef}
-                    className={`whitespace-pre-line text-[15px] leading-relaxed text-ink-muted ${descriptionExpanded ? "" : "line-clamp-4"}`}
-                  >
-                    {ebook.description || t("No description is available for this eBook.")}
-                  </p>
-                  {(descriptionClipped || descriptionExpanded) && (
-                    <button
-                      type="button"
-                      aria-expanded={descriptionExpanded}
-                      onClick={() => setDescriptionExpanded((expanded) => !expanded)}
-                      className="mt-2 text-[13px] font-semibold text-ink transition-colors hover:text-accent"
+                    {ebook.siteUrl && (
+                      <button
+                        type="button"
+                        aria-label={t("Open in {provider}", {
+                          provider: ebook.source === "anilist" ? "AniList" : "Open Library",
+                        })}
+                        title={ebook.source === "anilist" ? "AniList" : "Open Library"}
+                        onClick={() => openUrl(ebook.siteUrl!)}
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-ink transition-[transform,background-color] duration-200 hover:bg-white/[0.10] active:scale-[0.94]"
+                      >
+                        <ExternalLink size={21} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-w-3xl">
+                    <p
+                      ref={descriptionRef}
+                      className={`whitespace-pre-line text-[15px] leading-relaxed text-ink-muted ${descriptionExpanded ? "" : "line-clamp-4"}`}
                     >
-                      {descriptionExpanded ? t("Show less") : t("Show more")}
-                    </button>
-                  )}
+                      {ebook.description || t("No description is available for this eBook.")}
+                    </p>
+                    {(descriptionClipped || descriptionExpanded) && (
+                      <button
+                        type="button"
+                        aria-expanded={descriptionExpanded}
+                        onClick={() => setDescriptionExpanded((expanded) => !expanded)}
+                        className="mt-2 text-[13px] font-semibold text-ink transition-colors hover:text-accent"
+                      >
+                        {descriptionExpanded ? t("Show less") : t("Show more")}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-10">
-          {(resolvingSource || sourceRoute) && (
-            <EBookChapterSection
-              chapters={chapters}
-              loading={resolvingSource}
-              volumeGroups={volumeGroups}
-              selectedVolume={selectedVolume}
-              onSelectVolume={setSelectedVolume}
-              sourceRoute={sourceRoute}
-              onRead={readChapter}
+        )}
+        {studio ? (
+          <div className="flex flex-col gap-8">
+            <UnderlineTabs
+              tabs={studioTabs}
+              value={studioTab}
+              onChange={setStudioTab}
+              label={ebook.title}
             />
-          )}
-          {(ebook.books?.length ?? 0) > 1 && (
-            <section className="flex w-fit max-w-full items-center gap-4 rounded-xl bg-elevated/40 p-3 ring-1 ring-edge-soft">
-              <div className="shrink-0 px-1">
-                <h2 className="text-[13.5px] font-semibold text-ink">{t("Available sources")}</h2>
-                <p className="text-[11.5px] text-ink-subtle">{t("Read from")}</p>
-              </div>
-              <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {ebook.books!.map((book) => (
-                  <div
-                    key={book.id}
-                    className={`flex w-[248px] shrink-0 items-center gap-3 rounded-lg p-2.5 ring-1 ring-inset transition-colors ${
-                      sourceRoute === book.id
-                        ? "bg-elevated ring-accent/45"
-                        : "bg-surface ring-edge-soft hover:bg-elevated"
-                    }`}
-                  >
-                    <span className="w-12 shrink-0 overflow-hidden rounded ring-1 ring-inset ring-edge-soft">
-                      <Poster src={book.cover} seed={`ebook-book:${book.id}`} ratio="portrait" />
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => book.source === "source" && setSourceRoute(book.id)}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <span className="block truncate text-[13px] font-semibold text-ink">
-                        {book.providerName ?? book.title}
-                      </span>
-                      <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-snug text-ink-subtle">
-                        {book.title}
-                      </span>
-                    </button>
-                    {book.siteUrl && (
-                      <button
-                        type="button"
-                        aria-label={t("Open {title}", { title: book.title })}
-                        onClick={() => openUrl(book.siteUrl!)}
-                        className="grid size-6 shrink-0 place-items-center rounded-full text-ink-subtle hover:bg-elevated hover:text-ink"
-                      >
-                        <ExternalLink size={12} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-          {ebook.authors[0] && (
-            <EBookRail
-              title={t("More by {author}", { author: ebook.authors[0] })}
-              subtitle={t("Other titles from the same author")}
-              items={authorBooks}
-              onOpen={onOpen}
-              hideEmpty
-            />
-          )}
-          {recommendationsError ? (
-            <section className="flex items-center justify-between gap-4 rounded-2xl border border-edge-soft bg-elevated/25 px-5 py-4">
-              <div>
-                <h2 className="text-[18px] font-semibold text-ink">{t("Recommended eBooks")}</h2>
-                <p className="text-[13px] text-ink-subtle">
-                  {t("Recommendations are temporarily unavailable.")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRecommendationsAttempt((attempt) => attempt + 1)}
-                className="rounded-full border border-edge-soft bg-canvas/50 px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-elevated"
-              >
-                {t("Retry")}
-              </button>
-            </section>
-          ) : (
-            <EBookRail
-              title={t("Recommended eBooks")}
-              subtitle={t("Same-genre picks from your installed sources")}
-              items={recommendations}
-              onOpen={onOpen}
-              hideEmpty
-            />
-          )}
-          <EBookInformation ebook={ebook} />
-        </div>
+            <div key={studioTab} className="studio-anim-fade-in flex flex-col gap-10">
+              {studioTab === "read" && (
+                <>
+                  {chapterSection}
+                  {sourcesSection}
+                </>
+              )}
+              {studioTab === "details" && <EBookInformation ebook={ebook} />}
+              {studioTab === "more" && (
+                <>
+                  {authorSection}
+                  {recommendationsSection}
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-10">
+            {chapterSection}
+            {sourcesSection}
+            {authorSection}
+            {recommendationsSection}
+            <EBookInformation ebook={ebook} />
+          </div>
+        )}
       </div>
       {reading && (
         <EBookReader

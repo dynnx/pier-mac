@@ -16,7 +16,9 @@ import { SidebarBigPictureEntry } from "@/chrome/sidebar/big-picture-entry";
 import type { NavItemId } from "@/chrome/nav-items";
 import { NavHiddenTray, NavEditableItem, useNavDrag } from "@/chrome/nav-edit";
 import { useNavEditMode } from "@/chrome/nav-edit-mode";
+import { useNavHover } from "@/hooks/use-nav-hover";
 import { useSidebarNavigation } from "./context-page-navigation";
+import { NAV_SECTIONS, NAV_SECTION_LABELS, type NavSection } from "./navigation-policy";
 
 export function Sidebar() {
   const editing = useNavEditMode();
@@ -212,8 +214,10 @@ function ScrollableNav({
     openContextMenu(e, { kind: "nav" });
   };
   const { entries } = useSidebarNavigation();
-  const primary = entries.filter((entry) => entry.primary);
-  const collections = entries.filter((entry) => !entry.primary);
+  const main = entries.filter((entry) => entry.section === "main");
+  const sections = NAV_SECTIONS.filter((section) => section !== "main")
+    .map((section) => ({ section, entries: entries.filter((entry) => entry.section === section) }))
+    .filter((group) => group.entries.length > 0);
   const ref = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState<{ top: boolean; bottom: boolean }>({
     top: false,
@@ -260,7 +264,7 @@ function ScrollableNav({
         className="flex flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex flex-col gap-1.5">
-          {primary.map(({ item }) => (
+          {main.map(({ item }) => (
             <NavItem
               key={item.id}
               {...item}
@@ -286,27 +290,23 @@ function ScrollableNav({
             />
           )}
         </div>
-        <div
-          data-tauri-drag-region
-          aria-hidden
-          className="h-5 shrink-0"
-          onContextMenu={openEmptyMenu}
-        />
-        <div className="flex flex-col gap-1.5">
-          {collections.map(({ item, gated }) => {
-            return (
+        {sections.map(({ section, entries: group }) => (
+          <div key={section} className="flex flex-col gap-1">
+            <SectionHeading section={section} collapsed={collapsed} onContextMenu={openEmptyMenu} />
+            {group.map(({ item, gated }) => (
               <NavItem
                 key={item.id}
                 {...item}
                 gated={gated}
+                compact
                 collapsed={collapsed}
                 retainLabels={retainLabels}
                 active={view === item.view}
                 onClick={() => (gated ? onPinNav(item.view) : setView(item.view))}
               />
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ))}
         <div data-tauri-drag-region className="flex-1 min-h-2" onContextMenu={openEmptyMenu} />
       </div>
       {overflow.top && (
@@ -335,6 +335,43 @@ function ScrollableNav({
           >
             <ChevronDown size={11} strokeWidth={2} />
           </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A small heading over a section; a short line where labels are hidden or for "manage". */
+function SectionHeading({
+  section,
+  collapsed,
+  onContextMenu,
+}: {
+  section: NavSection;
+  collapsed: boolean;
+  onContextMenu: (e: React.MouseEvent) => void;
+}) {
+  const t = useT();
+  const label = NAV_SECTION_LABELS[section];
+  const line = (
+    <div aria-hidden className="flex h-5 items-center justify-center">
+      <span className="h-px w-6 rounded-full bg-edge" />
+    </div>
+  );
+  return (
+    <div data-tauri-drag-region onContextMenu={onContextMenu} className="mt-4 shrink-0">
+      {collapsed ? (
+        line
+      ) : (
+        <>
+          <div className="lg:hidden">{line}</div>
+          {label ? (
+            <h2 className="hidden select-none px-4 pb-1 text-[11px] font-semibold uppercase leading-5 tracking-[0.12em] text-ink-subtle lg:block">
+              {t(label)}
+            </h2>
+          ) : (
+            <div aria-hidden className="mx-4 mb-2 hidden h-px bg-edge lg:block" />
+          )}
         </>
       )}
     </div>
@@ -373,6 +410,7 @@ function NavItem({
   collapsed,
   retainLabels = false,
   big,
+  compact,
   view,
 }: {
   id?: NavItemId;
@@ -384,11 +422,13 @@ function NavItem({
   collapsed?: boolean;
   retainLabels?: boolean;
   big?: boolean;
+  /** The rows under a heading: a little shorter than the main three. */
+  compact?: boolean;
   view?: View;
 }) {
   const t = useT();
   const text = t(label);
-  const [hovered, setHovered] = useState(false);
+  const { hovered, hoverProps } = useNavHover();
   const { open: openContextMenu } = useContextMenu();
   const editing = useNavEditMode();
   const drag = useNavDrag(id, "vertical");
@@ -396,8 +436,7 @@ function NavItem({
     <NavEditableItem itemId={id}>
       <button
         onClick={onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        {...hoverProps}
         onContextMenu={(e) => {
           if (!id) return;
           openContextMenu(e, { kind: "nav", itemId: id, view, label: text, onOpen: onClick });
@@ -412,7 +451,11 @@ function NavItem({
         aria-label={gated ? t("chrome.lockedRequiresPin", { label: text }) : text}
         title={gated ? t("chrome.lockedShort", { label: text }) : text}
         className={`group relative flex items-center justify-center gap-4 transition-colors duration-150 ${
-          big ? "h-[68px] rounded-2xl text-[20px] font-bold" : "h-14 rounded-lg text-[16px]"
+          big
+            ? "h-[68px] rounded-2xl text-[20px] font-bold"
+            : compact
+              ? "h-11 rounded-lg text-[15px]"
+              : "h-14 rounded-lg text-[16px]"
         } ${collapsed ? "" : big ? "lg:justify-start lg:px-5" : "lg:justify-start lg:px-4"} ${
           drag.over ? "ring-2 ring-accent" : ""
         } ${

@@ -61,6 +61,7 @@ function fixture() {
       ChevronLeft: noop,
       Music2: noop,
     },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/clipboard-text": {
       copyText: async (value: string) => {
         copies.push(value);

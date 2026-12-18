@@ -29,7 +29,7 @@
   padding: 10px 0;
   outline: none;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-playlist-destination-search:focus-within {
   outline: 2px solid var(--color-accent);
@@ -87,16 +87,16 @@
   flex: 1;
   flex-direction: column;
   gap: 1px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-playlist-destination-copy small {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-subtle);
 }
 .music-playlist-destination-empty {
   grid-column: 1 / -1;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-subtle);
 }
 .music-playlist-picker button:focus-visible {

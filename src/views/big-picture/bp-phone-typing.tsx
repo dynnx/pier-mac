@@ -126,18 +126,18 @@ export function BpPhoneTyping({ onClose }: { onClose: () => void }) {
                     "Scan this with your phone camera to open the Harbor remote, then type straight into the search box.",
                   )}
                 </p>
-                <p className="text-[clamp(11.5px,1.6vh,17px)] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <p className="text-[clamp(13px,1.6vh,17px)] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
                   {bpTvShell() ? t("Same Wi-Fi as this TV") : t("Same Wi-Fi as this computer")}
                 </p>
                 {url && (
-                  <code className="truncate rounded-[var(--bp-r-sm)] bg-[var(--bp-panel-2)] px-3 py-2 text-[clamp(12px,1.6vh,18px)] font-semibold text-ink">
+                  <code className="truncate rounded-[var(--bp-r-sm)] bg-[var(--bp-panel-2)] px-3 py-2 text-[clamp(13px,1.6vh,18px)] font-semibold text-ink">
                     {url}
                   </code>
                 )}
               </div>
             </div>
             {!lanIp && (
-              <p className="text-[clamp(12.5px,1.7vh,19px)] text-danger">
+              <p className="text-[clamp(13px,1.7vh,19px)] text-danger">
                 {bpTvShell()
                   ? t("Couldn't find this TV's Wi-Fi address.")
                   : t("Couldn't find this computer's Wi-Fi address.")}

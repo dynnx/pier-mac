@@ -38,6 +38,10 @@ import {
   MusicTrackPlaylistChip,
 } from "@/components/music/music-playlist-chip";
 import { MusicCollectionControls } from "@/components/music/music-collection-controls";
+import { UnderlineTabs } from "@/components/studio";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioAlbumAbout, StudioAlbumCredits } from "./studio-music-detail";
+import "./studio-music-detail.css";
 import { useMusicArtworkColor } from "@/lib/music/appearance";
 import { MusicArtistMenu } from "@/components/music/music-artist-menu";
 import { useBlockedArtistFilter } from "@/lib/music/artist-blocks";
@@ -147,8 +151,11 @@ export function MusicDetail({
   const language = useUiLanguage();
   const [artistImage, setArtistImage] = useState<string | null>(null);
   const [showAllTracks, setShowAllTracks] = useState(false);
+  const studio = useIsStudio();
+  const [studioTab, setStudioTab] = useState<"tracks" | "details" | "credits">("tracks");
   useEffect(() => {
     setShowAllTracks(false);
+    setStudioTab("tracks");
   }, [detail.item.id, detail.item.connectorId]);
   const { item, tracks, loading, error } = detail;
   const queued = useMusicActionReceipt(item.id);
@@ -210,8 +217,13 @@ export function MusicDetail({
     tracks.length === 1 &&
     tracks[0].id === item.id &&
     tracks[0].connectorId === item.connectorId;
+  // Studio albums split the page into Tracks, Details and Credits tabs.
+  const studioAlbum = studio && item.kind === "album";
+  const tabHidesTracks = studioAlbum && studioTab !== "tracks";
   const showTracks =
-    !repeatsHeroTrack && (item.kind !== "artist" || section === "all" || section === "tracks");
+    !repeatsHeroTrack &&
+    !tabHidesTracks &&
+    (item.kind !== "artist" || section === "all" || section === "tracks");
   const shownTracks =
     item.kind === "artist" && section === "all" && !query && !showAllTracks
       ? filtered.slice(0, 8)
@@ -305,7 +317,11 @@ export function MusicDetail({
     </div>
   );
   return (
-    <section className="music-detail-page flex min-w-0 flex-col gap-6">
+    <section
+      className="music-detail-page flex min-w-0 flex-col gap-6"
+      data-studio={studio || undefined}
+      data-kind={item.kind}
+    >
       <button
         type="button"
         data-music-inner-back
@@ -359,6 +375,17 @@ export function MusicDetail({
           >
             {title}
           </h1>
+          {studio && item.kind !== "track" && (
+            <p className="studio-detail-kind">
+              {t(
+                item.kind === "artist"
+                  ? "studio.music.kindArtist"
+                  : item.kind === "playlist"
+                    ? "studio.music.kindPlaylist"
+                    : "studio.music.kindAlbum",
+              )}
+            </p>
+          )}
           {item.kind !== "artist" && (
             <p className="music-detail-meta">
               {(item.kind === "album" || item.kind === "track") && item.explicit === true && (
@@ -502,134 +529,165 @@ export function MusicDetail({
         </div>
         {item.kind === "artist" && <MusicReleaseMetadata item={item} />}
       </header>
-      {item.kind === "track" && <MusicSoundtrackLink title={item.title} album={item.album} />}
-      {item.kind !== "artist" && <MusicReleaseMetadata item={item} />}
-      {item.kind !== "artist" && <MusicWhereToBuy item={item} />}
-      {item.kind === "artist" && (
-        <div className="music-detail-sections">
-          <div className="music-detail-chips">
-            {[
-              ["all", "music.filter.all", Music2],
-              ["tracks", "music.search.tracks", Music2],
-              ["albums", "music.search.albums", Disc3],
-              ["artists", "music.detail.relatedArtists", UserRound],
-              ["videos", "music.videos.title", Video],
-              ["interviews", "music.videos.interviews", UserRound],
-            ].map(([id, label, Icon]) => {
-              const Glyph = Icon as typeof Music2;
-              return (
-                <button
-                  key={String(id)}
-                  type="button"
-                  aria-pressed={section === id}
-                  onClick={() => setSection(String(id))}
-                  className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm ${section === id ? "bg-ink text-canvas" : "bg-elevated text-ink-muted hover:text-ink"}`}
-                >
-                  <Glyph size={16} />
-                  {t(String(label))}
-                </button>
-              );
-            })}
-          </div>
-          {showTracks && tracks.length > 1 && trackControls}
-        </div>
-      )}
-      {item.kind === "playlist" && (
-        <MusicPlaylistToolbar controller={collection} loading={loading} />
-      )}
-      {item.kind !== "playlist" && showTracks && tracks.length > 1 && (
-        <div className="music-detail-toolbar">
-          <h2>
-            {t(
-              item.kind === "artist" && detail.trackScope === "top"
-                ? "music.artist.popular"
-                : "music.search.tracks",
-            )}
-            <span>{filtered.length}</span>
-          </h2>
-          {item.kind !== "artist" && trackControls}
-        </div>
-      )}
-      {loading ? (
-        <div className="py-2">
-          <MusicTrackRowsSkeleton rows={6} />
-        </div>
-      ) : error ? (
-        <div className="py-8 text-ink-muted">
-          <p role="alert">{error}</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-4 rounded-md bg-elevated px-4 py-2 text-ink"
-          >
-            {t("music.offline.retry")}
-          </button>
-        </div>
-      ) : item.kind === "playlist" ? (
-        <LibraryTrackList
-          title=""
-          subtitle=""
-          showControls={false}
-          tracks={filtered}
-          view={collection.filters.view}
-          likedIds={player.likedIds}
-          selectedPlaylist={null}
-          onPlay={onPlay}
-          emptyCopy={t(collection.active ? "music.searchEmpty" : "music.row.emptyRow")}
+      {studioAlbum && (
+        <UnderlineTabs
+          className="studio-detail-tabs"
+          label={title}
+          value={studioTab}
+          onChange={(id) => setStudioTab(id as typeof studioTab)}
+          tabs={[
+            {
+              id: "tracks",
+              label: t("music.search.tracks"),
+              count: loading ? undefined : tracks.length,
+            },
+            { id: "details", label: t("studio.music.details") },
+            { id: "credits", label: t("studio.music.credits") },
+          ]}
         />
-      ) : !showTracks ? null : shownTracks.length ? (
-        <div className="music-detail-track-list">
-          {shownTracks.map((track, index) => (
-            <MusicTrackRow
-              key={`${track.id}:${index}`}
-              track={track}
-              nowPlaying={isCurrent(track)}
-              loading={isCurrent(track) && player.phase === "resolving"}
-              paused={isCurrent(track) && player.phase === "paused"}
-              index={item.kind === "track" ? undefined : trackNumbers.get(track)}
-              showDuration
-              onPlay={() => onPlay(track, filtered)}
-              onAddToQueue={() => enqueueMusic(track)}
-              onAddToPlaylist={() => openPlaylistPicker(track)}
-              onGoToArtist={() => onArtistSearch(track.artist, track)}
+      )}
+      {/* Studio albums put the About box in a column beside the tab content; elsewhere these
+          wrappers are display: contents and change nothing. */}
+      <div className={studioAlbum ? "studio-album-body" : "contents"}>
+        <div className={studioAlbum ? "studio-album-main" : "contents"}>
+          {item.kind === "track" && <MusicSoundtrackLink title={item.title} album={item.album} />}
+          {item.kind !== "artist" && (!studioAlbum || studioTab === "details") && (
+            <MusicReleaseMetadata item={item} />
+          )}
+          {item.kind !== "artist" && (!studioAlbum || studioTab === "details") && (
+            <MusicWhereToBuy item={item} />
+          )}
+          {studioAlbum && studioTab === "credits" && (
+            <StudioAlbumCredits item={item} tracks={tracks} onArtist={onArtistSearch} />
+          )}
+          {item.kind === "artist" && (
+            <div className="music-detail-sections">
+              <div className="music-detail-chips">
+                {[
+                  ["all", "music.filter.all", Music2],
+                  ["tracks", "music.search.tracks", Music2],
+                  ["albums", "music.search.albums", Disc3],
+                  ["artists", "music.detail.relatedArtists", UserRound],
+                  ["videos", "music.videos.title", Video],
+                  ["interviews", "music.videos.interviews", UserRound],
+                ].map(([id, label, Icon]) => {
+                  const Glyph = Icon as typeof Music2;
+                  return (
+                    <button
+                      key={String(id)}
+                      type="button"
+                      aria-pressed={section === id}
+                      onClick={() => setSection(String(id))}
+                      className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm ${section === id ? "bg-ink text-canvas" : "bg-elevated text-ink-muted hover:text-ink"}`}
+                    >
+                      <Glyph size={16} />
+                      {t(String(label))}
+                    </button>
+                  );
+                })}
+              </div>
+              {showTracks && tracks.length > 1 && trackControls}
+            </div>
+          )}
+          {item.kind === "playlist" && (
+            <MusicPlaylistToolbar controller={collection} loading={loading} />
+          )}
+          {item.kind !== "playlist" && showTracks && tracks.length > 1 && (
+            <div className="music-detail-toolbar">
+              <h2>
+                {t(
+                  item.kind === "artist" && detail.trackScope === "top"
+                    ? "music.artist.popular"
+                    : "music.search.tracks",
+                )}
+                <span>{filtered.length}</span>
+              </h2>
+              {item.kind !== "artist" && trackControls}
+            </div>
+          )}
+          {tabHidesTracks ? null : loading ? (
+            <div className="py-2">
+              <MusicTrackRowsSkeleton rows={6} />
+            </div>
+          ) : error ? (
+            <div className="py-8 text-ink-muted">
+              <p role="alert">{error}</p>
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-4 rounded-md bg-elevated px-4 py-2 text-ink"
+              >
+                {t("music.offline.retry")}
+              </button>
+            </div>
+          ) : item.kind === "playlist" ? (
+            <LibraryTrackList
+              title=""
+              subtitle=""
+              showControls={false}
+              tracks={filtered}
+              view={collection.filters.view}
+              likedIds={player.likedIds}
+              selectedPlaylist={null}
+              onPlay={onPlay}
+              emptyCopy={t(collection.active ? "music.searchEmpty" : "music.row.emptyRow")}
             />
-          ))}
-        </div>
-      ) : (
-        <p className="py-8 text-ink-muted">{t("music.row.emptyRow")}</p>
-      )}
-      {showTracks && shownTracks.length < filtered.length && (
-        <button
-          type="button"
-          className="w-fit text-sm text-ink-muted hover:text-ink"
-          onClick={() => setSection("tracks")}
-        >
-          {t("music.row.viewAll")}
-        </button>
-      )}
-      {detail.moreError && (
-        <p role="alert" className="text-sm text-ink-muted">
-          {detail.moreError}
-        </p>
-      )}
-      {showTracks &&
-        shownTracks.length >= filtered.length &&
-        (detail.nextOffset != null || detail.trackCursor) && (
-          <button
-            type="button"
-            disabled={detail.loadingMore}
-            onClick={() => {
-              setShowAllTracks(true);
-              onLoadMore();
-            }}
-            className="inline-flex w-fit items-center gap-2 rounded-md bg-elevated px-5 py-3 text-sm text-ink disabled:opacity-50"
-          >
-            {detail.loadingMore && (
-              <LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" />
+          ) : !showTracks ? null : shownTracks.length ? (
+            <div className="music-detail-track-list">
+              {shownTracks.map((track, index) => (
+                <MusicTrackRow
+                  key={`${track.id}:${index}`}
+                  track={track}
+                  nowPlaying={isCurrent(track)}
+                  loading={isCurrent(track) && player.phase === "resolving"}
+                  paused={isCurrent(track) && player.phase === "paused"}
+                  index={item.kind === "track" ? undefined : trackNumbers.get(track)}
+                  showDuration
+                  onPlay={() => onPlay(track, filtered)}
+                  onAddToQueue={() => enqueueMusic(track)}
+                  onAddToPlaylist={() => openPlaylistPicker(track)}
+                  onGoToArtist={() => onArtistSearch(track.artist, track)}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="py-8 text-ink-muted">{t("music.row.emptyRow")}</p>
+          )}
+          {showTracks && shownTracks.length < filtered.length && (
+            <button
+              type="button"
+              className="w-fit text-sm text-ink-muted hover:text-ink"
+              onClick={() => setSection("tracks")}
+            >
+              {t("music.row.viewAll")}
+            </button>
+          )}
+          {detail.moreError && (
+            <p role="alert" className="text-sm text-ink-muted">
+              {detail.moreError}
+            </p>
+          )}
+          {showTracks &&
+            shownTracks.length >= filtered.length &&
+            (detail.nextOffset != null || detail.trackCursor) && (
+              <button
+                type="button"
+                disabled={detail.loadingMore}
+                onClick={() => {
+                  setShowAllTracks(true);
+                  onLoadMore();
+                }}
+                className="inline-flex w-fit items-center gap-2 rounded-md bg-elevated px-5 py-3 text-sm text-ink disabled:opacity-50"
+              >
+                {detail.loadingMore && (
+                  <LoaderCircle size={17} className="animate-spin motion-reduce:animate-none" />
+                )}
+                {t(detail.moreError ? "common.retry" : "music.library.loadMore")}
+              </button>
             )}
-            {t(detail.moreError ? "common.retry" : "music.library.loadMore")}
-          </button>
-        )}
+        </div>
+        {studioAlbum && <StudioAlbumAbout item={item} tracks={tracks} loading={loading} />}
+      </div>
       {showTracks && detail.trackScope === "limited" && (
         <p className="text-sm text-ink-muted">{t("music.artist.limited")}</p>
       )}

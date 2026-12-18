@@ -357,7 +357,7 @@ function JumpBackIn({ ctx, title }: { ctx: MusicBandContext; title: string }) {
                     data-music-label="explicit"
                     title={t("music.label.explicit")}
                     aria-label={t("music.label.explicit")}
-                    className="inline-flex shrink-0 items-center rounded-[2px] bg-elevated px-1 py-0.5 text-[9px] font-medium leading-none text-ink-muted"
+                    className="music-explicit-mark inline-flex shrink-0 items-center rounded-[2px] bg-elevated px-1 py-0.5 text-[9px] font-medium leading-none text-ink-muted"
                   >
                     E
                   </span>

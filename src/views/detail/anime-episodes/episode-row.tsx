@@ -88,6 +88,7 @@ export function AnimeEpisodeRow({
           ep.absoluteNumber,
         )
       }
+      data-episode-row=""
       className="group flex gap-6 rounded-lg px-4 py-5 transition-colors hover:bg-elevated/30"
     >
       <button

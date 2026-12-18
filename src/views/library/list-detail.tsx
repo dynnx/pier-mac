@@ -1,4 +1,4 @@
-import { ArrowLeft, Layers, X } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, Layers, Play, Plus, Shuffle, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
@@ -7,7 +7,10 @@ import { relativeTime } from "@/lib/dates";
 import { useT } from "@/lib/i18n";
 import { hasAnyMangaSource } from "@/lib/manga/sources";
 import { resolveMangaOpen } from "@/lib/manga/open-resolve";
-import { useView } from "@/lib/view";
+import { useView, useViewActions } from "@/lib/view";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Button, EmptyState } from "@/components/studio";
+import { ListMosaic } from "./studio/studio-list-card";
 import { PickCard } from "@/components/pick-card";
 import { AddTitleSearch } from "./list-detail/add-title-search";
 import { ListSettingsMenu } from "./list-detail/list-settings-menu";
@@ -40,6 +43,9 @@ export function ListDetail({
   const t = useT();
   const list = store.useList(listId);
   const { openManga } = useView();
+  const { openMeta } = useViewActions();
+  const studio = useIsStudio();
+  const [adding, setAdding] = useState(false);
   const mangaBusy = useRef<Set<string>>(new Set());
   const [missingId, setMissingId] = useState<string | null>(null);
   const itemElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -198,6 +204,161 @@ export function ListDetail({
 
   if (!list) return null;
 
+  const items = orderedItems.map((it, index) => (
+    <div
+      key={it.id}
+      ref={(el) => {
+        if (el) itemElsRef.current.set(it.id, el);
+        else itemElsRef.current.delete(it.id);
+      }}
+      onPointerDown={(e) => startItemDrag(e, it.id, index)}
+      data-tauri-drag-region="false"
+      onClickCapture={(e) => {
+        if (suppressClick.current) {
+          e.stopPropagation();
+          e.preventDefault();
+          suppressClick.current = false;
+        }
+      }}
+      className={`group/item relative touch-none rounded-lg transition-[opacity,box-shadow] ${
+        dragCleanupRef.current ? "opacity-40 cursor-grabbing" : "cursor-grab"
+      }`}
+    >
+      <PickCard
+        meta={itemToMeta(it)}
+        onOpenManga={() => void openMangaItem(it)}
+        membership={{ kind: "list", id: list.id, store }}
+      />
+      {missingId === it.id && (
+        <p className="mt-1 text-[11.5px] leading-snug text-ink-subtle">
+          {t("This title would not open")}
+        </p>
+      )}
+      <button
+        type="button"
+        aria-label={t("Remove from list")}
+        onClick={() => store.removeFromList(list.id, it.id)}
+        className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 backdrop-blur-sm transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
+      >
+        <X size={14} strokeWidth={2.4} />
+      </button>
+    </div>
+  ));
+
+  if (studio) {
+    // Play opens the first title's page and Shuffle a random one; a list has no queue of its own.
+    const openItem = (it: ListItem | undefined) => {
+      if (!it) return;
+      if (it.type === "manga") void openMangaItem(it);
+      else openMeta(itemToMeta(it));
+    };
+    const searchOpen = showSearch && (adding || orderedItems.length === 0);
+    return (
+      <section className="studio-anim-fade-in flex flex-col gap-7 pt-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex items-center gap-1.5 self-start text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft size={15} strokeWidth={2} />
+          {t("Back to lists")}
+        </button>
+        <div className="flex flex-wrap items-end gap-6">
+          <ListMosaic
+            list={list}
+            className="h-[168px] w-[168px] shrink-0 rounded-[var(--studio-radius-lg)]"
+          />
+          <div className="flex min-w-0 flex-1 flex-col pb-0.5">
+            <span className="text-[12px] font-medium text-ink-subtle">{t("List")}</span>
+            <h1 className="mt-1 truncate text-[30px] font-semibold leading-9 tracking-[-0.015em] text-ink">
+              {list.name}
+            </h1>
+            {list.description && (
+              <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-ink-muted">
+                {list.description}
+              </p>
+            )}
+            <p className="mt-1 text-[13px] text-ink-muted">
+              {t("{n} / {max} items", { n: list.items.length, max: MAX_ITEMS })}
+              {list.updatedAt > 0 &&
+                ` · ${t("Updated {when}", { when: relativeTime(list.updatedAt) })}`}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Button
+                variant="primary"
+                icon={<Play size={15} strokeWidth={0} fill="currentColor" />}
+                disabled={orderedItems.length === 0}
+                onClick={() => openItem(orderedItems[0])}
+              >
+                {t("Play")}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={<Shuffle size={15} strokeWidth={2} />}
+                disabled={orderedItems.length < 2}
+                onClick={() =>
+                  openItem(orderedItems[Math.floor(Math.random() * orderedItems.length)])
+                }
+              >
+                {t("Shuffle")}
+              </Button>
+              {showSearch && orderedItems.length > 0 && (
+                <Button
+                  variant="outline"
+                  icon={<Plus size={15} strokeWidth={2.2} />}
+                  aria-expanded={adding}
+                  onClick={() => setAdding((v) => !v)}
+                >
+                  {t("Add titles")}
+                </Button>
+              )}
+              <ListSettingsMenu
+                list={list}
+                onDeleted={onBack}
+                store={store}
+                initialAction={initialSettingsAction}
+              />
+              {orderedItems.length > 1 && (
+                <span
+                  title={t("Drag to reorder")}
+                  className="ms-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted"
+                >
+                  <ArrowUpDown size={14} strokeWidth={2} aria-hidden />
+                  {t("Custom order")}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        {searchOpen && (
+          <div className="studio-anim-fade-up">
+            <AddTitleSearch list={list} store={store} />
+          </div>
+        )}
+        {orderedItems.length === 0 ? (
+          <EmptyState
+            icon={<Layers size={22} strokeWidth={1.8} />}
+            title={t("Nothing here yet")}
+            description={t(
+              'Add titles with the search above, or hit "Add to list" on any movie or show\'s page.',
+            )}
+          />
+        ) : (
+          <div
+            className="grid"
+            style={{
+              gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))",
+              columnGap: 18,
+              rowGap: 34,
+            }}
+          >
+            {items}
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
     <section className="flex flex-col gap-6">
       <button
@@ -235,52 +396,7 @@ export function ListDetail({
 
       {showSearch && <AddTitleSearch list={list} store={store} />}
 
-      {orderedItems.length === 0 ? (
-        <EmptyList />
-      ) : (
-        <Grid>
-          {orderedItems.map((it, index) => (
-            <div
-              key={it.id}
-              ref={(el) => {
-                if (el) itemElsRef.current.set(it.id, el);
-                else itemElsRef.current.delete(it.id);
-              }}
-              onPointerDown={(e) => startItemDrag(e, it.id, index)}
-              data-tauri-drag-region="false"
-              onClickCapture={(e) => {
-                if (suppressClick.current) {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  suppressClick.current = false;
-                }
-              }}
-              className={`group/item relative touch-none rounded-lg transition-[opacity,box-shadow] ${
-                dragCleanupRef.current ? "opacity-40 cursor-grabbing" : "cursor-grab"
-              }`}
-            >
-              <PickCard
-                meta={itemToMeta(it)}
-                onOpenManga={() => void openMangaItem(it)}
-                membership={{ kind: "list", id: list.id, store }}
-              />
-              {missingId === it.id && (
-                <p className="mt-1 text-[11.5px] leading-snug text-ink-subtle">
-                  {t("This title would not open")}
-                </p>
-              )}
-              <button
-                type="button"
-                aria-label={t("Remove from list")}
-                onClick={() => store.removeFromList(list.id, it.id)}
-                className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 backdrop-blur-sm transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
-              >
-                <X size={14} strokeWidth={2.4} />
-              </button>
-            </div>
-          ))}
-        </Grid>
-      )}
+      {orderedItems.length === 0 ? <EmptyList /> : <Grid>{items}</Grid>}
     </section>
   );
 }

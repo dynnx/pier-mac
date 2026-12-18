@@ -38,8 +38,9 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { isBackKey } from "@/lib/keyboard-navigation/geometry";
-
-const IS_WEB = typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window);
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioLookSection } from "./settings/studio/studio-look";
+import { StudioSettingsLayout } from "./settings/studio/studio-settings-layout";
 
 const BasicsPanel = lazy(() =>
   import("./settings/basics-panel").then((m) => ({ default: m.BasicsPanel })),
@@ -211,9 +212,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   relay: {
     label: "Harbor Relay",
-    sub: IS_WEB
-      ? "Watch Together rooms are routed through Harbor's hosted relay."
-      : "A Cloudflare Worker on your own account that hosts your Watch Together rooms.",
+    sub: "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.",
   },
   streaming: {
     label: "Streaming sources",
@@ -356,6 +355,7 @@ type SavedKey = LibraryKey | DebridKey;
 export function Settings({ visible = true }: { visible?: boolean }) {
   const t = useT();
   const { settings, update } = useSettings();
+  const studio = useIsStudio();
   const [tmdbDraft, setTmdbDraft] = useState(settings.tmdbKey);
   const [omdbDraft, setOmdbDraft] = useState(settings.omdbKey);
   const [rpdbDraft, setRpdbDraft] = useState(settings.rpdbKey);
@@ -594,6 +594,150 @@ export function Settings({ visible = true }: { visible?: boolean }) {
   }, [themeLibOpen]);
 
   const chromeHidden = wide || (active === "relay" && relayMode !== "panel");
+  const onFirstTab = !subReg || subReg.value === subReg.tabs[0]?.id;
+
+  const pages = (
+    <Suspense
+      fallback={<div className="h-64 rounded-md bg-elevated" aria-label={t("Loading settings")} />}
+    >
+      {landingGroup && (
+        <SectionCards
+          sections={landingGroup.children}
+          meta={SECTION_META}
+          onOpen={(id) => handleNav(id)}
+        />
+      )}
+      <div key={active} className={`harbor-cascade flex flex-col ${landingGroup ? "hidden" : ""}`}>
+        {studio && active === "basics" && <StudioLookSection general />}
+        {active === "basics" && <BasicsPanel />}
+
+        {active === "account" && <AccountStub />}
+
+        {active === "library" && (
+          <LibraryPanel
+            tmdbDraft={tmdbDraft}
+            omdbDraft={omdbDraft}
+            rpdbDraft={rpdbDraft}
+            fanartDraft={fanartDraft}
+            tvdbDraft={tvdbDraft}
+            setTmdbDraft={setTmdbDraft}
+            setOmdbDraft={setOmdbDraft}
+            setRpdbDraft={setRpdbDraft}
+            setFanartDraft={setFanartDraft}
+            setTvdbDraft={setTvdbDraft}
+            savedKey={savedKey}
+            saveKey={saveKey}
+          />
+        )}
+
+        {active === "relay" && <RelaySection mode={relayMode} onModeChange={setRelayMode} />}
+
+        {active === "streaming" && (
+          <StreamingSourcesPanel
+            rdDraft={rdDraft}
+            tbDraft={tbDraft}
+            adDraft={adDraft}
+            pmDraft={pmDraft}
+            dlDraft={dlDraft}
+            setRdDraft={setRdDraft}
+            setTbDraft={setTbDraft}
+            setAdDraft={setAdDraft}
+            setPmDraft={setPmDraft}
+            setDlDraft={setDlDraft}
+            savedKey={savedKey}
+            saveKey={saveKey}
+          />
+        )}
+
+        {active === "streamFilters" && <StreamFiltersPanel />}
+
+        {active === "p2p" && <P2PPanel />}
+
+        {active === "plugins" && <PluginsPanel />}
+
+        {active === "language" && <LanguagePanel />}
+        {active === "subtitles" && <SubtitlesPanel />}
+
+        {active === "player" && <QualityPanel />}
+
+        {active === "mpv" && <MpvPanel />}
+
+        {active === "anime" && <AnimePanel />}
+
+        {active === "shaders" && <ShadersPanel />}
+
+        {active === "playerLayout" && <PlayerLayoutPanel />}
+
+        {active === "hotkeys" && <HotkeysPanel />}
+
+        {active === "controllers" && <ControllersPanel />}
+
+        {studio && active === "theme" && !wide && onFirstTab && <StudioLookSection />}
+        {active === "theme" && <ThemePanel />}
+
+        {active === "badges" && <StreamBadgesPanel />}
+        {active === "awardIcons" && <AwardIconsPanel />}
+
+        {active === "webhooks" && <WebhooksPanel />}
+        {active === "dmNotifications" && <DmNotificationsPanel />}
+
+        {active === "bug" && <BugReportPanel />}
+        {active === "support" && <SupportPanel />}
+
+        {active === "remotes" && <RemotesPanel />}
+
+        {active === "tv" && <TvPanel />}
+
+        {active === "bigPicture" && <BigPicturePanel />}
+
+        {active === "storage" && <StoragePanel />}
+
+        {active === "trackers" && <TrackersPanel />}
+
+        {active === "updates" && <UpdatesPanel />}
+
+        {active === "advanced" && <AdvancedPanel />}
+
+        {active === "licenses" && <LicensesPanel />}
+        {active === "icons" && <IconsPanel />}
+      </div>
+    </Suspense>
+  );
+
+  const footer = pageActions && !chromeHidden && <SettingsFooter reg={pageActions} />;
+
+  if (studio) {
+    return (
+      <SettingsActiveContext.Provider value={{ setActive: handleNav, openPage }}>
+        <PageActionsProvider value={{ reg: pageActions, setReg: setPageActions }}>
+          <SubTabsProvider value={{ section: active, reg: subReg, setReg: setSubReg }}>
+            <StudioSettingsLayout
+              shellRef={shellRef}
+              scrollRef={scrollRef}
+              titleRef={titleRef}
+              browseRef={browseRef}
+              active={active}
+              meta={SECTION_META}
+              query={query}
+              setQuery={setQuery}
+              compact={compact}
+              browseOpen={browseOpen}
+              setBrowseOpen={setBrowseOpen}
+              subReg={subReg}
+              wide={wide}
+              chromeHidden={chromeHidden}
+              onSelect={(id) => selectFromRail(id)}
+              onJump={handleNav}
+              footer={footer}
+              after={<BackToTop scrollRef={scrollRef} />}
+            >
+              {pages}
+            </StudioSettingsLayout>
+          </SubTabsProvider>
+        </PageActionsProvider>
+      </SettingsActiveContext.Provider>
+    );
+  }
 
   return (
     <SettingsActiveContext.Provider value={{ setActive: handleNav, openPage }}>
@@ -645,122 +789,8 @@ export function Settings({ visible = true }: { visible?: boolean }) {
                 className="hset-main"
                 data-hset-wide={wide ? "" : undefined}
               >
-                <div className="hset-content">
-                  <Suspense
-                    fallback={
-                      <div
-                        className="h-64 rounded-md bg-elevated"
-                        aria-label={t("Loading settings")}
-                      />
-                    }
-                  >
-                    {landingGroup && (
-                      <SectionCards
-                        sections={landingGroup.children}
-                        meta={SECTION_META}
-                        onOpen={(id) => handleNav(id)}
-                      />
-                    )}
-                    <div
-                      key={active}
-                      className={`harbor-cascade flex flex-col ${landingGroup ? "hidden" : ""}`}
-                    >
-                      {active === "basics" && <BasicsPanel />}
-
-                      {active === "account" && <AccountStub />}
-
-                      {active === "library" && (
-                        <LibraryPanel
-                          tmdbDraft={tmdbDraft}
-                          omdbDraft={omdbDraft}
-                          rpdbDraft={rpdbDraft}
-                          fanartDraft={fanartDraft}
-                          tvdbDraft={tvdbDraft}
-                          setTmdbDraft={setTmdbDraft}
-                          setOmdbDraft={setOmdbDraft}
-                          setRpdbDraft={setRpdbDraft}
-                          setFanartDraft={setFanartDraft}
-                          setTvdbDraft={setTvdbDraft}
-                          savedKey={savedKey}
-                          saveKey={saveKey}
-                        />
-                      )}
-
-                      {active === "relay" && (
-                        <RelaySection mode={relayMode} onModeChange={setRelayMode} />
-                      )}
-
-                      {active === "streaming" && (
-                        <StreamingSourcesPanel
-                          rdDraft={rdDraft}
-                          tbDraft={tbDraft}
-                          adDraft={adDraft}
-                          pmDraft={pmDraft}
-                          dlDraft={dlDraft}
-                          setRdDraft={setRdDraft}
-                          setTbDraft={setTbDraft}
-                          setAdDraft={setAdDraft}
-                          setPmDraft={setPmDraft}
-                          setDlDraft={setDlDraft}
-                          savedKey={savedKey}
-                          saveKey={saveKey}
-                        />
-                      )}
-
-                      {active === "streamFilters" && <StreamFiltersPanel />}
-
-                      {active === "p2p" && <P2PPanel />}
-
-                      {active === "plugins" && <PluginsPanel />}
-
-                      {active === "language" && <LanguagePanel />}
-                      {active === "subtitles" && <SubtitlesPanel />}
-
-                      {active === "player" && <QualityPanel />}
-
-                      {active === "mpv" && <MpvPanel />}
-
-                      {active === "anime" && <AnimePanel />}
-
-                      {active === "shaders" && <ShadersPanel />}
-
-                      {active === "playerLayout" && <PlayerLayoutPanel />}
-
-                      {active === "hotkeys" && <HotkeysPanel />}
-
-                      {active === "controllers" && <ControllersPanel />}
-
-                      {active === "theme" && <ThemePanel />}
-
-                      {active === "badges" && <StreamBadgesPanel />}
-                      {active === "awardIcons" && <AwardIconsPanel />}
-
-                      {active === "webhooks" && <WebhooksPanel />}
-                      {active === "dmNotifications" && <DmNotificationsPanel />}
-
-                      {active === "bug" && <BugReportPanel />}
-                      {active === "support" && <SupportPanel />}
-
-                      {active === "remotes" && <RemotesPanel />}
-
-                      {active === "tv" && <TvPanel />}
-
-                      {active === "bigPicture" && <BigPicturePanel />}
-
-                      {active === "storage" && <StoragePanel />}
-
-                      {active === "trackers" && <TrackersPanel />}
-
-                      {active === "updates" && <UpdatesPanel />}
-
-                      {active === "advanced" && <AdvancedPanel />}
-
-                      {active === "licenses" && <LicensesPanel />}
-                      {active === "icons" && <IconsPanel />}
-                    </div>
-                  </Suspense>
-                </div>
-                {pageActions && !chromeHidden && <SettingsFooter reg={pageActions} />}
+                <div className="hset-content">{pages}</div>
+                {footer}
               </main>
             </div>
             <BackToTop scrollRef={scrollRef} />

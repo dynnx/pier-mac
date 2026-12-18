@@ -7,7 +7,6 @@ import { updateNuvioProfile } from "@/lib/nuvio/nuvio-profiles";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
 import { ProfileAvatar, SubtitleText } from "@/chrome/account-menu/account-menu-parts";
 import { useAuth } from "@/lib/auth";
-import { currentAuthor, subscribeAuthor } from "@/lib/theme-auth";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
@@ -16,6 +15,8 @@ import { SECTION_ICONS } from "./section-icons";
 import { SetIcon } from "./set-icon";
 import { tabsFor, type TabEntry } from "./tab-registry";
 import { useNavSearch } from "./nav";
+import { harborServer } from "@/lib/server/info";
+import { ServerLink } from "@/lib/server/server-link";
 import { settingsAnchor, type SectionId } from "./shared";
 
 function Glyph({ name, size }: { name: string; size: number }) {
@@ -24,7 +25,7 @@ function Glyph({ name, size }: { name: string; size: number }) {
 
 type Band = { section: string; sections: SectionId[] };
 
-const PAGE_LABELS: Record<string, string> = {
+export const PAGE_LABELS: Record<string, string> = {
   "player.play": "When you press Play",
   "player.engine": "Player engine",
   "player.aspect": "Aspect ratio",
@@ -128,8 +129,6 @@ function RailAccount() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const { user } = useAuth();
   const { activeProfile, updateProfile } = useProfiles();
-  const [author, setAuthor] = useState(currentAuthor);
-  useEffect(() => subscribeAuthor(() => setAuthor(currentAuthor())), []);
   const { settings, update } = useSettings();
   const isNuvio = settings.accountProvider === "nuvio" || isNuvioProviderActive();
   const harborAvatar =
@@ -189,7 +188,7 @@ function RailAccount() {
       <span className="hset-rail-me-text">
         <span className="hset-rail-me-name">{name}</span>
         <span className="hset-rail-me-sub">
-          <SubtitleText author={author} />
+          <SubtitleText />
         </span>
       </span>
     </div>
@@ -346,6 +345,7 @@ export function SettingsSidebar({
       aria-label={t("Settings")}
     >
       <RailAccount />
+      <ServerLink />
       <div className="hset-rail-nav" key="browse">
         {bands().map((band) => {
           const flat = flatPage(band);
@@ -400,7 +400,8 @@ export function SettingsSidebar({
               >
                 {band.sections.map((id) => {
                   const tabs =
-                    (!native && (id === "mpv" || id === "shaders" || id === "plugins")) ||
+                    (!native && (id === "mpv" || id === "shaders")) ||
+                    (!native && id === "plugins" && !harborServer()) ||
                     (id === "relay" && !settings.togetherRelayUrl)
                       ? []
                       : tabsFor(id).filter((tab) => {

@@ -1,0 +1,108 @@
+// Studio look: Assistant (src/components/assistant).
+const studioAssistant: Record<string, string> = {
+  "AI settings": "Cài đặt AI",
+  "Add a title": "Thêm tựa phim",
+  "Added to the collection": "Đã thêm vào bộ sưu tập",
+  "Adding to the collection": "Đang thêm vào bộ sưu tập",
+  "Ask anything, @ to add a title, / for commands":
+    "Hỏi bất cứ điều gì, @ để thêm tựa, / để dùng lệnh",
+  Assistant: "Trợ lý",
+  "Assistant options": "Tùy chọn trợ lý",
+  "Best match from your add-ons": "Nguồn phù hợp nhất từ tiện ích của bạn",
+  "Check my downloads": "Kiểm tra bản tải xuống của tôi",
+  "Checked downloads": "Đã kiểm tra bản tải xuống",
+  "Checking your downloads": "Đang kiểm tra bản tải xuống",
+  "Choose a source": "Chọn nguồn",
+  Commands: "Lệnh",
+  "Could not reach {service}. Check your connection.":
+    "Không thể kết nối {service}. Hãy kiểm tra kết nối.",
+  "Create a collection": "Tạo bộ sưu tập",
+  "Create a collection called ": "Tạo bộ sưu tập tên là ",
+  'Created "{name}"': 'Đã tạo "{name}"',
+  'Creating "{name}"': 'Đang tạo "{name}"',
+  "Delete all chats": "Xóa tất cả cuộc trò chuyện",
+  "Delete all chats?": "Xóa tất cả cuộc trò chuyện?",
+  "Done in 1 step": "Xong trong 1 bước",
+  "Done in {n} steps": "Xong trong {n} bước",
+  "Download {title}": "Tải xuống {title}",
+  "Find me something new to watch based on what I like.":
+    "Tìm cho tôi thứ gì mới để xem dựa trên sở thích của tôi.",
+  "Find something new": "Tìm thứ gì mới",
+  "Find something to watch, sort your library into collections, or check on your downloads.":
+    "Tìm thứ để xem, sắp xếp thư viện thành bộ sưu tập hoặc kiểm tra bản tải xuống.",
+  "Finding posters": "Đang tìm áp phích",
+  "Finding the best source…": "Đang tìm nguồn tốt nhất…",
+  "Found posters": "Đã tìm thấy áp phích",
+  "Harbor applies personal changes right away. Other changes need your confirmation.":
+    "Harbor áp dụng ngay các thay đổi cá nhân. Thay đổi khác cần bạn xác nhận.",
+  "Harbor downloads": "Mục tải xuống của Harbor",
+  "Help me organize my library into collections.":
+    "Giúp tôi sắp xếp thư viện thành các bộ sưu tập.",
+  "Help organize my library": "Giúp sắp xếp thư viện",
+  "Hide chats": "Ẩn cuộc trò chuyện",
+  "Message the assistant": "Nhắn cho trợ lý",
+  "New chat": "Cuộc trò chuyện mới",
+  "No chats found": "Không tìm thấy cuộc trò chuyện",
+  "No direct source found.": "Không tìm thấy nguồn trực tiếp.",
+  "No titles found": "Không tìm thấy tựa nào",
+  "Not started.": "Chưa bắt đầu.",
+  Older: "Cũ hơn",
+  "Open AI settings": "Mở cài đặt AI",
+  "Open as side panel": "Mở dạng bảng bên",
+  "Open full page": "Mở toàn trang",
+  "OpenRouter has free models, so you can try it without paying.":
+    "OpenRouter có các mô hình miễn phí nên bạn có thể dùng thử không mất tiền.",
+  "Opened the page": "Đã mở trang",
+  "Opened the title": "Đã mở tựa",
+  "Opening the page": "Đang mở trang",
+  "Opening the title": "Đang mở tựa",
+  "Prepared the download": "Đã chuẩn bị tải xuống",
+  "Preparing the download": "Đang chuẩn bị tải xuống",
+  "Previous 7 days": "7 ngày qua",
+  "Read collections": "Đã đọc bộ sưu tập",
+  "Read library": "Đã đọc thư viện",
+  "Reading your collections": "Đang đọc bộ sưu tập",
+  "Reading your library": "Đang đọc thư viện",
+  "Rename chat": "Đổi tên cuộc trò chuyện",
+  "Saved to your watchlist": "Đã lưu vào danh sách xem",
+  "Saves to": "Lưu vào",
+  "Saving to your watchlist": "Đang lưu vào danh sách xem",
+  "Search chats": "Tìm cuộc trò chuyện",
+  'Searched for "{q}"': 'Đã tìm "{q}"',
+  'Searching for "{q}"': 'Đang tìm "{q}"',
+  "Season {s}, episode {e}": "Mùa {s}, tập {e}",
+  "Set up the assistant": "Thiết lập trợ lý",
+  "Show chats": "Hiện cuộc trò chuyện",
+  "Show my collections": "Hiện bộ sưu tập của tôi",
+  "Stopped.": "Đã dừng.",
+  "That model is not available right now. Pick another one.":
+    "Mô hình này hiện không dùng được. Hãy chọn mô hình khác.",
+  "The assistant uses your own OpenRouter or Groq key, the same one AI search uses. Your chats go only to the service you pick.":
+    "Trợ lý dùng khóa OpenRouter hoặc Groq của riêng bạn, giống khóa của tìm kiếm AI. Cuộc trò chuyện chỉ được gửi tới dịch vụ bạn chọn.",
+  "The download could not start.": "Không thể bắt đầu tải xuống.",
+  "The model sent back an empty answer. Try again.":
+    "Mô hình trả về câu trả lời trống. Hãy thử lại.",
+  "This chat got too long for the model. Start a new chat.":
+    "Cuộc trò chuyện này quá dài với mô hình. Hãy bắt đầu cuộc mới.",
+  "This removes every assistant chat on this device. It cannot be undone.":
+    "Thao tác này xóa mọi cuộc trò chuyện với trợ lý trên thiết bị này. Không thể hoàn tác.",
+  "Type a title name": "Nhập tên tựa",
+  "Used a tool": "Đã dùng một công cụ",
+  "Wait for the current reply to finish.": "Hãy chờ câu trả lời hiện tại xong.",
+  "What would you like help with?": "Bạn cần giúp gì?",
+  "What's in my library?": "Thư viện của tôi có gì?",
+  "Your chats will show up here.": "Các cuộc trò chuyện sẽ hiện ở đây.",
+  "Your {service} account is out of credits. Pick a free model or add credits.":
+    "Tài khoản {service} của bạn đã hết tín dụng. Hãy chọn mô hình miễn phí hoặc nạp thêm.",
+  "{model} via {service}": "{model} qua {service}",
+  "{service} did not accept your key. Check it in Settings, AI.":
+    "{service} không chấp nhận khóa của bạn. Hãy kiểm tra trong Cài đặt, AI.",
+  "{service} is busy or your limit was reached. Wait a moment and try again.":
+    "{service} đang bận hoặc bạn đã chạm giới hạn. Đợi một lát rồi thử lại.",
+  'Created the collection "{name}"': 'Đã tạo bộ sưu tập "{name}"',
+  'Added to "{name}": {titles}': 'Đã thêm vào "{name}": {titles}',
+  "Saved to your watchlist: {titles}": "Đã lưu vào danh sách xem: {titles}",
+  Undone: "Đã hoàn tác",
+};
+
+export default studioAssistant;

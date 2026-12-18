@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { getThemeById } from "@/lib/theme";
+import { activePreset } from "@/lib/theme";
 import { useView } from "@/lib/view";
 import { scanTheme } from "@/lib/theme-scan";
 import { subscribeCustomThemes, type CustomTheme } from "@/lib/custom-themes";
@@ -32,8 +32,7 @@ export function CustomCodeMount() {
   useEffect(() => subscribeThemeJsConsent(() => setThemesTick((t) => t + 1)), []);
 
   const themeExt = useMemo(() => {
-    if (settings.theme.preset === "custom") return null;
-    const t = getThemeById(settings.theme.preset) as CustomTheme | null;
+    const t = activePreset(settings.theme) as CustomTheme | null;
     if (!t) return null;
     const js = canRunThemeJs(t) ? (t.js ?? "") : "";
     const payload = { css: t.css ?? "", js, html: t.html ?? "" };
@@ -46,7 +45,7 @@ export function CustomCodeMount() {
       return { css: "", js: "", html: "" };
     }
     return payload;
-  }, [settings.theme.preset, themesTick]);
+  }, [settings.theme, themesTick]);
 
   const html = `${settings.customHtml ?? ""}${themeExt?.html ?? ""}`;
   const themeJs = themeExt?.js ?? "";

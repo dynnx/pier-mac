@@ -46,6 +46,18 @@ import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
 import { useProfiles } from "@/lib/profiles";
 import { useInstallFeatures, useInstallFeaturesReady } from "@/lib/features/install";
 import { steamStoreQuery } from "@/lib/games/steam-store-search";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { MenuItem, MenuLabel, MenuSeparator } from "@/components/studio";
+import {
+  StudioNoResults,
+  StudioResultSkeleton,
+  StudioSearchHome,
+  StudioSearchResults,
+  StudioSearchView,
+  useStudioOnlineSearch,
+  type StudioSearchGroup,
+  type StudioSearchType,
+} from "./studio-search";
 const SteamStoreSearch = lazy(() =>
   import("./steam-store-search").then((module) => ({ default: module.SteamStoreSearch })),
 );
@@ -62,7 +74,15 @@ export function SearchOverlay() {
     closeForNavigation,
     recordRecent,
     setAiHold,
+    addonQueries,
+    recent,
+    removeRecent,
+    clearRecent,
   } = useSearch();
+  const studio = useIsStudio();
+  const [studioGroup, setStudioGroup] = useState<StudioSearchGroup>("all");
+  const [studioType, setStudioType] = useState<StudioSearchType | null>(null);
+  const [studioOnline, setStudioOnline] = useStudioOnlineSearch();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const resultsBodyRef = useRef<HTMLDivElement>(null);
@@ -89,6 +109,7 @@ export function SearchOverlay() {
       : steamStoreQuery(query, settings.steamSearchShortcut);
   useEffect(() => {
     setMediaFilter("all");
+    setStudioType(null);
   }, [query]);
   const { mounted, closing } = useExitPresence(open, 150);
   // The destination has its own entrance. Take the result tree out of the
@@ -344,9 +365,456 @@ export function SearchOverlay() {
     trimmed,
     currentResults?.topMatch,
   );
+  const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      handleModalClose();
+      return;
+    }
+    if (e.key === "Enter" && storeQuery !== null) {
+      e.preventDefault();
+      panelRef.current?.querySelector<HTMLAnchorElement>(".steam-store-result-title")?.focus();
+      return;
+    }
+    if (e.key === "Enter" && e.shiftKey) {
+      if (!query.trim()) return;
+      e.preventDefault();
+      if (!aiMode) setAiMode(true);
+      setAiRunSignal((n) => n + 1);
+      return;
+    }
+    if (e.key !== "Enter") return;
+    if (aiMode) {
+      if (query.trim()) {
+        e.preventDefault();
+        setAiRunSignal((n) => n + 1);
+      }
+      return;
+    }
+    if (personMatch) {
+      e.preventDefault();
+      pushExplore({ kind: "person", id: personMatch.id, name: personMatch.name });
+      return;
+    }
+    if (currentResults?.topMatch) {
+      e.preventDefault();
+      const meta = currentResults.topMatch.meta;
+      commit();
+      openMeta(meta);
+    }
+  };
+  const topMatchCollection = (() => {
+    const top = currentResults?.topMatch;
+    if (!top) return undefined;
+    const hit = collectionForTitle(top.meta.name, collectionHits);
+    return hit
+      ? {
+          name: hit.name,
+          onOpen: () =>
+            pushExplore({
+              kind: "collection",
+              id: hit.id,
+              name: hit.name,
+              image: hit.image,
+            }),
+        }
+      : undefined;
+  })();
   const magnetInput = !!trimmed && isMagnetInput(trimmed);
   const urlInput = !!trimmed && !magnetInput && isDirectVideoUrl(trimmed);
   const directInput = magnetInput || urlInput;
+
+  const body =
+    storeQuery !== null ? (
+      <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
+        <SteamStoreSearch
+          key={activeProfile?.id ?? "default"}
+          profile={activeProfile?.id ?? "default"}
+          query={storeQuery}
+          active={open && !closing}
+          onAction={() => recordRecent(query)}
+        />
+      </Suspense>
+    ) : explore.length > 0 ? (
+      <ExplorePane
+        key={explore.length}
+        frame={explore[explore.length - 1]}
+        depth={explore.length}
+        tmdbKey={settings.tmdbKey}
+        onBack={() => setExplore((s) => s.slice(0, -1))}
+        onOpenPerson={(id, name) => pushExplore({ kind: "person", id, name })}
+        onOpenTitle={(m) => pushExplore({ kind: "title", meta: m })}
+        onOpenDetail={exploreOpenDetail}
+        onOpenPersonDetail={(id) => {
+          commit();
+          openPerson(id);
+        }}
+        onOpenMusic={
+          musicEnabled
+            ? (q) => {
+                commit();
+                requestMusicSearch(q);
+                setView("music");
+              }
+            : undefined
+        }
+      />
+    ) : (
+      <>
+        {!trimmed &&
+          (studio ? (
+            <StudioSearchHome
+              recent={recent}
+              onPick={setQuery}
+              onRemove={removeRecent}
+              onClearRecent={clearRecent}
+              onClose={close}
+            >
+              <EmptyState onClose={close} onOpenGuide={() => setGuideOpen(true)} hideRecent />
+            </StudioSearchHome>
+          ) : (
+            <EmptyState onClose={close} onOpenGuide={() => setGuideOpen(true)} />
+          ))}
+
+        {magnetInput && (
+          <div className="harbor-search-section mb-5">
+            <MagnetCard raw={trimmed} onClose={commit} />
+          </div>
+        )}
+
+        {urlInput && (
+          <div className="harbor-search-section mb-5">
+            <UrlCard raw={trimmed} onClose={commit} />
+          </div>
+        )}
+
+        {trimmed && !directInput && !aiMode && currentResults?.intent && (
+          <button
+            onClick={onIntent}
+            className="harbor-search-section mb-5 flex h-14 w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 text-start transition-colors hover:bg-accent/15"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
+              {currentResults.intent.kind === "year" ? (
+                <CalendarRange size={16} strokeWidth={2.1} />
+              ) : (
+                <Tag size={16} strokeWidth={2.1} />
+              )}
+            </span>
+            <span className="flex flex-col">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {t("Browse")}
+              </span>
+              <span className="text-[15px] font-semibold text-ink">
+                {currentResults.intent.label}
+              </span>
+            </span>
+            <CornerDownLeft size={15} className="ms-auto text-ink-subtle" />
+          </button>
+        )}
+
+        {tmdbUnavailable && !directInput && !aiActive && !aiMode && (
+          <div className="harbor-search-section mb-5 rounded-2xl border border-edge-soft bg-elevated/60 px-5 py-4 text-[13px] text-ink-muted">
+            {hasResults
+              ? t("TMDB is temporarily unavailable, so these results may be incomplete.")
+              : t("TMDB is temporarily unavailable. Try your search again shortly.")}
+          </div>
+        )}
+
+        {trimmed && !directInput && (
+          <AiSearchSection
+            query={trimmed}
+            aiMode={aiMode}
+            onClose={commit}
+            onActive={setAiActive}
+            runSignal={aiRunSignal}
+          />
+        )}
+
+        {trimmed &&
+          !directInput &&
+          hasResults &&
+          !aiActive &&
+          !aiMode &&
+          currentResults &&
+          (studio ? (
+            <StudioSearchResults
+              results={currentResults}
+              addonQueries={addonQueries}
+              group={studioGroup}
+              type={studioType}
+              addonFilter={addonFilter}
+              online={studioOnline}
+              excludePersonId={
+                studioGroup === "all" && !studioType && !addonFilter ? personMatch?.id : undefined
+              }
+              commit={commit}
+              onOpenPerson={(p) => pushExplore({ kind: "person", id: p.id, name: p.name })}
+              slots={{
+                top: personMatch ? (
+                  <PersonTopMatch
+                    person={personMatch}
+                    onClose={commit}
+                    onOpenPerson={(p) => pushExplore({ kind: "person", id: p.id, name: p.name })}
+                  />
+                ) : (
+                  currentResults.topMatch && (
+                    <TopMatch
+                      match={currentResults.topMatch}
+                      onClose={commit}
+                      collection={topMatchCollection}
+                    />
+                  )
+                ),
+                live: <LiveTvRow items={currentResults.liveTv} onClose={commit} />,
+                addonHits: <AddonHits hits={currentResults.addons} onClose={commit} />,
+                collections: collectionHits.length > 0 && (
+                  <div className="mb-10">
+                    <CollectionHitsRow
+                      hits={collectionHits}
+                      onOpen={(h) =>
+                        pushExplore({ kind: "collection", id: h.id, name: h.name, image: h.image })
+                      }
+                    />
+                  </div>
+                ),
+                sports: <SportsRow items={currentResults.sports} onClose={commit} />,
+                characters: <CharacterGroup items={currentResults.characters} onClose={commit} />,
+              }}
+            />
+          ) : (
+            <div className="harbor-search-section flex flex-col gap-6 pb-2">
+              <SearchFilterBar
+                counts={filterCounts}
+                addons={addonPills}
+                value={mediaFilter}
+                onChange={setMediaFilter}
+              />
+              {mediaFilter === "all" && personMatch ? (
+                <PersonTopMatch
+                  person={personMatch}
+                  onClose={commit}
+                  onOpenPerson={(p) => pushExplore({ kind: "person", id: p.id, name: p.name })}
+                />
+              ) : (
+                mediaFilter === "all" &&
+                currentResults.topMatch && (
+                  <TopMatch
+                    match={currentResults.topMatch}
+                    onClose={commit}
+                    collection={topMatchCollection}
+                  />
+                )
+              )}
+              <LiveTvRow items={showKind("live") ? currentResults.liveTv : []} onClose={commit} />
+              <AddonHits hits={currentResults.addons} onClose={commit} />
+              <PeopleRow
+                people={
+                  !showKind("people")
+                    ? []
+                    : personMatch
+                      ? currentResults.people.filter((p) => p.id !== personMatch.id)
+                      : currentResults.people
+                }
+                onClose={commit}
+                onOpenPerson={(p) => pushExplore({ kind: "person", id: p.id, name: p.name })}
+              />
+              <div
+                className={`grid gap-8 ${
+                  showKind("movies") && showKind("shows") ? "lg:grid-cols-2" : ""
+                }`}
+              >
+                <MetaList
+                  title={t("Movies")}
+                  items={showKind("movies") ? currentResults.movies : []}
+                  onClose={commit}
+                  stagger
+                />
+                <MetaList
+                  title={t("Series")}
+                  items={showKind("shows") ? currentResults.series : []}
+                  onClose={commit}
+                  stagger
+                />
+              </div>
+              {collectionHits.length > 0 && (
+                <CollectionHitsRow
+                  hits={collectionHits}
+                  onOpen={(h) =>
+                    pushExplore({
+                      kind: "collection",
+                      id: h.id,
+                      name: h.name,
+                      image: h.image,
+                    })
+                  }
+                />
+              )}
+              <AnimeRow items={showKind("anime") ? currentResults.anime : []} onClose={commit} />
+              <MangaRow items={showKind("manga") ? currentResults.manga : []} onClose={commit} />
+              <MusicRow items={showKind("music") ? currentResults.music : []} onClose={commit} />
+              <EBookRow items={showKind("ebooks") ? currentResults.ebooks : []} onClose={commit} />
+              <SportsRow items={showKind("sports") ? currentResults.sports : []} onClose={commit} />
+              <CharacterGroup items={currentResults.characters} onClose={commit} />
+              <AddonResults groups={shownAddonGroups} onClose={commit} />
+            </div>
+          ))}
+
+        {noResults && !directInput && !aiActive && !aiMode && studio && (
+          <StudioNoResults query={trimmed} />
+        )}
+        {noResults && !directInput && !aiActive && !aiMode && !studio && (
+          <div className="harbor-search-section flex flex-col items-center gap-3 py-12 text-center">
+            <span className="text-[17px] font-semibold text-ink">
+              {t('No matches for "{query}"', { query: trimmed })}
+            </span>
+            <span className="max-w-[44ch] text-[14px] text-ink-muted">
+              {t(
+                'Try a different spelling, a person\'s name, a year like "1972", or a genre like "Horror".',
+              )}
+            </span>
+          </div>
+        )}
+
+        {trimmed &&
+          !directInput &&
+          !aiMode &&
+          !results &&
+          status !== "done" &&
+          (studio ? <StudioResultSkeleton /> : <LoadingRows />)}
+      </>
+    );
+
+  if (studio) {
+    const showToolbar =
+      storeQuery === null &&
+      explore.length === 0 &&
+      !!trimmed &&
+      !directInput &&
+      hasResults &&
+      !aiActive &&
+      !aiMode &&
+      !!currentResults;
+    return createPortal(
+      <StudioSearchView
+        panelRef={panelRef}
+        bodyRef={resultsBodyRef}
+        onBodyScroll={(event) => {
+          if (open && !closing && scrollMemory.current.key === scrollKey) {
+            scrollMemory.current.top = event.currentTarget.scrollTop;
+          }
+        }}
+        closing={closing}
+        onClose={handleModalClose}
+        onDismiss={close}
+        inputRef={inputRef}
+        query={query}
+        onQuery={setQuery}
+        onKeyDown={onInputKeyDown}
+        placeholder={
+          storeQuery !== null
+            ? t("games.storeSearch.empty")
+            : aiMode
+              ? ""
+              : t("Search titles and people")
+        }
+        inputOverlay={
+          aiMode &&
+          storeQuery === null && (
+            <AiExampleHint
+              hidden={query.trim().length > 0}
+              examples={SEARCH_EXAMPLES}
+              prefix=""
+              sizeClass="text-[15px]"
+            />
+          )
+        }
+        aiMode={aiMode}
+        loading={status === "loading" && storeQuery === null}
+        aiButton={
+          storeQuery === null &&
+          (settings.aiSearchKey.trim() || settings.aiGroqKey.trim()) && (
+            <AiModeButton
+              active={aiMode}
+              currentModel={settings.aiSearchModel}
+              onToggle={() => setAiMode((v) => !v)}
+              onSelectModel={(id) => {
+                update({ aiSearchModel: id, aiSearchProvider: providerTabFor(id) });
+                setAiMode(true);
+              }}
+            />
+          )
+        }
+        onClear={clear}
+        showToolbar={showToolbar}
+        group={studioGroup}
+        onGroup={(g) => {
+          setStudioGroup(g);
+          setMediaFilter("all");
+        }}
+        type={studioType}
+        onType={setStudioType}
+        results={currentResults}
+        online={studioOnline}
+        onOnline={(next) => {
+          setStudioOnline(next);
+          if (!next && addonFilter) setMediaFilter("all");
+        }}
+        onlineCount={addonQueries.length}
+        filtersActive={!!addonFilter}
+        filtersMenu={(closeMenu) => (
+          <>
+            <MenuLabel>{t("Sources")}</MenuLabel>
+            <MenuItem
+              label={t("All sources")}
+              checked={!addonFilter}
+              onSelect={() => {
+                setMediaFilter("all");
+                closeMenu();
+              }}
+            />
+            {addonPills.map((pill) => (
+              <MenuItem
+                key={pill.id}
+                label={pill.name}
+                hint={String(pill.count)}
+                checked={addonFilter === pill.id}
+                onSelect={() => {
+                  setStudioGroup("all");
+                  setStudioType(null);
+                  setStudioOnline(true);
+                  setMediaFilter(`addon:${pill.id}`);
+                  closeMenu();
+                }}
+              />
+            ))}
+            {(settings.aiSearchKey.trim() || settings.aiGroqKey.trim()) && (
+              <>
+                <MenuSeparator />
+                <MenuItem
+                  label={t("AI search")}
+                  checked={aiMode}
+                  onSelect={() => {
+                    setAiMode((v) => !v);
+                    closeMenu();
+                  }}
+                />
+              </>
+            )}
+          </>
+        )}
+        after={
+          <>
+            <TvModalClose onClose={handleModalClose} label={t("Close search")} />
+            {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+          </>
+        }
+      >
+        {body}
+      </StudioSearchView>,
+      document.body,
+    );
+  }
 
   return createPortal(
     <div
@@ -392,47 +860,7 @@ export function SearchOverlay() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleModalClose();
-                    return;
-                  }
-                  if (e.key === "Enter" && storeQuery !== null) {
-                    e.preventDefault();
-                    panelRef.current
-                      ?.querySelector<HTMLAnchorElement>(".steam-store-result-title")
-                      ?.focus();
-                    return;
-                  }
-                  if (e.key === "Enter" && e.shiftKey) {
-                    if (!query.trim()) return;
-                    e.preventDefault();
-                    if (!aiMode) setAiMode(true);
-                    setAiRunSignal((n) => n + 1);
-                    return;
-                  }
-                  if (e.key !== "Enter") return;
-                  if (aiMode) {
-                    if (query.trim()) {
-                      e.preventDefault();
-                      setAiRunSignal((n) => n + 1);
-                    }
-                    return;
-                  }
-                  if (personMatch) {
-                    e.preventDefault();
-                    pushExplore({ kind: "person", id: personMatch.id, name: personMatch.name });
-                    return;
-                  }
-                  if (currentResults?.topMatch) {
-                    e.preventDefault();
-                    const meta = currentResults.topMatch.meta;
-                    commit();
-                    openMeta(meta);
-                  }
-                }}
+                onKeyDown={onInputKeyDown}
                 placeholder={
                   storeQuery !== null
                     ? t("games.storeSearch.empty")
@@ -490,238 +918,7 @@ export function SearchOverlay() {
             }}
             className="harbor-search-body relative isolate min-h-0 overflow-x-hidden overflow-y-auto px-7 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {storeQuery !== null ? (
-              <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
-                <SteamStoreSearch
-                  key={activeProfile?.id ?? "default"}
-                  profile={activeProfile?.id ?? "default"}
-                  query={storeQuery}
-                  active={open && !closing}
-                  onAction={() => recordRecent(query)}
-                />
-              </Suspense>
-            ) : explore.length > 0 ? (
-              <ExplorePane
-                key={explore.length}
-                frame={explore[explore.length - 1]}
-                depth={explore.length}
-                tmdbKey={settings.tmdbKey}
-                onBack={() => setExplore((s) => s.slice(0, -1))}
-                onOpenPerson={(id, name) => pushExplore({ kind: "person", id, name })}
-                onOpenTitle={(m) => pushExplore({ kind: "title", meta: m })}
-                onOpenDetail={exploreOpenDetail}
-                onOpenPersonDetail={(id) => {
-                  commit();
-                  openPerson(id);
-                }}
-                onOpenMusic={
-                  musicEnabled
-                    ? (q) => {
-                        commit();
-                        requestMusicSearch(q);
-                        setView("music");
-                      }
-                    : undefined
-                }
-              />
-            ) : (
-              <>
-                {!trimmed && <EmptyState onClose={close} onOpenGuide={() => setGuideOpen(true)} />}
-
-                {magnetInput && (
-                  <div className="harbor-search-section mb-5">
-                    <MagnetCard raw={trimmed} onClose={commit} />
-                  </div>
-                )}
-
-                {urlInput && (
-                  <div className="harbor-search-section mb-5">
-                    <UrlCard raw={trimmed} onClose={commit} />
-                  </div>
-                )}
-
-                {trimmed && !directInput && !aiMode && currentResults?.intent && (
-                  <button
-                    onClick={onIntent}
-                    className="harbor-search-section mb-5 flex h-14 w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 text-start transition-colors hover:bg-accent/15"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
-                      {currentResults.intent.kind === "year" ? (
-                        <CalendarRange size={16} strokeWidth={2.1} />
-                      ) : (
-                        <Tag size={16} strokeWidth={2.1} />
-                      )}
-                    </span>
-                    <span className="flex flex-col">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                        {t("Browse")}
-                      </span>
-                      <span className="text-[15px] font-semibold text-ink">
-                        {currentResults.intent.label}
-                      </span>
-                    </span>
-                    <CornerDownLeft size={15} className="ms-auto text-ink-subtle" />
-                  </button>
-                )}
-
-                {tmdbUnavailable && !directInput && !aiActive && !aiMode && (
-                  <div className="harbor-search-section mb-5 rounded-2xl border border-edge-soft bg-elevated/60 px-5 py-4 text-[13px] text-ink-muted">
-                    {hasResults
-                      ? t("TMDB is temporarily unavailable, so these results may be incomplete.")
-                      : t("TMDB is temporarily unavailable. Try your search again shortly.")}
-                  </div>
-                )}
-
-                {trimmed && !directInput && (
-                  <AiSearchSection
-                    query={trimmed}
-                    aiMode={aiMode}
-                    onClose={commit}
-                    onActive={setAiActive}
-                    runSignal={aiRunSignal}
-                  />
-                )}
-
-                {trimmed &&
-                  !directInput &&
-                  hasResults &&
-                  !aiActive &&
-                  !aiMode &&
-                  currentResults && (
-                    <div className="harbor-search-section flex flex-col gap-6 pb-2">
-                      <SearchFilterBar
-                        counts={filterCounts}
-                        addons={addonPills}
-                        value={mediaFilter}
-                        onChange={setMediaFilter}
-                      />
-                      {mediaFilter === "all" && personMatch ? (
-                        <PersonTopMatch
-                          person={personMatch}
-                          onClose={commit}
-                          onOpenPerson={(p) =>
-                            pushExplore({ kind: "person", id: p.id, name: p.name })
-                          }
-                        />
-                      ) : (
-                        mediaFilter === "all" &&
-                        currentResults.topMatch && (
-                          <TopMatch
-                            match={currentResults.topMatch}
-                            onClose={commit}
-                            collection={(() => {
-                              const hit = collectionForTitle(
-                                currentResults.topMatch.meta.name,
-                                collectionHits,
-                              );
-                              return hit
-                                ? {
-                                    name: hit.name,
-                                    onOpen: () =>
-                                      pushExplore({
-                                        kind: "collection",
-                                        id: hit.id,
-                                        name: hit.name,
-                                        image: hit.image,
-                                      }),
-                                  }
-                                : undefined;
-                            })()}
-                          />
-                        )
-                      )}
-                      <LiveTvRow
-                        items={showKind("live") ? currentResults.liveTv : []}
-                        onClose={commit}
-                      />
-                      <AddonHits hits={currentResults.addons} onClose={commit} />
-                      <PeopleRow
-                        people={
-                          !showKind("people")
-                            ? []
-                            : personMatch
-                              ? currentResults.people.filter((p) => p.id !== personMatch.id)
-                              : currentResults.people
-                        }
-                        onClose={commit}
-                        onOpenPerson={(p) =>
-                          pushExplore({ kind: "person", id: p.id, name: p.name })
-                        }
-                      />
-                      <div
-                        className={`grid gap-8 ${
-                          showKind("movies") && showKind("shows") ? "lg:grid-cols-2" : ""
-                        }`}
-                      >
-                        <MetaList
-                          title={t("Movies")}
-                          items={showKind("movies") ? currentResults.movies : []}
-                          onClose={commit}
-                          stagger
-                        />
-                        <MetaList
-                          title={t("Series")}
-                          items={showKind("shows") ? currentResults.series : []}
-                          onClose={commit}
-                          stagger
-                        />
-                      </div>
-                      {collectionHits.length > 0 && (
-                        <CollectionHitsRow
-                          hits={collectionHits}
-                          onOpen={(h) =>
-                            pushExplore({
-                              kind: "collection",
-                              id: h.id,
-                              name: h.name,
-                              image: h.image,
-                            })
-                          }
-                        />
-                      )}
-                      <AnimeRow
-                        items={showKind("anime") ? currentResults.anime : []}
-                        onClose={commit}
-                      />
-                      <MangaRow
-                        items={showKind("manga") ? currentResults.manga : []}
-                        onClose={commit}
-                      />
-                      <MusicRow
-                        items={showKind("music") ? currentResults.music : []}
-                        onClose={commit}
-                      />
-                      <EBookRow
-                        items={showKind("ebooks") ? currentResults.ebooks : []}
-                        onClose={commit}
-                      />
-                      <SportsRow
-                        items={showKind("sports") ? currentResults.sports : []}
-                        onClose={commit}
-                      />
-                      <CharacterGroup items={currentResults.characters} onClose={commit} />
-                      <AddonResults groups={shownAddonGroups} onClose={commit} />
-                    </div>
-                  )}
-
-                {noResults && !directInput && !aiActive && !aiMode && (
-                  <div className="harbor-search-section flex flex-col items-center gap-3 py-12 text-center">
-                    <span className="text-[17px] font-semibold text-ink">
-                      {t('No matches for "{query}"', { query: trimmed })}
-                    </span>
-                    <span className="max-w-[44ch] text-[14px] text-ink-muted">
-                      {t(
-                        'Try a different spelling, a person\'s name, a year like "1972", or a genre like "Horror".',
-                      )}
-                    </span>
-                  </div>
-                )}
-
-                {trimmed && !directInput && !aiMode && !results && status !== "done" && (
-                  <LoadingRows />
-                )}
-              </>
-            )}
+            {body}
           </div>
         </div>
       </div>

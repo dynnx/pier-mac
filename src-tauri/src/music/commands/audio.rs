@@ -1,4 +1,4 @@
-use super::super::{audio::MusicAudioSettings, m3u, MusicState, ACTIVE_SPOTIFY, ACTIVE_MODULE, ACTIVE_MODULE_SPOTIFY, ACTIVE_SOLOIST};
+use super::super::{audio::MusicAudioSettings, m3u, MusicState, ACTIVE_SPOTIFY, ACTIVE_MODULE, ACTIVE_MODULE_SPOTIFY, ACTIVE_SOLOIST, ACTIVE_APPLE_MUSIC};
 
 #[tauri::command]
 pub async fn music_audio_devices(
@@ -68,7 +68,7 @@ pub async fn music_audio_meter_set_enabled(
         state.spotify.set_meter_enabled(enabled).await;
         return Ok(());
     }
-    if state.active_engine() == ACTIVE_SOLOIST {
+    if matches!(state.active_engine(), ACTIVE_SOLOIST | ACTIVE_APPLE_MUSIC) {
         return Ok(());
     }
     state.engine.set_meter_enabled(enabled).await
@@ -95,6 +95,9 @@ pub async fn music_audio_meter_snapshot(
     }
     if state.active_engine() == ACTIVE_SOLOIST {
         return Ok(super::super::spotify::soloist::capture::snapshot());
+    }
+    if state.active_engine() == ACTIVE_APPLE_MUSIC {
+        return Ok(None);
     }
     Ok(state.engine.meter_snapshot().await)
 }

@@ -1,3 +1,4 @@
+import { APPLE_MUSIC } from "@/lib/music/apple-music";
 import { useEffect, useRef, useState } from "react";
 import { MusicServiceLogo } from "./music-service-logo";
 import { musicSourceName } from "@/lib/music/recovery";
@@ -172,6 +173,9 @@ export function MusicAudioSettings({
         <p>{t("music.audio.scope")}</p>
       </header>
       {connectorId === "spotify" && <p className="music-audio-note">{t("music.audio.spotify")}</p>}
+      {connectorId === APPLE_MUSIC && (
+        <p className="music-audio-note">{t("music.appleMusic.audio")}</p>
+      )}
       {player.current && (
         <details
           className="music-lab-import"

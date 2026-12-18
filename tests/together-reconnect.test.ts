@@ -17,7 +17,7 @@ function harness(avatar: string | null = null) {
     readyState = 0;
     sent: any[] = [];
     onopen?: () => void;
-    onclose?: () => void;
+    onclose?: (event: { code: number }) => void;
     onerror?: () => void;
     onmessage?: (event: { data: string }) => void;
     url: string;
@@ -38,13 +38,16 @@ function harness(avatar: string | null = null) {
     }
     close() {
       this.readyState = 3;
-      timer(() => this.onclose?.(), 0);
+      timer(() => this.onclose?.({ code: 1006 }), 0);
     }
   }
   const compiled = ts.transpileModule(
     readFileSync(new URL("../src/lib/together/client.ts", import.meta.url), "utf8"),
     {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
     },
   ).outputText;
   const exports: any = {};
@@ -52,7 +55,9 @@ function harness(avatar: string | null = null) {
     (name: string) =>
       name === "./protocol"
         ? { WT_PROTO: 1, REACTION_EMOJI: ["😂", "🔥"] }
-        : { diagnoseRelayFailure: async () => "fixture unavailable" },
+        : name === "./simple"
+          ? { isSimpleCode: () => false, simpleRoomProblem: () => null }
+          : { diagnoseRelayFailure: async () => "fixture unavailable" },
     exports,
     {
       setTimeout: timer,
@@ -376,12 +381,26 @@ test("a guest that reconnects after a crash no longer counts as buffering", () =
   h.client.join("ABC123");
   h.joined();
   const socket = h.sockets[0];
-  socket.message({ t: "participant-joined", participant: { id: "guest", name: "Guest" } });
-  socket.message({ t: "participant-status", clientId: "guest", phase: "buffering" });
+  socket.message({
+    t: "participant-joined",
+    participant: { id: "guest", name: "Guest" },
+  });
+  socket.message({
+    t: "participant-status",
+    clientId: "guest",
+    phase: "buffering",
+  });
   assert.equal(h.client.getSnapshot().participantStatus.guest, "buffering");
-  socket.message({ t: "participant-joined", participant: { id: "guest", name: "Guest" } });
+  socket.message({
+    t: "participant-joined",
+    participant: { id: "guest", name: "Guest" },
+  });
   assert.equal(h.client.getSnapshot().participantStatus.guest, undefined);
-  socket.message({ t: "participant-status", clientId: "guest", phase: "buffering" });
+  socket.message({
+    t: "participant-status",
+    clientId: "guest",
+    phase: "buffering",
+  });
   socket.message({ t: "participant-left", clientId: "guest" });
   assert.equal(h.client.getSnapshot().participantStatus.guest, undefined);
 });
@@ -406,7 +425,10 @@ test("a participant whose connection dropped is shown as away", () => {
   const snap = h.client.getSnapshot();
   assert.equal(snap.participants.find((p: any) => p.id === "host").away, true);
   assert.equal(snap.hostAway, true);
-  socket.message({ t: "participant-joined", participant: { id: "host", name: "Host" } });
+  socket.message({
+    t: "participant-joined",
+    participant: { id: "host", name: "Host" },
+  });
   const back = h.client.getSnapshot();
   assert.equal(back.participants.find((p: any) => p.id === "host").away, undefined);
   assert.equal(back.hostAway, false);
@@ -427,11 +449,25 @@ test("each guest's reported distance from the host is kept, replaced and cleared
     offsets: { guest: -5 },
   });
   assert.equal(h.client.getSnapshot().participantOffset.guest, -5);
-  socket.message({ t: "participant-status", clientId: "guest", phase: "ready", offset: 2 });
+  socket.message({
+    t: "participant-status",
+    clientId: "guest",
+    phase: "ready",
+    offset: 2,
+  });
   assert.equal(h.client.getSnapshot().participantOffset.guest, 2);
-  socket.message({ t: "participant-status", clientId: "guest", phase: "ready" });
+  socket.message({
+    t: "participant-status",
+    clientId: "guest",
+    phase: "ready",
+  });
   assert.equal(h.client.getSnapshot().participantOffset.guest, undefined);
-  socket.message({ t: "participant-status", clientId: "guest", phase: "ready", offset: 4 });
+  socket.message({
+    t: "participant-status",
+    clientId: "guest",
+    phase: "ready",
+    offset: 4,
+  });
   socket.message({ t: "participant-left", clientId: "guest" });
   assert.equal(h.client.getSnapshot().participantOffset.guest, undefined);
 });
@@ -443,9 +479,27 @@ test("reactions from others become events; echoes and unknown ones do not", () =
   h.client.join("ABC123");
   h.joined();
   const socket = h.sockets[0];
-  socket.message({ t: "reaction", from: "guest", name: "Guest", emoji: "🔥", at: 1 });
-  socket.message({ t: "reaction", from: "self", name: "Fixture", emoji: "🔥", at: 2 });
-  socket.message({ t: "reaction", from: "guest", name: "Guest", emoji: "🍕", at: 3 });
+  socket.message({
+    t: "reaction",
+    from: "guest",
+    name: "Guest",
+    emoji: "🔥",
+    at: 1,
+  });
+  socket.message({
+    t: "reaction",
+    from: "self",
+    name: "Fixture",
+    emoji: "🔥",
+    at: 2,
+  });
+  socket.message({
+    t: "reaction",
+    from: "guest",
+    name: "Guest",
+    emoji: "🍕",
+    at: 3,
+  });
   assert.deepEqual(
     events.map((e) => [e.from, e.emoji]),
     [["guest", "🔥"]],

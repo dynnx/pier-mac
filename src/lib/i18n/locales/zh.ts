@@ -133,7 +133,7 @@ const zh: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "翻译",
+  "Translations": "翻译",
   "Translating…": "正在翻译…",
   "Showing {lang}": "正在显示{lang}",
   "Show all": "显示全部",
@@ -436,9 +436,67 @@ const zh: Record<string, string> = {
     "Refract 无法确认观看列表的更改，请重试。",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default zh;
 import videoCast from "./zh/video-cast";
 import castStudio from "./zh/cast-studio";
 import externalAudio from "./zh/external-audio";
+import foreignAddons from "./zh/foreign-addons";
+import ownServers from "./zh/own-servers";
+import videoSites from "./zh/video-sites";
+import readerPlugins from "./zh/reader-plugins";
+import menuPosition from "./zh/menu-position";
+import studioShell from "./zh/studio-shell";
+import studioMenu from "./zh/studio-menu";
+import studioHome from "./zh/studio-home";
+import studioDetail from "./zh/studio-detail";
+import studioLibrary from "./zh/studio-library";
+import studioDiscover from "./zh/studio-discover";
+import studioMusic from "./zh/studio-music";
+import appleMusic from "./zh/apple-music";
+import studioLivetv from "./zh/studio-livetv";
+import studioPlayer from "./zh/studio-player";
+import studioReader from "./zh/studio-reader";
+import studioNotify from "./zh/studio-notify";
+import studioDownloads from "./zh/studio-downloads";
+import studioAssistant from "./zh/studio-assistant";
+import studioPlugins from "./zh/studio-plugins";
+import addonsPage from "./zh/addons-page";
+import catchUp from "./zh/catch-up";
+import studioSettings from "./zh/studio-settings";
+import studioHarborExtras from "./zh/studio-harbor-extras";
+import studioGames from "./zh/studio-games";
+import googleTvStudio from "./zh/google-tv-studio";
+import googleTvAddons from "./zh/google-tv-addons";
+import togetherSimple from "./zh/together-simple";
+import bpSettingsLook from "./zh/bp-settings-look";

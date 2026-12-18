@@ -131,6 +131,8 @@ mod install_features;
 #[cfg(desktop)]
 mod installer_handoff;
 #[cfg(desktop)]
+mod plus_update;
+#[cfg(desktop)]
 mod media_controls;
 #[cfg(desktop)]
 mod modal_overlay;
@@ -1916,6 +1918,7 @@ pub fn run() {
             close_aux_windows,
             desktop_notify::send_clickable_notification,
             installer_handoff::handoff_probe,
+            plus_update::plus_update_check,
             installer_handoff::handoff_stage,
             installer_handoff::handoff_probe_staged,
             installer_handoff::handoff_launch,
@@ -2413,6 +2416,8 @@ pub fn run() {
             phone_link::phone_link_start,
             phone_link::phone_link_stop,
             phone_link::phone_link_reply,
+            phone_link::harbor_link_find,
+            phone_link::harbor_link_ask,
             dlna::lan_ip,
             cast::cast_load,
             cast::cast_play,

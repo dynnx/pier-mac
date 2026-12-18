@@ -12,9 +12,15 @@ import {
 } from "@/lib/providers/stremio-addons";
 import { useTopMovers } from "@/lib/providers/stremio-addons-velocity";
 import { openUrl } from "@/lib/window";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Button } from "@/components/studio";
 import { useT } from "@/lib/i18n";
 
 export type BrowseMode = "top" | "new" | "rising";
+
+/** Studio draws the list plainly, with a hairline between rows; the other looks keep their cards. */
+const LIST = "flex flex-col gap-2";
+const STUDIO_LIST = "flex flex-col divide-y divide-edge-soft";
 
 const NEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -76,6 +82,7 @@ function ApiSortedList({
   onOpen: (manifestId: string) => void;
   onChange?: () => void;
 }) {
+  const studio = useIsStudio();
   const t = useT();
   const [items, setItems] = useState<SAAddon[]>([]);
   const [loading, setLoading] = useState(false);
@@ -138,7 +145,7 @@ function ApiSortedList({
   }, [loadMore, exhausted, items.length]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={studio ? STUDIO_LIST : LIST}>
       {items.map((a) => {
         const r = risingEntryFor(rising, a);
         return (
@@ -161,6 +168,9 @@ function ApiSortedList({
         <div className="flex items-center justify-center py-4 text-ink-subtle">
           <Loader2 size={18} className="animate-spin" />
         </div>
+      )}
+      {studio && exhausted && !loading && items.length === 0 && (
+        <p className="py-16 text-center text-[16px] text-ink">{t("No add-ons match")}</p>
       )}
       {exhausted && items.length > 0 && (
         <p className="pt-3 text-center text-[11.5px] text-ink-subtle">
@@ -186,6 +196,7 @@ function RisingList({
   onOpen: (manifestId: string) => void;
   onChange?: () => void;
 }) {
+  const studio = useIsStudio();
   const t = useT();
   const official = useRising();
   const allMovers = useTopMovers(80);
@@ -206,7 +217,7 @@ function RisingList({
   });
   if (officialFiltered.length > 0) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className={studio ? STUDIO_LIST : LIST}>
         {officialFiltered.map((a) => (
           <CommunityRow
             key={a.uuid}
@@ -248,7 +259,7 @@ function RisingList({
     );
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className={studio ? STUDIO_LIST : LIST}>
       {movers.map((m) => {
         const synthetic = {
           uuid: m.community.uuid,
@@ -304,6 +315,7 @@ function CommunityRow({
   onOpen: (manifestId: string) => void;
   onChange?: () => void;
 }) {
+  const studio = useIsStudio();
   const t = useT();
   const [busy, setBusy] = useState(false);
   const m = addon.manifest;
@@ -337,6 +349,62 @@ function CommunityRow({
       setBusy(false);
     }
   };
+
+  if (studio)
+    return (
+      <div
+        className="flex items-center gap-4 py-3"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "auto 84px" }}
+      >
+        <button
+          type="button"
+          onClick={open}
+          className="group flex min-w-0 flex-1 items-center gap-4 text-start"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center">
+            <AddonLogo
+              addonId={m?.id ?? addon.slug}
+              addonName={name}
+              manifestLogo={logo}
+              size="xl"
+            />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex min-w-0 items-baseline gap-2.5">
+              <span className="truncate text-[16px] font-medium leading-6 text-ink group-hover:underline">
+                {name}
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-[13px] tabular-nums text-ink-subtle">
+                {addon.stars > 0 && (
+                  <>
+                    <Star size={11} fill="currentColor" aria-hidden />
+                    {addon.stars.toLocaleString()}
+                  </>
+                )}
+                {showRising && risingDelta != null && <span>+{risingDelta}</span>}
+                {showNew && <span>{t("New")}</span>}
+              </span>
+            </span>
+            <span className="line-clamp-2 text-[15px] leading-[22px] text-ink-muted">
+              {description}
+            </span>
+          </span>
+        </button>
+        {installed ? (
+          <span className="px-3.5 text-[14px] text-ink-subtle">{t("Added")}</span>
+        ) : (
+          m?.id && (
+            <Button
+              disabled={busy}
+              icon={busy ? <Loader2 size={13} className="animate-spin" /> : undefined}
+              onClick={install}
+            >
+              {t("Add")}
+            </Button>
+          )
+        )}
+      </div>
+    );
 
   return (
     <div

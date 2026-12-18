@@ -7,10 +7,13 @@ import {
   Droplet,
   Hourglass,
   Image,
+  LayoutTemplate,
   Library,
   MousePointer2,
   Moon,
   Palette,
+  PanelLeft,
+  PanelTop,
   Sailboat,
   Play,
   Sparkles,
@@ -23,11 +26,17 @@ import {
   ZoomIn,
 } from "../icons";
 import type { ReactNode } from "react";
+import {
+  studioMenuStyle,
+  studioRailCanOpen,
+  type StudioMenuStyle,
+} from "@/chrome/studio/rail-open";
 import { useSettings } from "@/lib/settings";
 import { useInstallFeatures } from "@/lib/features/install";
 import { quickLibraryAvailable } from "@/lib/features/quick-library";
 import { useT } from "@/lib/i18n";
-import { Section, ToggleRow } from "../shared";
+import { Section, Segmented, ToggleRow } from "../shared";
+import { activeLayout, menuPositionOf, type MenuPosition } from "@/lib/theme";
 import { ROW_ACTION, SettingGroup, SettingRow, Nested } from "../kit";
 import { previewScreensaver } from "@/lib/screensaver/media";
 import { PosterCardSection } from "./display/poster-card-section";
@@ -201,6 +210,7 @@ export function DisplaySection() {
     : 25;
   return (
     <>
+      <MenuSection />
       <SeasonalEventsSection />
       {libraryAvailable && (
         <Section title={t("music.library")}>
@@ -421,6 +431,91 @@ export function DisplaySection() {
 }
 
 export { Nested } from "../kit";
+
+// Left or Top menu, and the collapsed (icons only) menu. Unset follows the theme's own menu,
+// which is the left sidebar for the default theme.
+function MenuSection() {
+  const t = useT();
+  const { settings, update } = useSettings();
+  const layout = activeLayout(settings.theme);
+  const position = menuPositionOf(layout);
+  // Studio hides its panel completely, so it remembers its own choice.
+  const studio = layout === "studio";
+  const canCollapse = !studio || studioRailCanOpen(settings.theme.preset);
+  return (
+    <Section
+      title={t("Menu")}
+      subtitle={t("Where the main menu sits, and whether it is folded down to icons.")}
+    >
+      <SettingGroup>
+        <SettingRow
+          wide
+          icon={
+            position === "top" ? (
+              <PanelTop size={18} strokeWidth={2} />
+            ) : (
+              <PanelLeft size={18} strokeWidth={2} />
+            )
+          }
+          label={t("Menu position")}
+          desc={t("Put the menu down the left side, or across the top of the window.")}
+        >
+          <Segmented<MenuPosition>
+            value={position}
+            options={[
+              { value: "left", label: t("Left") },
+              { value: "top", label: t("Top") },
+            ]}
+            onChange={(menuPosition) => update({ theme: { ...settings.theme, menuPosition } })}
+          />
+        </SettingRow>
+        {studio && canCollapse && (
+          <SettingRow
+            wide
+            icon={<PanelLeft size={18} strokeWidth={2} />}
+            label={t("Menu style")}
+            desc={t("Classic is Harbor's old full-height menu. Both have the same pages.")}
+          >
+            <Segmented<StudioMenuStyle>
+              value={studioMenuStyle(settings.studioMenuStyle)}
+              options={[
+                { value: "classic", label: t("Classic") },
+                { value: "floating", label: t("Floating") },
+              ]}
+              onChange={(style) => update({ studioMenuStyle: style })}
+            />
+          </SettingRow>
+        )}
+        {canCollapse && (
+          <ToggleRow
+            label={t("Collapse menu")}
+            sub={
+              studio
+                ? t("Tuck the menu away. Rest the pointer on the left edge of the window to slide it out.")
+                : t("Fold the menu down to icons only. Point at an icon to see its name.")
+            }
+            value={studio ? settings.studioMenuHidden : settings.sidebarCollapsed}
+            onChange={(collapsed) =>
+              update(studio ? { studioMenuHidden: collapsed } : { sidebarCollapsed: collapsed })
+            }
+            leading={<PanelLeft size={18} strokeWidth={2} />}
+          />
+        )}
+        <ToggleRow
+          label={t("Use each theme's own layout")}
+          sub={t(
+            "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.",
+          )}
+          value={settings.theme.ownLayouts === true}
+          onChange={(on) =>
+            update({ theme: { ...settings.theme, ownLayouts: on ? true : undefined } })
+          }
+          leading={<LayoutTemplate size={18} strokeWidth={2} />}
+        />
+      </SettingGroup>
+    </Section>
+  );
+}
 
 export function Picker<T extends string>({
   value,

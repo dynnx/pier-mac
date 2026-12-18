@@ -58,7 +58,9 @@ export function eligibleEpisodes(
   meta: Meta,
   grabbed: Set<string>,
 ): PlayEpisode[] {
-  const aired = airedEpisodes(meta).filter((a) => a.rel >= series.addedAt);
+  const aired = airedEpisodes(meta).filter(
+    (a) => series.episodes === "all" || a.rel >= series.addedAt,
+  );
   if (aired.length === 0) return [];
 
   let pool = aired;

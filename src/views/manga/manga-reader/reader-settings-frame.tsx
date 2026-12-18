@@ -1,4 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { X } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 // The drawings are white with orange: turned over for light themes, keeping the orange.
 export const ON_LIGHT = "[html[data-theme-mode=light]_&]:[filter:invert(1)_hue-rotate(180deg)]";
@@ -46,6 +49,57 @@ export function ReaderSettingsFrame<T extends string>({
   }, []);
 
   const visible = shown && !closing;
+  const studio = useIsStudio();
+  const t = useT();
+  if (studio)
+    return (
+      <>
+        <div aria-hidden onClick={() => setClosing(true)} className="fixed inset-0 z-[87]" />
+        <div
+          dir={direction}
+          data-reader-panel
+          data-reader-keyboard-overlay
+          role="dialog"
+          aria-label={t("Reader settings")}
+          className={`studio-reader-popover fixed end-3 top-14 z-[88] flex max-h-[calc(100vh-5rem)] w-fit min-w-[340px] max-w-[min(620px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-edge bg-surface text-ink shadow-[0_24px_70px_-20px_rgba(0,0,0,0.85)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${visible ? "scale-100 opacity-100" : "scale-[0.96] opacity-0"}`}
+        >
+          <div className="flex shrink-0 items-start gap-2 border-b border-edge px-3 py-2.5">
+            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+              {categories.map((item) => {
+                const on = category === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-tv-nav-cell
+                    onClick={() => onCategory(item.id)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    aria-pressed={on}
+                    className={`h-7 shrink-0 rounded-full px-3 text-[12.5px] font-medium transition-colors duration-150 ${on ? "bg-white text-[#0f0f0f]" : "bg-elevated text-ink-muted hover:bg-raised hover:text-ink"}`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              aria-label={t("Close panel")}
+              onClick={() => setClosing(true)}
+              onMouseDown={(event) => event.preventDefault()}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-raised hover:text-ink"
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+            <div key={category} className="studio-anim-fade-in">
+              {children}
+            </div>
+          </div>
+        </div>
+      </>
+    );
   return (
     <>
       <div
@@ -65,7 +119,7 @@ export function ReaderSettingsFrame<T extends string>({
               {children}
             </div>
           </div>
-          <div className="flex items-stretch gap-1 px-3 py-2.5">
+          <div className="flex flex-wrap items-stretch gap-1 px-3 py-2.5">
             {categories.map((item) => (
               <button
                 key={item.id}

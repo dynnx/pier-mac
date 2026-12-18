@@ -8,6 +8,7 @@ const pillClass =
   "flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted backdrop-blur-md transition-colors hover:bg-canvas hover:text-ink";
 
 export function CustomizeBar({
+  plain = false,
   editMode,
   customization,
   onToggleEdit,
@@ -20,6 +21,8 @@ export function CustomizeBar({
   onToggleCwTop,
   onToggleAddonNames,
 }: {
+  /** Only the words, without the pencil. */
+  plain?: boolean;
   editMode: boolean;
   customization: HomeRowCustomization;
   onToggleEdit: () => void;
@@ -144,7 +147,7 @@ export function CustomizeBar({
             : "border-edge-soft/40 bg-canvas/80 text-ink-muted hover:bg-canvas hover:text-ink"
         }`}
       >
-        <PencilOutlineIcon size={12} />
+        {!plain && <PencilOutlineIcon size={12} />}
         {editMode ? t("Done editing") : t("Customize home")}
       </button>
     </div>

@@ -21,13 +21,38 @@ import {
   type GutendexBook,
 } from "./gutendex";
 import {
+  isOwnServerSource,
   listEBookSources,
   subscribeEBookSources,
   type EBookHtmlSourceConfig,
   type EBookSource,
 } from "./sources";
 import gutenbergLogo from "@/assets/gutenberg.png";
-import { safeFetch, safeFetchBytes } from "@/lib/safe-fetch";
+import {
+  FMHY_CAPABILITIES,
+  ebookozPopular,
+  fmhyDetailFor,
+  fmhyEpubFor,
+  fmhySearchFor,
+  isFmhyKind,
+  manybooksSearch,
+  type FmhyKind,
+} from "./fmhy-sources";
+import {
+  ARCHIVE_PAGE,
+  OL_PAGE,
+  UNGLUE_PAGE,
+  archiveDetail,
+  archiveEpub,
+  archiveSearch,
+  openLibrarySearch,
+  unglueEpub,
+  unglueKnown,
+  unglueSearch,
+  type OpenBook,
+} from "./open-catalogs";
+import { safeFetchBytes } from "@/lib/safe-fetch";
+import { bookFetch } from "./book-fetch";
 import {
   cachedEBookTranslation,
   shouldAutomaticallyTranslateEBookChapter,
@@ -36,6 +61,8 @@ import {
 import { ebookChapterCacheGet, ebookChapterCachePut, ebookHasCachedTranslations } from "./cache";
 import { PluginWorker } from "@/lib/manga/plugins/worker-host";
 import type { InstalledPlugin } from "@/lib/manga/plugins/types";
+import { harborEbookSource } from "./harbor-ebook";
+import { LNREADER_CALL_MS, LNREADER_HTTP_POLICY, lnreaderSource } from "./lnreader";
 import {
   ebookLocationResolver,
   ebookLegacyNavigation,
@@ -43,9 +70,12 @@ import {
   type EBookChapterLocationSource,
 } from "./chapter-locations";
 import { migrateEBookChapterLocations, savedEBookChapters } from "./reader-state";
-import { pdfBookInfo, pdfPageContent, pdfPageCount } from "./pdf";
+import { pdfBookInfo, pdfPageContent, pdfPageCount, registerPdfDownload } from "./pdf";
+import { fileKind, serverShelf, type ServerBook, type ServerBookFile } from "./own-server-books";
+import { ownServer } from "@/lib/own-servers/store";
 import { applyLocalEBookDetails } from "./local-details";
-import { createAsyncIndexCache, withSearchDeadline } from "./search-performance";
+import { createAsyncIndexCache, inSearchOrder, withSearchDeadline } from "./search-performance";
+import { filterEBookMatches } from "./search-rank";
 
 export type EBookChapter = {
   id: string;
@@ -63,6 +93,8 @@ export type EBookChapter = {
 export type EBookChapterContent = {
   text?: string;
   images?: string[];
+  /** Sent when the pictures are downloaded. */
+  imageHeaders?: Record<string, string>;
   pdf?: {
     text: string;
     textLayer?: string;
@@ -78,6 +110,8 @@ type Provider = {
   id: string;
   name: string;
   iconUrl?: string;
+  /** Does a lot of work in the page, so searches start it after the open catalogues. */
+  heavy?: boolean;
   popular(offset: number, tagId?: string): Promise<EBook[]>;
   search(query: string, offset: number, tagId?: string, signal?: AbortSignal): Promise<EBook[]>;
   enrich?(items: EBook[]): Promise<EBook[]>;
@@ -283,7 +317,16 @@ function pluginContent(value: unknown): EBookChapterContent {
     .map(url)
     .filter((image): image is string => !!image)
     .slice(0, 2_000);
-  return { text: body ? cleanSourceText(body) : undefined, images };
+  const imageHeaders = Object.fromEntries(
+    Object.entries(record(item.imageHeaders)).flatMap(([name, held]): [string, string][] =>
+      typeof held === "string" && !/^x-harbor/i.test(name) ? [[name, held]] : [],
+    ),
+  );
+  return {
+    text: body ? cleanSourceText(body) : undefined,
+    images,
+    ...(images.length && Object.keys(imageHeaders).length && { imageHeaders }),
+  };
 }
 
 function cleanSourceText(value: string): string {
@@ -493,6 +536,279 @@ function gutendexProvider(source: EBookSource, background = false): Provider {
   return provider;
 }
 
+/** Internet Archive, Open Library and Unglue.it: open catalogues whose books are read from a downloaded EPUB. */
+function openCatalogProvider(source: EBookSource): Provider {
+  const provider = { id: source.id, name: source.name } as Provider;
+  const kind = source.kind;
+  const summary = (book: OpenBook): EBook => ({
+    id: routeId(provider.id, book.id),
+    source: "source",
+    providerId: provider.id,
+    sourceItemId: book.id,
+    providerName: provider.name,
+    title: book.title,
+    authors: book.authors,
+    description: book.description,
+    genres: book.subjects,
+    cover: book.cover,
+  });
+  const epubs = new Map<string, Promise<EpubBook>>();
+  const pageSize =
+    kind === "unglue" ? UNGLUE_PAGE : kind === "openlibrary" ? OL_PAGE : ARCHIVE_PAGE;
+  void pageSize;
+  const load = (id: string) => {
+    let pending = epubs.get(id);
+    if (!pending) {
+      pending = (async () => {
+        if (kind === "unglue") return parseEpub(await unglueEpub(id));
+        return parseEpub((await archiveEpub(id.split(","))).buffer);
+      })();
+      epubs.set(id, pending);
+      void pending.catch(() => {
+        if (epubs.get(id) === pending) epubs.delete(id);
+      });
+      if (epubs.size > LOCAL_EPUB_CACHE_LIMIT) {
+        const oldest = epubs.keys().next().value;
+        if (oldest !== undefined) epubs.delete(oldest);
+      }
+    }
+    return pending;
+  };
+  const find = (query: string, offset: number, signal?: AbortSignal) =>
+    kind === "unglue"
+      ? unglueSearch(query, offset, signal)
+      : kind === "openlibrary"
+        ? openLibrarySearch(query, offset, signal)
+        : archiveSearch(query, offset, signal);
+  provider.popular = async (offset) => (await find("", offset)).map(summary);
+  provider.search = async (query, offset, _tagId, signal) =>
+    (await find(query, offset, signal)).map(summary);
+  provider.detail = async (id) => {
+    const known =
+      kind === "unglue" ? unglueKnown(id) : kind === "archive" ? await archiveDetail(id) : null;
+    if (known) return summary(known);
+    return {
+      id: routeId(provider.id, id),
+      source: "source",
+      providerId: provider.id,
+      sourceItemId: id,
+      providerName: provider.name,
+      title: id,
+      authors: [],
+      description: "",
+      genres: [],
+    };
+  };
+  provider.chapters = async (id) => {
+    const epub = await load(id);
+    return epub.chapters.map((chapter, index) => ({
+      id: JSON.stringify([id, chapter.path]),
+      title: chapter.title,
+      position: index,
+    }));
+  };
+  provider.content = async (id) => {
+    const [bookId, chapter] = JSON.parse(id) as [string, string];
+    const content = readEpubChapterContent(await load(bookId), chapter);
+    return { text: cleanSourceText(content.text), images: content.images };
+  };
+  provider.chapterLocations = async (id, chapters) =>
+    epubChapterLocationSources(chapters, new Map([[id, await load(id)]]));
+  return provider;
+}
+
+/** FMHY free-book sites (Z-Library, BookSee, …): each scrapes its own site and reads a downloaded EPUB. */
+function fmhyProvider(source: EBookSource & { kind: FmhyKind }): Provider {
+  const provider = { id: source.id, name: source.name, heavy: true } as Provider;
+  const kind = source.kind;
+  const summary = (book: OpenBook): EBook => ({
+    id: routeId(provider.id, book.id),
+    source: "source",
+    providerId: provider.id,
+    sourceItemId: book.id,
+    providerName: provider.name,
+    title: book.title,
+    authors: book.authors,
+    description: book.description,
+    genres: book.subjects,
+    cover: book.cover,
+  });
+  const epubs = new Map<string, Promise<EpubBook>>();
+  const load = (id: string) => {
+    let pending = epubs.get(id);
+    if (!pending) {
+      pending = fmhyEpubFor(kind, id).then((buffer) => parseEpub(buffer));
+      epubs.set(id, pending);
+      void pending.catch(() => {
+        if (epubs.get(id) === pending) epubs.delete(id);
+      });
+      if (epubs.size > LOCAL_EPUB_CACHE_LIMIT) {
+        const oldest = epubs.keys().next().value;
+        if (oldest !== undefined) epubs.delete(oldest);
+      }
+    }
+    return pending;
+  };
+  const searchFn = fmhySearchFor(kind);
+  provider.popular = async (offset: number, _tagId?: string, signal?: AbortSignal) => {
+    if (FMHY_CAPABILITIES[kind].browse) {
+      const items =
+        kind === "ebookoz"
+          ? await ebookozPopular(offset, signal)
+          : await manybooksSearch("", offset, signal);
+      return items.map(summary);
+    }
+    return [];
+  };
+  provider.search = async (query, offset, _tagId, signal) =>
+    searchFn ? (await searchFn(query, offset, signal)).map(summary) : [];
+  const detailFn = fmhyDetailFor(kind);
+  provider.detail = async (id: string, signal?: AbortSignal) => {
+    if (detailFn) {
+      const known = await detailFn(id, signal).catch(() => null);
+      if (known) return summary(known);
+    }
+    return {
+      id: routeId(provider.id, id),
+      source: "source",
+      providerId: provider.id,
+      sourceItemId: id,
+      providerName: provider.name,
+      title: id,
+      authors: [],
+      description: "",
+      genres: [],
+    };
+  };
+  provider.chapters = async (id) => {
+    const epub = await load(id);
+    return epub.chapters.map((chapter, index) => ({
+      id: JSON.stringify([id, chapter.path]),
+      title: chapter.title,
+      position: index,
+    }));
+  };
+  provider.content = async (id) => {
+    const [bookId, chapter] = JSON.parse(id) as [string, string];
+    const content = readEpubChapterContent(await load(bookId), chapter);
+    return { text: cleanSourceText(content.text), images: content.images };
+  };
+  provider.chapterLocations = async (id, chapters) =>
+    epubChapterLocationSources(chapters, new Map([[id, await load(id)]]));
+  return provider;
+}
+
+const serverEpubs = new Map<string, Promise<EpubBook>>();
+const SERVER_DOWNLOADS = 3;
+
+/** Komga, Kavita or an OPDS feed: books come from the person's own server and are read here. */
+function ownServerProvider(source: EBookSource): Provider | null {
+  const server = ownServer(source.id);
+  const shelf = server && serverShelf(server);
+  if (!shelf) return null;
+  const provider = { id: source.id, name: source.name } as Provider;
+  const summary = (book: ServerBook): EBook => ({
+    id: routeId(provider.id, book.id),
+    source: "source",
+    providerId: provider.id,
+    sourceItemId: book.id,
+    providerName: provider.name,
+    title: book.title,
+    authors: book.authors,
+    description: book.description,
+    genres: book.subjects,
+    cover: book.cover,
+    year: book.year,
+  });
+  const epub = (fileId: string) => {
+    const key = `${source.id}\n${fileId}`;
+    let pending = serverEpubs.get(key);
+    if (!pending) {
+      pending = shelf
+        .download(fileId)
+        .then((bytes) => parseEpub(new Uint8Array(bytes).buffer as ArrayBuffer));
+      void pending.catch(() => {
+        if (serverEpubs.get(key) === pending) serverEpubs.delete(key);
+      });
+    }
+    serverEpubs.delete(key);
+    serverEpubs.set(key, pending);
+    while (serverEpubs.size > LOCAL_EPUB_CACHE_LIMIT)
+      serverEpubs.delete(serverEpubs.keys().next().value!);
+    return pending;
+  };
+  const pdf = (fileId: string) => {
+    const path = `own-server:${source.id}:${fileId}`;
+    registerPdfDownload(path, () => shelf.download(fileId));
+    return path;
+  };
+  const fileChapters = async (file: ServerBookFile, several: boolean): Promise<EBookChapter[]> => {
+    const volume = several ? file.volume : undefined;
+    if (file.kind === "pdf") {
+      const pages = await pdfPageCount(pdf(file.id));
+      return Array.from({ length: pages }, (_, index) => ({
+        id: JSON.stringify([file.id, `pdf:${index + 1}`]),
+        title: `Page ${index + 1}`,
+        volume,
+      }));
+    }
+    const book = await epub(file.id);
+    return book.chapters.map((chapter) => ({
+      id: JSON.stringify([file.id, chapter.path]),
+      title: chapter.title,
+      volume,
+      volumeTitle: several ? book.title : undefined,
+    }));
+  };
+  provider.popular = async (offset) => (await shelf.list(offset)).map(summary);
+  provider.search = async (query, offset) =>
+    (await shelf.list(offset, query.trim() || undefined)).map(summary);
+  provider.detail = async (id) => {
+    const book = await shelf.detail(id);
+    return book ? summary(book) : null;
+  };
+  provider.chapters = async (id) => {
+    const files = await shelf.files(id);
+    const parts: EBookChapter[][] = files.map(() => []);
+    let next = 0;
+    let failure: unknown;
+    await Promise.all(
+      Array.from({ length: Math.min(SERVER_DOWNLOADS, files.length) }, async () => {
+        while (next < files.length) {
+          const index = next++;
+          try {
+            parts[index] = await fileChapters(files[index], files.length > 1);
+          } catch (error) {
+            // One broken volume must not hide the others beside it.
+            failure = error;
+          }
+        }
+      }),
+    );
+    const chapters = parts.flat().map((chapter, position) => ({ ...chapter, position }));
+    if (!chapters.length && failure) throw failure;
+    return chapters;
+  };
+  provider.content = async (id) => {
+    const [fileId, chapter] = JSON.parse(id) as [string, string];
+    if (fileKind(fileId) === "pdf") {
+      const data = await pdfPageContent(pdf(fileId), Number(chapter.replace(/^pdf:/, "")));
+      return {
+        images: [data.image],
+        pdf: {
+          text: data.text,
+          textLayer: data.textLayer,
+          width: data.width,
+          height: data.height,
+        },
+      };
+    }
+    const content = readEpubChapterContent(await epub(fileId), chapter);
+    return { text: cleanSourceText(content.text), images: content.images };
+  };
+  return provider;
+}
+
 function localProvider(source: EBookSource): Provider {
   const provider = { id: source.id, name: source.name, iconUrl: source.iconUrl } as Provider;
   const find = async (id: string) =>
@@ -688,9 +1004,19 @@ async function epubChapterLocationSources(
 function pluginProvider(plugin: InstalledPlugin, background = false): Provider {
   const id = `plugin:${plugin.id}`;
   const workerKey = `${background ? "background:" : ""}${id}`;
+  const lnreader = plugin.format === "lnreader";
   let worker = workers.get(workerKey);
   if (!worker) {
-    worker = new PluginWorker(plugin, { httpPolicy: { background } });
+    worker = new PluginWorker(
+      plugin,
+      lnreader
+        ? {
+            source: () => lnreaderSource(plugin),
+            httpPolicy: { ...LNREADER_HTTP_POLICY, background },
+          }
+        : // "background" here means: never open a window to get past a site's check.
+          { source: () => harborEbookSource(plugin), httpPolicy: { background: true } },
+    );
     workers.set(workerKey, worker);
   }
   const call = (method: string, args: unknown[], timeout = 25_000, signal?: AbortSignal) =>
@@ -723,9 +1049,10 @@ function pluginProvider(plugin: InstalledPlugin, background = false): Provider {
     call("search", [query, offset, await supportedTag(tagId)], 25_000, signal).then((items) =>
       pluginList(provider, items),
     );
+  const bookMs = lnreader ? LNREADER_CALL_MS : undefined;
   provider.detail = (itemId) =>
-    call("detail", [itemId]).then((item) => pluginEBook(provider, item));
-  provider.chapters = (itemId) => call("chapters", [itemId]).then(pluginChapters);
+    call("detail", [itemId], bookMs).then((item) => pluginEBook(provider, item));
+  provider.chapters = (itemId) => call("chapters", [itemId], bookMs).then(pluginChapters);
   provider.content = async (chapterId) => {
     try {
       return pluginContent(await call("content", [chapterId], 30_000));
@@ -767,7 +1094,7 @@ function htmlProvider(
     const init = config.headers || signal ? { headers: config.headers, signal } : undefined;
     const response = background
       ? await safeFetchBytes(target(path), init, 20_000, 8 * 1024 * 1024)
-      : await safeFetch(target(path), init);
+      : await bookFetch(target(path), init);
     if (!response.ok) throw new Error(`${source.name} HTTP ${response.status}`);
     return new DOMParser().parseFromString(await response.text(), "text/html");
   };
@@ -879,6 +1206,19 @@ async function providers(background = false): Promise<Provider[]> {
     ...listEBookSources()
       .filter((source) => source.kind === "gutendex")
       .map((source) => gutendexProvider(source, background)),
+    ...listEBookSources()
+      .filter(
+        (source) =>
+          source.kind === "archive" || source.kind === "openlibrary" || source.kind === "unglue",
+      )
+      .map(openCatalogProvider),
+    ...listEBookSources()
+      .filter((source): source is EBookSource & { kind: FmhyKind } => isFmhyKind(source.kind))
+      .map(fmhyProvider),
+    ...listEBookSources()
+      .filter((source) => isOwnServerSource(source.kind))
+      .map(ownServerProvider)
+      .filter((provider): provider is Provider => !!provider),
     ...installedEBookPlugins()
       .filter((plugin) => plugin.enabled)
       .map((plugin) => pluginProvider(plugin, background)),
@@ -903,10 +1243,32 @@ export type EBookPage = {
   cursor: EBookCursor;
   hasMore: boolean;
 };
+/** What one source answered for a search: how many matching books, or why it failed. */
+export type EBookSourceReport = {
+  providerId: string;
+  name: string;
+  /** Matching books after unrelated answers were dropped. */
+  count: number;
+  /** Answers the source sent before filtering. */
+  raw: number;
+  error?: string;
+};
 export type EBookLoadEvents = {
   onSource?: (items: EBook[]) => void;
   onMetadata?: (items: EBook[]) => void;
+  onReport?: (report: EBookSourceReport) => void;
 };
+
+function searchErrorText(error: unknown): string {
+  if (error instanceof DOMException && error.name === "AbortError")
+    return "Took too long to answer.";
+  // The native fetch reports connection trouble as plain text with a full address in it.
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  if (/timeout|timed out/i.test(message)) return "Took too long to answer.";
+  if (!message || /^send:|error sending request|failed to fetch|load failed/i.test(message))
+    return "Could not be reached.";
+  return message;
+}
 
 async function sourceDetail(route: string, background = false): Promise<EBook | null> {
   const key = `${background ? "background:" : ""}${route}`;
@@ -988,6 +1350,8 @@ export async function loadSourceEBookCatalogPage(
 // Network search must not keep the grid waiting indefinitely for a slow API.
 // Local scans are shared instead of timeboxed so the first index can finish.
 const REMOTE_SEARCH_TIMEOUT_MS = 9_000;
+const isHeavy = (provider: Provider) => provider.heavy === true;
+const isRemote = (provider: Provider) => !provider.id.startsWith("local:");
 function timedProviderSearch(
   provider: Provider,
   query: string,
@@ -1010,8 +1374,11 @@ export async function searchSourceEBookCatalog(
 ): Promise<EBook[]> {
   const list = selectedProviders(await providers(options.background), providerId);
   const pages = await Promise.all(
-    list.map(async (provider) => {
-      const items = await timedProviderSearch(provider, query, 0).catch(() => []);
+    inSearchOrder(list, isHeavy, isRemote, async (provider) => {
+      const items = filterEBookMatches(
+        query,
+        await timedProviderSearch(provider, query, 0).catch(() => []),
+      );
       // Catalog/award lookups may need a local EPUB's cover; only the
       // interactive search page defers that work until after displaying titles.
       return provider.enrich ? provider.enrich(items).catch(() => items) : items;
@@ -1031,13 +1398,27 @@ export async function loadSourceEBookPage(
   const available = await providers(options.background);
   const list = selectedProviders(available, providerId);
   const pages = await Promise.all(
-    list.map(async (provider) => {
+    inSearchOrder(list, isHeavy, isRemote, async (provider) => {
       const offset = cursor[provider.id] ?? 0;
-      const items = await (
+      let error: string | undefined;
+      const answered = await (
         query
           ? timedProviderSearch(provider, query, offset, tagId, options.signal)
           : provider.popular(offset, tagId)
-      ).catch(() => []);
+      ).catch((reason: unknown) => {
+        error = searchErrorText(reason);
+        return [] as EBook[];
+      });
+      // Catalogues answer loosely (any shared word); unrelated books never reach the grid.
+      const items = query ? filterEBookMatches(query, answered) : answered;
+      if (query && !options.signal?.aborted)
+        events?.onReport?.({
+          providerId: provider.id,
+          name: provider.name,
+          count: items.length,
+          raw: answered.length,
+          error,
+        });
       events?.onSource?.(mergeEBookMetadata(items, []));
       const enriched = query
         ? provider.enrich
@@ -1049,7 +1430,7 @@ export async function loadSourceEBookPage(
         : provider.enrich
           ? Promise.resolve(items)
           : withMetadata(items, events?.onMetadata);
-      return { provider, offset, items, enriched };
+      return { provider, offset, items, answered: answered.length, enriched };
     }),
   );
   const sourceItems = dedupeEBooks(pages.flatMap((page) => page.items)).map(applyLocalEBookDetails);
@@ -1131,10 +1512,11 @@ export async function loadSourceEBookPage(
         .filter((candidate) => selectedEntries.some((item) => eBooksMatch(item, candidate)));
       return dedupeEBooks([...selectedEntries, ...matchingCompanions]).map(applyLocalEBookDetails);
     }),
+    // Paging follows what each source sent, not what survived the relevance filter.
     cursor: Object.fromEntries(
-      pages.map(({ provider, offset, items }) => [provider.id, offset + items.length]),
+      pages.map(({ provider, offset, answered }) => [provider.id, offset + answered]),
     ),
-    hasMore: pages.some((page) => page.items.length > 0),
+    hasMore: pages.some((page) => page.answered > 0),
   };
 }
 

@@ -47,7 +47,7 @@ pub fn install_features() -> InstallFeatures {
         plugins: cfg!(feature = "plugins") && on("plugins"),
         games: cfg!(feature = "games") && on("games"),
         music: cfg!(feature = "music") && on("music"),
-        ebook: on("ebook"),
+        ebook: cfg!(feature = "ebook") && on("ebook"),
         manga: on("manga"),
     }
 }

@@ -107,6 +107,8 @@ export function railFixture(source, active = true) {
       "@/components/feed-shelf": { FeedShelf: "FeedShelf" },
       "@/components/lazy-mount": { LazyMount: "LazyMount" },
       "@/components/row": { ScrollRootContext: {}, resolveRowScrollRoot: (root) => root },
+      "@/chrome/studio/use-studio": { useIsStudio: () => false },
+      "./studio-shelf": { StudioMetaCard: "StudioMetaCard", StudioShelf: "StudioShelf" },
       "@/lib/i18n": { useT: () => (text) => text },
       "@/lib/view": {
         useView: () => ({ openGrid: () => {} }),

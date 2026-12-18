@@ -4,6 +4,7 @@ import { useSettings } from "@/lib/settings";
 import { emitTogetherInvite, type ParsedInvite } from "@/lib/together/invite";
 import { useTogether } from "@/lib/together/provider";
 import { relayHost } from "@/lib/together/room-entry";
+import { showCode } from "@/lib/together/simple/code";
 import { pushBpBack } from "../bp-back";
 import { BpConfirm } from "../bp-confirm";
 import { useBpT } from "../bp-i18n";
@@ -68,7 +69,9 @@ export function BpTogether() {
   }, [canStepBack, back]);
 
   const onInvite = (invite: ParsedInvite) => {
-    if (invite.relayUrl === settings.togetherRelayUrl) emitTogetherInvite(invite);
+    // A simple room has no relay, so there is no server to agree to.
+    if (!invite.relayUrl || invite.relayUrl === settings.togetherRelayUrl)
+      emitTogetherInvite(invite);
     else setAsked(invite);
   };
 
@@ -88,7 +91,7 @@ export function BpTogether() {
         root &&
         createPortal(
           <BpConfirm
-            title={t("Join room {code}?", { code: asked.roomCode })}
+            title={t("Join room {code}?", { code: showCode(asked.roomCode) })}
             body={t(
               "It runs on the relay at {host}. Joining saves that relay as yours. Only join rooms from people you know.",
               { host: relayHost(asked.relayUrl) },

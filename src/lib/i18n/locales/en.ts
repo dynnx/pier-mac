@@ -1,4 +1,7 @@
+import foreignAddons from "./en/foreign-addons";
+import readerPlugins from "./en/reader-plugins";
 import readerTools from "./en/reader-tools";
+import videoSites from "./en/video-sites";
 import ebookPdf from "./en/ebook-pdf";
 import playOrders from "./en/play-orders";
 import gameRomLibrary from "./en/game-rom-library";
@@ -118,7 +121,7 @@ const en: Record<string, string> = {
   "sports.boxing.draws": "Draws",
   "sports.boxing.knockouts": "KOs",
   "sports.boxing.tba": "Fighter to be announced",
-  Translations: "Translations",
+  "Translations": "Translations",
   "Translating…": "Translating…",
   "Showing {lang}": "Showing {lang}",
   "Waiting for {name}…": "Waiting for {name}…",
@@ -153,7 +156,7 @@ const en: Record<string, string> = {
   ...gameEve,
   ...warhammerUniverse,
   ...gameWow,
-  Soccer: "Football",
+  "Soccer": "Football",
   "Build identity. Useful when filing a bug report.":
     "Build identity. Useful when filing a bug report.",
   ...contextActionsFallback,
@@ -170,6 +173,7 @@ const en: Record<string, string> = {
   "nav.manga": "Manga",
   "nav.ebook": "eBook",
   "nav.subling": "Subling",
+  "nav.videoSites": "Video sites",
   "nav.live": "Live TV",
   "nav.sports": "Sports",
   "nav.playlists": "Playlists",
@@ -212,6 +216,8 @@ const en: Record<string, string> = {
   "chrome.lockedShort": "{label} · locked",
   "chrome.harborHome": "Harbor home",
   "chrome.sectionLibrary": "Library",
+  "chrome.sectionWatch": "Watch",
+  "chrome.sectionExplore": "Explore",
 
   "profile.whoWatching": "Who's watching",
   "profile.editThis": "Edit this profile",
@@ -246,26 +252,26 @@ const en: Record<string, string> = {
   "Episode Not Found": "Episode Not Found",
   "Episode information is not available": "Episode information is not available.",
   "Unable to connect": "Unable to connect",
-  Stills: "Stills",
+  "Stills": "Stills",
   "Guest Stars": "Guest Stars",
   "Guest Stars · {n}": "Guest Stars · {n}",
-  Overview: "Overview",
+  "Overview": "Overview",
   "Go Back": "Go Back",
-  Retry: "Retry",
+  "Retry": "Retry",
   "Loading episode details...": "Loading episode details...",
   "View Series": "View Series",
   "Play Episode": "Play Episode",
-  min: "min",
+  "min": "min",
   "Episode {n}": "Episode {n}",
   "{n} min": "{n} min",
   "Unable to load series information": "Unable to load series information",
   "An unexpected error occurred": "An unexpected error occurred",
   "TMDB Rating": "TMDB Rating",
-  Votes: "Votes",
+  "Votes": "Votes",
   "Air Date": "Air Date",
-  Runtime: "Runtime",
+  "Runtime": "Runtime",
 
-  My: "My",
+  "My": "My",
   "Reveal comments": "Reveal comments",
   "Comments are hidden": "Comments are hidden",
   "You haven't commented yet": "You haven't commented yet",
@@ -305,9 +311,9 @@ const en: Record<string, string> = {
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Blurs the hero image and stills on the episode detail page until you click reveal.",
 
-  Likes: "Likes",
-  Newest: "Newest",
-  Oldest: "Oldest",
+  "Likes": "Likes",
+  "Newest": "Newest",
+  "Oldest": "Oldest",
   "Contains spoiler": "Contains spoiler",
   "Write a comment...": "Write a comment...",
   "Comments may take a moment to appear on Trakt": "Comments may take a moment to appear on Trakt",
@@ -323,7 +329,7 @@ const en: Record<string, string> = {
   "sports.customize.clearAll": "Clear all",
   "sports.customize.cancel": "Cancel",
   "sports.customize.save": "Save",
-  Upcoming: "Upcoming",
+  "Upcoming": "Upcoming",
 
   "Add Custom Source": "Add Custom Source",
   "Provide a JSON link or paste it directly.": "Provide a JSON link or paste it directly.",
@@ -346,7 +352,7 @@ const en: Record<string, string> = {
     "This section relies on TMDB discovery features.",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "Please add your TMDB API key in the Library & Metadata settings to view this folder.",
-  OK: "OK",
+  "OK": "OK",
   "Loading...": "Loading...",
 
   "Top People": "Top People",
@@ -358,13 +364,13 @@ const en: Record<string, string> = {
   "settings.harborCursor.scale": "Cursor size",
   "Use Harbor's anchor as your mouse pointer.": "Use Harbor's anchor as your mouse pointer.",
   "Adjust the size of Harbor's mouse pointer.": "Adjust the size of Harbor's mouse pointer.",
-  Trending: "Trending",
+  "Trending": "Trending",
   "Top on TMDB": "Top on TMDB",
   "Top on IMDb": "Top on IMDb",
-  Consensus: "Consensus",
-  Harbor: "Harbor",
-  TMDB: "TMDB",
-  IMDb: "IMDb",
+  "Consensus": "Consensus",
+  "Harbor": "Harbor",
+  "TMDB": "TMDB",
+  "IMDb": "IMDb",
   "Our all-time ranking of a body of work, fully explained.":
     "Our all-time ranking of a body of work, fully explained.",
   "Who is breaking out this week. Live, with weekly movement.":
@@ -375,16 +381,16 @@ const en: Record<string, string> = {
   "A blend of the sources above by percentile. Degrades gracefully when one is missing.":
     "A blend of the sources above by percentile. Degrades gracefully when one is missing.",
 
-  Actors: "Actors",
-  Directors: "Directors",
-  Producers: "Producers",
-  Writers: "Writers",
-  Actor: "Actor",
-  Director: "Director",
-  Producer: "Producer",
-  Writer: "Writer",
-  Department: "Department",
-  Country: "Country",
+  "Actors": "Actors",
+  "Directors": "Directors",
+  "Producers": "Producers",
+  "Writers": "Writers",
+  "Actor": "Actor",
+  "Director": "Director",
+  "Producer": "Producer",
+  "Writer": "Writer",
+  "Department": "Department",
+  "Country": "Country",
   "All countries": "All countries",
   "Birthplace, not nationality": "Birthplace, not nationality",
   "Filter by name or title": "Filter by name or title",
@@ -405,7 +411,7 @@ const en: Record<string, string> = {
   "Open {title}": "Open {title}",
   "Award winner": "Award winner",
   "{v} avg": "{v} avg",
-  SCORE: "SCORE",
+  "SCORE": "SCORE",
   "{avg} avg · {n} rated": "{avg} avg · {n} rated",
   "{wins} wins": "{wins} wins",
   "{noms} noms": "{noms} noms",
@@ -417,7 +423,7 @@ const en: Record<string, string> = {
   "Not enough rated work yet": "Not enough rated work yet",
   "Blended from": "Blended from",
 
-  NEW: "NEW",
+  "NEW": "NEW",
   "New this week": "New this week",
   "Up {n} this week": "Up {n} this week",
   "Down {n} this week": "Down {n} this week",
@@ -511,7 +517,60 @@ const en: Record<string, string> = {
   ...playOrders,
   ...ebookPdf,
   ...readerTools,
+  ...videoSites,
+  ...foreignAddons,
+  ...readerPlugins,
+  ...ownServers,
+  ...googleTvStudio,
+  ...bpSettingsLook,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default en;
 import videoCast from "./en/video-cast";
+import ownServers from "./en/own-servers";
+import menuPosition from "./en/menu-position";
+import studioShell from "./en/studio-shell";
+import studioMenu from "./en/studio-menu";
+import studioHome from "./en/studio-home";
+import studioDetail from "./en/studio-detail";
+import studioLibrary from "./en/studio-library";
+import studioDiscover from "./en/studio-discover";
+import studioMusic from "./en/studio-music";
+import appleMusic from "./en/apple-music";
+import studioLivetv from "./en/studio-livetv";
+import studioPlayer from "./en/studio-player";
+import studioReader from "./en/studio-reader";
+import studioNotify from "./en/studio-notify";
+import studioDownloads from "./en/studio-downloads";
+import studioAssistant from "./en/studio-assistant";
+import studioPlugins from "./en/studio-plugins";
+import addonsPage from "./en/addons-page";
+import studioSettings from "./en/studio-settings";
+import studioHarborExtras from "./en/studio-harbor-extras";
+import studioGames from "./en/studio-games";
+import googleTvStudio from "./en/google-tv-studio";
+import bpSettingsLook from "./en/bp-settings-look";
+import googleTvAddons from "./en/google-tv-addons";
+import togetherSimple from "./en/together-simple";

@@ -44,6 +44,8 @@ const chrome: Record<string, string> = {
   "chrome.lockedShort": "{label} · заблокировано",
   "chrome.harborHome": "Главная Harbor",
   "chrome.sectionLibrary": "Библиотека",
+  "chrome.sectionWatch": "Смотреть",
+  "chrome.sectionExplore": "Исследовать",
   "profile.whoWatching": "Кто смотрит",
   "profile.editThis": "Изменить этот профиль",
   "profile.new": "Новый профиль",

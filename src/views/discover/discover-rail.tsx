@@ -7,6 +7,8 @@ import { resolveRowScrollRoot, ScrollRootContext } from "@/components/row";
 import { useT } from "@/lib/i18n";
 import { useViewActions } from "@/lib/view";
 import { observeWithin } from "@/lib/visibility";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioMetaCard, StudioShelf } from "./studio-shelf";
 
 // Memoized, and it takes only its own items rather than the whole deduped map. With the map, one
 // rail finishing its load gave every rail a new prop and re-rendered all of them.
@@ -29,6 +31,7 @@ export const Rail = memo(function Rail({
 }) {
   const { openGrid } = useViewActions();
   const t = useT();
+  const studio = useIsStudio();
   const root = useContext(ScrollRootContext);
   const element = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -61,6 +64,36 @@ export const Rail = memo(function Rail({
     title: titleOverride === undefined ? t(def.shelf.title) : titleOverride,
     kicker: def.shelf.kicker ? t(def.shelf.kicker) : def.shelf.kicker,
   };
+  const viewAll = () =>
+    openGrid({
+      title: shelf.title,
+      fetcher: (page) => def.fetch(page),
+      initial: items ?? undefined,
+    });
+  if (studio) {
+    return (
+      <div
+        ref={element}
+        data-scroll-anchor={`discover:${railId}`}
+        className={items?.length === 0 ? "hidden" : undefined}
+        onFocusCapture={() => setNear(true)}
+      >
+        <LazyMount minHeight={340}>
+          <StudioShelf
+            title={shelf.title}
+            caption={shelf.kicker}
+            loading={items === null}
+            onEndReached={active && near && items !== null ? () => loadMore(railId) : undefined}
+            onViewAll={viewAll}
+          >
+            {(items ?? []).map((m) => (
+              <StudioMetaCard key={m.id} meta={m} />
+            ))}
+          </StudioShelf>
+        </LazyMount>
+      </div>
+    );
+  }
   return (
     <div
       ref={element}

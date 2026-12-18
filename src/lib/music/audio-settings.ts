@@ -172,7 +172,9 @@ export function useMusicAudioSettings() {
 }
 
 export function musicVolumeCeiling(connectorId?: string | null): number {
-  return connectorId === "spotify" ? 1 : snapshot.settings.volumeLimit;
+  return connectorId === "spotify" || connectorId === "applemusic"
+    ? 1
+    : snapshot.settings.volumeLimit;
 }
 export function clampMusicVolume(value: number, connectorId?: string | null): number {
   return Number.isFinite(value)

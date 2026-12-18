@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { harborServer } from "@/lib/server/info";
+import { noteStream } from "@/lib/server/streams";
 import type { RegisterArgs, RegisterResult } from "@/lib/generated/stream-proxy-ipc";
 
 export type ProxyResult = {
@@ -18,6 +20,15 @@ export async function registerStreamProxy(
     audioUrl?: string;
   },
 ): Promise<ProxyResult> {
+  if (harborServer()) {
+    // The server converts by itself when it has to, so there is nothing else left to try.
+    if (opts?.transcode) throw new Error("The server already converts what this browser can't play.");
+    noteStream(url, {
+      headers: headers ?? {},
+      ...(opts?.audioUrl ? { audio: { url: opts.audioUrl, headers: headers ?? {} } } : {}),
+    });
+    return { sessionId: "server", url };
+  }
   const args: RegisterArgs = { url, headers: headers ?? {} };
   if (opts?.transcode) {
     args.transcode = true;
@@ -38,6 +49,7 @@ export async function registerStreamProxy(
 }
 
 export async function unregisterStreamProxy(sessionId: string): Promise<void> {
+  if (harborServer()) return;
   await invoke("proxy_unregister", { sessionId });
 }
 

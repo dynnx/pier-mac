@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Meta } from "@/lib/cinemeta";
+import { LOGO_FILTER, useLogoTone } from "@/lib/logo-tone";
 import type { TmdbDetail } from "@/lib/providers/tmdb/tmdb-details";
 import { useProxiedImageSrc } from "@/lib/remote-image-proxy";
 import { useSettings } from "@/lib/settings";
@@ -13,6 +14,7 @@ import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { BpScoreChips } from "./bp-score-chips";
 import { useBpCardBadges } from "./use-bp-card-badges";
 import { buildBpFacts } from "./bp-logic";
+import { useBpStudio } from "./studio";
 
 export function bpFacts(meta: Meta, detail: TmdbDetail | null): string[] {
   return buildBpFacts(meta, detail);
@@ -40,6 +42,7 @@ export function BpSpotlight(_props: { phase?: BpPagePhase }) {
   // Netflix does neither: the title changes the instant you move and the
   // backdrop catches up behind it. The backdrop keeps its own settle in
   // bp-ambient, so scrubbing a row still does not fire a fetch per card.
+  const studio = useBpStudio();
   const meta = useBpFocusedMeta();
   const detail = useBpEnrich(meta);
   const { settings } = useSettings();
@@ -75,6 +78,7 @@ export function BpSpotlight(_props: { phase?: BpPagePhase }) {
   }, [meta, detail, facts, badges, heroLogo]);
 
   const { shown, on } = useBpCopyGate(subject, `card:${meta?.id ?? ""}`);
+  const tone = useLogoTone(studio && shown?.logo ? shown.logo : null);
 
   if (!shown) return <div data-bp-hero-box className={HERO_H} />;
 
@@ -86,7 +90,12 @@ export function BpSpotlight(_props: { phase?: BpPagePhase }) {
     <div
       key={shown.meta.id}
       data-bp-hero-box
-      className={`relative [animation:bp-hero-land_var(--bp-dur-slow)_var(--bp-ease)_both] motion-reduce:[animation:none] ${HERO_H}`}
+      // Studio leaves the movement to the copy gate's short rise.
+      className={`relative ${
+        studio
+          ? ""
+          : "[animation:bp-hero-land_var(--bp-dur-slow)_var(--bp-ease)_both] motion-reduce:[animation:none]"
+      } ${HERO_H}`}
     >
       <div
         data-bp-xfade
@@ -121,6 +130,7 @@ export function BpSpotlight(_props: { phase?: BpPagePhase }) {
               // commit and the copy fade.
               decoding="async"
               data-bp-hero-logo
+              style={tone === "dark" || tone === "mixed" ? { filter: LOGO_FILTER[tone] } : undefined}
               className="max-h-[clamp(104px,16.2vh,188px)] w-auto max-w-[min(32vw,380px)] self-start object-contain drop-shadow-[0_5px_22px_rgba(0,0,0,0.7)]"
             />
             <h1 hidden data-bp-hero-title className={`${TITLE} ${COPY_W}`}>
@@ -135,7 +145,11 @@ export function BpSpotlight(_props: { phase?: BpPagePhase }) {
 
         <div
           data-bp-hero-meta
-          className="mt-[14px] flex flex-wrap items-center gap-x-[16px] gap-y-1 text-[clamp(15.5px,1.8vh,21px)] font-semibold tracking-[0.015em] text-ink-subtle"
+          className={`mt-[14px] flex flex-wrap items-center gap-x-[16px] gap-y-1 text-[clamp(15.5px,1.8vh,21px)] ${
+            studio
+              ? "font-medium text-ink-muted"
+              : "font-semibold tracking-[0.015em] text-ink-subtle"
+          }`}
         >
           {/* Not a hardcoded IMDb value. For a kitsu or mal meta,
               meta.imdbRating holds the anime score, and drawing that beside the

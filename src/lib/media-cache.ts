@@ -1,3 +1,4 @@
+import { sha256Hex } from "@/lib/digest";
 import { mediaCacheStore, type MediaCacheRecord, type MediaCacheStore } from "./media-cache-store";
 
 export const MEDIA_CACHE_DISK_BYTES = 512 * 1024 * 1024;
@@ -401,11 +402,7 @@ export async function mediaCacheKey(
   scope: readonly unknown[],
 ): Promise<string | null> {
   try {
-    const digest = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(JSON.stringify(scope)),
-    );
-    return `v1:${namespace}:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("")}`;
+    return `v1:${namespace}:${await sha256Hex(JSON.stringify(scope))}`;
   } catch {
     return null;
   }

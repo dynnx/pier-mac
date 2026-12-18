@@ -11,6 +11,12 @@ type LayoutDef = {
 
 const LAYOUTS: LayoutDef[] = [
   {
+    id: "studio",
+    name: "Studio",
+    blurb: "Harbor's new look: slim icon rail, wide pages.",
+    diagram: (a) => <Diagram active={a} kind="studio" />,
+  },
+  {
     id: "sidebar",
     name: "Sidebar",
     blurb: "Wide left bar with labels.",
@@ -129,7 +135,7 @@ export function Diagram({ active, kind }: { active: boolean; kind: ThemeLayout }
       </svg>
     );
   }
-  if (kind === "rail") {
+  if (kind === "rail" || kind === "studio") {
     return (
       <svg viewBox="0 0 80 60" className="h-full w-full">
         <rect x="3" y="3" width="11" height="54" rx="3" fill={accent} opacity="0.18" />

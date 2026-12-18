@@ -47,6 +47,8 @@ const chrome: Record<string, string> = {
   "chrome.lockedShort": "{label} · مقفل",
   "chrome.harborHome": "صفحة Harbor الرئيسية",
   "chrome.sectionLibrary": "المكتبة",
+  "chrome.sectionWatch": "مشاهدة",
+  "chrome.sectionExplore": "استكشاف",
 
   "profile.whoWatching": "من يشاهد",
   "profile.editThis": "تعديل هذا الملف الشخصي",

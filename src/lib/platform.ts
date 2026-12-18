@@ -1,4 +1,5 @@
 import { platform as nativePlatform } from "@tauri-apps/plugin-os";
+import { harborServer } from "@/lib/server/info";
 
 function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -122,7 +123,8 @@ export function isMobileWeb(): boolean {
   } catch {
     /* ignore */
   }
-  mobileWebCache = forcedOn || (isWeb() && isMobileDevice());
+  // The phone pages are a remote for a computer, and the server version has none: it plays here.
+  mobileWebCache = !harborServer() && (forcedOn || (isWeb() && isMobileDevice()));
   return mobileWebCache;
 }
 

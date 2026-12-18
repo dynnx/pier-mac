@@ -21,6 +21,7 @@ import {
 } from "@/lib/custom-sources";
 import { gatherCatalogAddons, createAddonCatalogFetcher } from "@/lib/addons";
 import { useT } from "@/lib/i18n";
+import "./harbor-extras/studio-extras.css";
 
 const PAGE_CAP = 40;
 
@@ -315,7 +316,7 @@ export function FolderHubView({
               <ArrowLeft size={18} strokeWidth={2.2} />
             </button>
           )}
-          <h1 className="line-clamp-1 font-display text-[32px] font-medium leading-none tracking-tight text-ink drop-shadow-sm">
+          <h1 className="studio-xt-display line-clamp-1 font-display text-[32px] font-medium leading-none tracking-tight text-ink drop-shadow-sm">
             {folder.title}
           </h1>
           <div className="flex-1" />

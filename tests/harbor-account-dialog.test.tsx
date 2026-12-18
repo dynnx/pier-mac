@@ -7,6 +7,7 @@ import * as ReactDOM from "react-dom";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 import * as icons from "lucide-react";
+import * as backIntercept from "../src/lib/back-intercept.ts";
 import * as geometry from "../src/lib/keyboard-navigation/geometry.ts";
 import * as backdropExpansion from "../src/lib/poster-backdrop-expansion.ts";
 
@@ -67,6 +68,7 @@ async function fixture(
     "lucide-react": icons,
     "@/views/settings/icons": icons,
     "../../../icons": icons,
+    "@/lib/back-intercept": backIntercept,
     "@/lib/keyboard-navigation/geometry": geometry,
     "@/lib/i18n": {
       useT: () => (key: string, values?: Record<string, unknown>) =>

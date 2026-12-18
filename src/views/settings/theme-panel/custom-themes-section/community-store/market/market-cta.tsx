@@ -45,7 +45,7 @@ export function MarketCta({
       <button
         type="button"
         onClick={onClick}
-        className="group flex min-h-[68px] w-full items-center gap-3 rounded-[10px] bg-surface pe-3 ps-4 text-start ring-1 ring-edge-soft transition-colors hover:bg-elevated"
+        className="group flex min-h-[68px] w-full items-center gap-3 rounded-[10px] bg-surface py-2.5 pe-3 ps-4 text-start ring-1 ring-edge-soft transition-colors hover:bg-elevated"
       >
         <IconFan icons={preview ?? []} />
         <span className="min-w-0 flex-1">

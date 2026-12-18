@@ -23,7 +23,35 @@ export type AutoDlSeries = {
   nextAirDate: number | null;
   imdbId: string | null;
   lastError: string | null;
+} & AutoDlRuleOptions;
+
+/** Rule settings from the Downloads rule editor; older saved entries read as the defaults. */
+export type AutoDlRuleOptions = {
+  profileId: string | null;
+  /** Another name releases use for the title, matched alongside the title itself. */
+  releaseName: string | null;
+  /** "new" grabs episodes that air after the rule was made, "all" every aired episode. */
+  episodes: "new" | "all";
+  /** A folder that overrides the download location for this rule. */
+  saveTo: string | null;
+  askFirst: boolean;
+  skipFiller: boolean;
+  replaceBetter: boolean;
 };
+
+export const DEFAULT_RULE_OPTIONS: AutoDlRuleOptions = {
+  profileId: null,
+  releaseName: null,
+  episodes: "new",
+  saveTo: null,
+  askFirst: false,
+  skipFiller: false,
+  replaceBetter: false,
+};
+
+function optionalText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
 
 const KEY = "harbor.auto-download.v1";
 
@@ -53,6 +81,13 @@ function normalize(e: Partial<AutoDlSeries> & { id: string }): AutoDlSeries {
     nextAirDate: typeof e.nextAirDate === "number" ? e.nextAirDate : null,
     imdbId: typeof e.imdbId === "string" ? e.imdbId : null,
     lastError: typeof e.lastError === "string" ? e.lastError : null,
+    profileId: optionalText(e.profileId),
+    releaseName: optionalText(e.releaseName),
+    episodes: e.episodes === "all" ? "all" : "new",
+    saveTo: optionalText(e.saveTo),
+    askFirst: e.askFirst === true,
+    skipFiller: e.skipFiller === true,
+    replaceBetter: e.replaceBetter === true,
   };
 }
 
@@ -82,10 +117,13 @@ export function isAutoDownloaded(id: string): boolean {
   return items.some((i) => i.id === id);
 }
 
-export function addAutoDownload(meta: Meta): AutoDlSeries {
+export function addAutoDownload(
+  meta: Meta,
+  options: Partial<AutoDlRuleOptions & Pick<AutoDlSeries, "allowP2p" | "maxHeight" | "stop">> = {},
+): AutoDlSeries {
   const existing = items.find((i) => i.id === meta.id);
   if (existing) return existing;
-  const entry: AutoDlSeries = {
+  const entry: AutoDlSeries = normalize({
     id: meta.id,
     title: meta.name,
     poster: meta.poster,
@@ -101,7 +139,9 @@ export function addAutoDownload(meta: Meta): AutoDlSeries {
     nextAirDate: null,
     imdbId: meta.id.startsWith("tt") ? meta.id : null,
     lastError: null,
-  };
+    ...DEFAULT_RULE_OPTIONS,
+    ...options,
+  });
   persist([entry, ...items]);
   return entry;
 }

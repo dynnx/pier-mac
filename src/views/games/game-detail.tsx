@@ -133,6 +133,8 @@ import type { GuideGame } from "./game-guides";
 import { useGuideAvailability } from "./use-guide-availability";
 
 import { deferredGameView } from "./game-deferred";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { GameDetailSections } from "./studio/game-detail-sections";
 
 const GamePokemonCompanion = deferredGameView(async () => ({
   default: (await import("./game-pokemon-companion")).GamePokemonCompanion,
@@ -259,6 +261,8 @@ export function GameDetailPage({
   const shortcut = shortcuts.games.find((item) => item.id === target.id);
   const officialDownload = officialGameDownload(target);
   const sourceSection = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
+  const studio = useIsStudio();
   // Explore already carries the loaded detail. Keep that artwork and copy on entry.
   const [loadedStore, setDetail] = useState<GameDetail | null>(() =>
     "about" in game && "logo" in game ? (game as GameDetail) : null,
@@ -418,8 +422,16 @@ export function GameDetailPage({
     launcherInstall?.artwork?.hero ||
     installed?.artwork?.libraryHero ||
     (classicEdition ? WOW_CLASSIC_ART.backdrop : "");
+  // Studio shows a cover and a short "year · genres" line beside the title, like a title page.
+  const studioCover = studio
+    ? portableGame.portrait || detail?.portrait || atlas?.portrait || game.portrait || ""
+    : "";
+  const studioYear = /\b(?:19|20)\d{2}\b/.exec(detail?.release ?? "")?.[0];
+  const studioMeta = studio
+    ? [studioYear, ...(detail?.genres.slice(0, 3) ?? [])].filter(Boolean).join(" · ")
+    : "";
   return (
-    <article className="games-detail">
+    <article ref={page} className="games-detail">
       <section className="games-hero games-detail-hero">
         <GameArt
           className="games-hero-art"
@@ -450,6 +462,9 @@ export function GameDetailPage({
             <ArrowLeft size={18} />
             {t("common.back")}
           </button>
+        )}
+        {studioCover && (
+          <GameArt key={studioCover} className="games-studio-cover" src={studioCover} eager />
         )}
         <div className="games-hero-copy">
           <p className="games-eyebrow">
@@ -496,6 +511,7 @@ export function GameDetailPage({
             />
             <h1 tabIndex={-1}>{displayName}</h1>
           </div>
+          {studioMeta && <p className="games-studio-meta">{studioMeta}</p>}
           <div className="games-detail-summary">
             {detail ? (
               <p className="games-description">{detail.description}</p>
@@ -753,6 +769,7 @@ export function GameDetailPage({
           )}
         </div>
       </section>
+      {studio && <GameDetailSections root={page} active={active} gameId={game.id} />}
       {storeDetail?.cachedAt !== undefined && (
         <div className="games-inset">
           <GameDataStatus

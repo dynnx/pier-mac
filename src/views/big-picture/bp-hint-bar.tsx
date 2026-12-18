@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import { useGamepads } from "@/lib/gamepad/store";
 import { detectLayout } from "@/lib/gamepad/layout";
 import { ButtonGlyph, type GlyphKind } from "@/components/gamepad-button-glyph";
 import { isAndroid } from "@/lib/platform";
 import { BP_NAV_JUMP } from "./bp-logic";
 import { useBpT } from "./bp-i18n";
+import { useBpStudio, useBpStudioStamp } from "./studio/use-bp-studio";
 
 export type BpAction =
   | "select"
@@ -81,6 +83,7 @@ const KEY_GLYPH: Record<BpAction, string> = {
 
 function useActionLabels(): Record<BpAction, string> {
   const t = useBpT();
+  const studio = useBpStudio();
   return {
     select: t("Select"),
     toggle: t("Toggle"),
@@ -92,7 +95,7 @@ function useActionLabels(): Record<BpAction, string> {
     quick: t("Quick panel"),
     clear: t("Clear"),
     tabs: t("Switch tab"),
-    nav: t("Nav"),
+    nav: studio ? t("Menu") : t("Nav"),
     actions: t("Hold to skip or continue"),
     advance: t("Hold to continue"),
   };
@@ -114,6 +117,9 @@ export function BpHintBar({
    */
   jump?: boolean;
 }) {
+  const barRef = useRef<HTMLElement | null>(null);
+  // Both surfaces with a hint bar get data-bp-studio from here.
+  useBpStudioStamp(barRef);
   const label = useActionLabels();
   const pads = useGamepads();
   const usingPad = pads.length > 0;
@@ -143,6 +149,7 @@ export function BpHintBar({
 
   return (
     <footer
+      ref={barRef}
       data-bp-hint-bar
       className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-[var(--bp-hint-h)] items-center justify-end px-[var(--bp-gutter)] pb-[var(--bp-safe-y,0px)] ${
         raised ? "z-[65]" : "z-30"
@@ -150,7 +157,7 @@ export function BpHintBar({
     >
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 h-[180%]"
+        className="bp-hint-scrim absolute inset-x-0 bottom-0 h-[180%]"
         style={{ background: "var(--bp-scrim-up)" }}
       />
       <div data-bp-hints className="relative flex items-center gap-[clamp(14px,1.6vw,30px)]">
@@ -167,9 +174,9 @@ export function BpHintBar({
             ) : (
               <span
                 data-bp-hint-chip
-                className={`flex h-[clamp(22px,2.5vh,28px)] items-center justify-center bg-[var(--bp-edge-2)] font-semibold text-ink ${
+                className={`bp-hint-key flex h-[clamp(22px,2.5vh,28px)] items-center justify-center bg-[var(--bp-edge-2)] font-semibold text-ink ${
                   h.wide
-                    ? "rounded-[var(--bp-r-xs)] px-2.5 text-[clamp(12.5px,1.3vh,16px)]"
+                    ? "rounded-[var(--bp-r-xs)] px-2.5 text-[clamp(13px,1.3vh,16px)]"
                     : "w-[clamp(22px,2.5vh,28px)] rounded-full text-[clamp(13.4px,1.5vh,18px)]"
                 }`}
               >

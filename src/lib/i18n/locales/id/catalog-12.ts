@@ -271,6 +271,8 @@ const catalog: Record<string, string> = {
   "chrome.restore": "Pulihkan",
   "chrome.scrollForMore": "Gulir untuk melihat lebih banyak",
   "chrome.sectionLibrary": "Perpustakaan",
+  "chrome.sectionWatch": "Tonton",
+  "chrome.sectionExplore": "Telusuri",
   "chrome.watchTogether": "Tonton bersama",
   "click to cancel": "klik untuk membatalkan",
   "commentary, descriptive": "komentar, deskriptif",

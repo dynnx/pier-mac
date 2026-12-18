@@ -39,6 +39,7 @@ test("native Base64 fetch preserves bytes and forwards native policy limits", as
     },
     "./fetch-bridge-stats": { recordBridge: () => {}, bridgeOutcome: () => "ok" },
     "./privacy/blocklist": { isBlockedUrl: () => false },
+    "./server/info": { harborServer: () => null },
     "./subtitles/provider-url": {
       SUBTITLE_PUBLIC_NETWORK_HEADER: "x-public-only",
       isSafeProviderSubtitleUrl: (url) => !url.includes("127.0.0.1"),

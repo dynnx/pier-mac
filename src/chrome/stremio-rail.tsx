@@ -8,6 +8,7 @@ import { useAvailableNavItems, applyNavCustomization } from "@/chrome/nav-items"
 import type { NavItemId } from "@/chrome/nav-items";
 import { NavHiddenTray, NavEditableItem, useNavDrag } from "@/chrome/nav-edit";
 import { useNavEditMode } from "@/chrome/nav-edit-mode";
+import { useNavHover } from "@/hooks/use-nav-hover";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { useBigPictureEntry } from "@/chrome/use-big-picture-entry";
 import { useT } from "@/lib/i18n";
@@ -150,7 +151,7 @@ function RailTab({
   view?: View;
 }) {
   const t = useT();
-  const [hovered, setHovered] = useState(false);
+  const { hovered, hoverProps } = useNavHover();
   const translated = t(label);
   const { open: openContextMenu } = useContextMenu();
   const editing = useNavEditMode();
@@ -168,8 +169,7 @@ function RailTab({
         onPointerDown={drag.onPointerDown}
         onKeyDown={drag.onKeyDown}
         data-nav-drop-id={id}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        {...hoverProps}
         aria-label={gated ? t("chrome.lockedRequiresPin", { label: translated }) : translated}
         title={gated ? t("chrome.lockedShort", { label: translated }) : translated}
         className={`group relative flex h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-xl transition-colors duration-150 ${

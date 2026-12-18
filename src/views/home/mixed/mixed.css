@@ -1,0 +1,114 @@
+/*
+ * The rows of Home under the Studio look. Everything is scoped to [data-home-mixed], so rows on
+ * other pages keep their own sizes. Colours come from the theme tokens.
+ */
+
+[data-home-mixed] {
+  --studio-text-section: 19px;
+}
+
+/* ───────────── Headings: arrows and View all wait for the pointer ───────────── */
+
+[data-home-mixed] .harbor-row-shell {
+  gap: 10px;
+}
+[data-home-mixed] [data-row-head] {
+  align-items: center;
+  min-height: 36px;
+}
+[data-home-mixed] .harbor-row-shell h3 {
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+@media (hover: hover) {
+  [data-home-mixed] [data-row-arrows],
+  [data-home-mixed] [data-row-view-all] {
+    opacity: 0;
+    transition: opacity var(--studio-dur-base) ease;
+  }
+  [data-home-mixed] .harbor-row-shell:hover :is([data-row-arrows], [data-row-view-all]),
+  [data-home-mixed] .harbor-row-shell:focus-within :is([data-row-arrows], [data-row-view-all]) {
+    opacity: 1;
+  }
+}
+/* View all stands beside the arrows here, so the heading does not say it a second time. */
+[data-home-mixed] [data-row-see-all] {
+  display: none;
+}
+
+/* ───────────── Posters ───────────── */
+
+[data-home-mixed] [data-media-card] {
+  gap: 9px;
+}
+[data-home-mixed] [data-poster-card-caption] > div {
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+/* ───────────── Wide pictures ───────────── */
+
+.mix-picture {
+  transition: transform 400ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.mix-card:hover .mix-picture,
+.mix-card:focus-visible .mix-picture,
+.shm-card:hover .mix-picture,
+.shm-card:focus-within .mix-picture {
+  transform: scale(1.045);
+}
+.mix-shade {
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.78));
+}
+
+/* ───────────── Top 10 ───────────── */
+
+.mix-rank {
+  color: color-mix(in srgb, var(--color-ink) 26%, var(--color-canvas));
+}
+
+/* ───────────── The seasonal row ───────────── */
+
+[data-mix-feast] {
+  --studio-text-section: 30px;
+}
+[data-mix-feast] .harbor-row-shell h3 {
+  line-height: 1.3;
+}
+/* One mask and no colour of its own, so the picture melts into any page colour. */
+.mix-feast-picture {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 62%, transparent 100%);
+}
+.mix-feast-dim {
+  background: color-mix(in srgb, var(--color-canvas) 38%, transparent);
+}
+
+/* ───────────── Streaming tabs ───────────── */
+
+.mix-tabs {
+  scrollbar-width: none;
+  padding-inline-end: 28px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.mix-tabs::-webkit-scrollbar {
+  display: none;
+}
+.mix-tabs:dir(rtl) {
+  mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+}
+.mix-tab[aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mix-picture {
+    transition: none;
+  }
+  .mix-card:hover .mix-picture,
+  .mix-card:focus-visible .mix-picture,
+  .shm-card:hover .mix-picture,
+  .shm-card:focus-within .mix-picture {
+    transform: none;
+  }
+}

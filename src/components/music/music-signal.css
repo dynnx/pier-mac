@@ -7,7 +7,7 @@
   background: transparent;
   padding: 0;
   color: var(--color-ink-muted);
-  font-size: 10px;
+  font-size: var(--music-type-10, 10px);
   font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
@@ -37,7 +37,7 @@
 }
 .music-signal-details {
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   min-width: 0;
 }
 .music-signal-heading {
@@ -61,7 +61,7 @@
 .music-signal-heading p,
 .music-signal-note {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   line-height: 1.6;
   margin: 5px 0 0;
 }
@@ -72,7 +72,7 @@
 }
 .music-signal-stage h4,
 .music-signal-caption {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-weight: 650;
   letter-spacing: 0.035em;
   color: var(--color-ink-muted);
@@ -111,7 +111,7 @@
   padding: 0 12px;
   margin-top: 18px;
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
   cursor: var(--harbor-cursor-pointer, pointer);
 }
@@ -143,7 +143,7 @@
 .music-level-label,
 .music-level-reading,
 .music-level-scale {
-  font-size: 10px;
+  font-size: var(--music-type-10, 10px);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
 }
@@ -178,7 +178,7 @@
   display: flex;
   justify-content: space-between;
   margin-inline: 22px 50px;
-  font-size: 9px;
+  font-size: var(--music-type-9, 9px);
 }
 @media (max-width: 480px) {
   .music-signal-stages {

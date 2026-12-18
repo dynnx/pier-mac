@@ -12,6 +12,8 @@ import { useScrollMemory, useView } from "@/lib/view";
 import { useSessionState } from "@/lib/session-state";
 import { useT } from "@/lib/i18n";
 import { useCategoryFeed } from "./collections/use-category-feed";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { Chip, SearchField } from "@/components/studio";
 
 const FEED_QUERY = "collection";
 
@@ -23,6 +25,7 @@ export function CollectionsView() {
   const t = useT();
   const { settings } = useSettings();
   const { goBack } = useView();
+  const studio = useIsStudio();
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory("collections", scrollRef);
 
@@ -129,10 +132,24 @@ export function CollectionsView() {
     return () => io.disconnect();
   }, [remoteQuery, page, done, searchActive, settings.tmdbKey, curatedNames]);
 
+  const collectionGrid = studio
+    ? "studio-stagger grid grid-cols-2 gap-x-[18px] gap-y-8 lg:grid-cols-3 2xl:grid-cols-4"
+    : "grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4";
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
-      <div className="mx-auto flex w-full max-w-[1700px] flex-col px-12 pb-24">
-        <div data-tv-chrome-offset className="flex items-center gap-5 pt-24">
+      <div
+        className={`mx-auto flex w-full max-w-[1700px] flex-col pb-24 ${
+          studio ? "px-[var(--studio-page-x)]" : "px-12"
+        }`}
+      >
+        <div
+          data-tv-chrome-offset
+          className={
+            studio
+              ? "studio-anim-fade-in flex items-center gap-5 pt-[var(--studio-page-top)]"
+              : "flex items-center gap-5 pt-24"
+          }
+        >
           {!layoutHasGlobalBack() && (
             <button
               onClick={goBack}
@@ -143,17 +160,51 @@ export function CollectionsView() {
             </button>
           )}
           <div className="flex flex-col">
-            <h1 className="font-display text-[44px] font-medium leading-[1.02] tracking-tight text-ink">
+            <h1
+              className={
+                studio
+                  ? "text-[length:var(--studio-text-title)] font-semibold leading-8 tracking-[-0.01em] text-ink"
+                  : "font-display text-[44px] font-medium leading-[1.02] tracking-tight text-ink"
+              }
+            >
               {t("Collections")}
             </h1>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p
+              className={
+                studio ? "mt-0.5 text-[13px] text-ink-muted" : "mt-1 text-[13.5px] text-ink-muted"
+              }
+            >
               {t("Every saga in one place. Search anything: if it exists, it's here.")}
             </p>
           </div>
         </div>
 
         <div ref={stickySentinelRef} aria-hidden className="h-px" />
-        <div className="sticky top-24 z-40 mt-8">
+        {studio && (
+          <div className="sticky top-[var(--studio-bar-h)] z-40 -mx-[var(--studio-page-x)] mt-4 flex flex-wrap items-center gap-2 bg-canvas px-[var(--studio-page-x)] py-3">
+            <SearchField
+              size="sm"
+              value={query}
+              onChange={setQuery}
+              placeholder={t("Search every collection on TMDB...")}
+              className="w-full max-w-sm"
+            />
+            {!searchActive && (
+              <>
+                <span aria-hidden className="mx-1.5 h-5 w-px bg-edge" />
+                {["All", ...COLLECTION_CATEGORIES].map((c) => (
+                  <Chip
+                    key={c}
+                    label={t(c)}
+                    selected={category === c}
+                    onClick={() => setCategory(c)}
+                  />
+                ))}
+              </>
+            )}
+          </div>
+        )}
+        <div className={studio ? "hidden" : "sticky top-24 z-40 mt-8"}>
           <div
             className={`flex flex-wrap items-center gap-3 transition-all duration-300 ${
               stuck
@@ -212,7 +263,7 @@ export function CollectionsView() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-10">
+        <div className={studio ? "mt-4 flex flex-col gap-10" : "mt-8 flex flex-col gap-10"}>
           {!searchActive && (
             <section className="flex flex-col gap-5">
               <p className="text-[13px] text-ink-subtle">
@@ -226,7 +277,7 @@ export function CollectionsView() {
                       n: curated.length,
                     })}
               </p>
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className={collectionGrid}>
                 {curated.map((c) => (
                   <div
                     key={`${c.id}-${c.name}`}
@@ -245,7 +296,7 @@ export function CollectionsView() {
                 {t("More {category}", { category: t(category) })}
               </p>
               {catFeed.hits.length > 0 && (
-                <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
+                <div className={collectionGrid}>
                   {catFeed.hits.map((h) => (
                     <div
                       key={h.id}
@@ -288,7 +339,7 @@ export function CollectionsView() {
                     : t('Results for "{query}"', { query: query.trim() })
                   : t("Every collection")}
               </p>
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className={collectionGrid}>
                 {hits.map((h) => (
                   <div
                     key={h.id}

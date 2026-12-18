@@ -57,7 +57,10 @@ async function fixture(looks: Look[]) {
     react: React,
     "react/jsx-runtime": jsxRuntime,
     "@/lib/settings": { useSettings: () => ({ settings: state.settings }) },
-    "@/lib/theme": { getThemeById: (id: string) => looks.find((look) => look.id === id) ?? null },
+    "@/lib/theme": {
+      activePreset: (theme: { preset: string }) =>
+        looks.find((look) => look.id === theme.preset) ?? null,
+    },
     "@/lib/view": { useView: () => ({ player: state.player, topKind: state.topKind }) },
     "@/lib/theme-scan": { scanTheme: () => ({ verdict: "ok", findings: [] }) },
     "@/lib/custom-themes": {

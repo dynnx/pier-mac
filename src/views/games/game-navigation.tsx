@@ -14,6 +14,8 @@ import { MusicGlyph } from "@/components/icons/music-glyph";
 import { useT } from "@/lib/i18n";
 import { useSectionBack } from "@/lib/section-back";
 import { getDirection, isBackKey } from "@/lib/keyboard-navigation/geometry";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { useGlideIndicator } from "./studio/use-glide-indicator";
 import "./game-navigation.css";
 
 export type GameDestination = "explore" | "roms" | "library" | "mods" | "saved" | "downloads";
@@ -93,6 +95,11 @@ export function GameNavigation({
     };
   }, [open]);
   const downloadCount = downloads?.total ?? 0;
+  const glide = useGlideIndicator<HTMLElement>(
+    useIsStudio(),
+    '.games-navigation-button[aria-current="page"]',
+    `${tab}:${romHacks}:${active}:${downloadCount > 0}`,
+  );
   const downloadLabel = t("games.download.center.unfinished", { count: downloadCount });
   const downloadBreakdown = downloads
     ? (
@@ -144,7 +151,7 @@ export function GameNavigation({
     );
   };
   return (
-    <nav className="games-navigation" aria-label={t("nav.games")}>
+    <nav ref={glide.ref} className="games-navigation" aria-label={t("nav.games")}>
       {item("explore", "games.explore", <GameNavigationIcon name="explore" />)}
       <button
         className="games-navigation-button"
@@ -226,7 +233,8 @@ export function GameNavigation({
                 role="menuitem"
                 onClick={() => {
                   close(true);
-                  openMods ? openMods(null) : navigate("mods");
+                  if (openMods) openMods(null);
+                  else navigate("mods");
                 }}
               >
                 <ModsIcon />
@@ -240,7 +248,8 @@ export function GameNavigation({
                   aria-current={tab === "mods" && modGame === game.id ? "page" : undefined}
                   onClick={() => {
                     close(true);
-                    openMods ? openMods(game.id) : navigate("mods");
+                    if (openMods) openMods(game.id);
+                    else navigate("mods");
                   }}
                 >
                   <ModGameLogo game={game.id} compact decorative />
@@ -298,6 +307,9 @@ export function GameNavigation({
           )}
         </div>
       </AnchoredMenu>
+      {glide.style && (
+        <span className="games-studio-glide" aria-hidden="true" style={glide.style} />
+      )}
     </nav>
   );
 }

@@ -1,3 +1,4 @@
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useTrackPlaybackState } from "@/lib/music/use-track-playback-state";
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
@@ -90,6 +91,7 @@ export function MusicTrackRow({
   const [open, setOpen] = useState(false);
   const [contextPosition, setContextPosition] = useState<{ x: number; y: number } | null>(null);
   const [burst, setBurst] = useState(0);
+  const studio = useIsStudio();
   const seed = `track:${track.connectorId ?? ""}:${track.sourceId ?? track.id}`;
 
   const items = useMusicTrackMenuItems(track, {
@@ -126,12 +128,12 @@ export function MusicTrackRow({
       aria-current={nowPlaying ? "true" : undefined}
       tabIndex={-1}
       onContextMenu={openMenu}
-      className={`group relative flex h-14 min-w-0 items-center ${nowPlaying ? "rounded-md bg-elevated" : open ? "bg-elevated" : ""} ${className}`}
+      className={`music-track-row group relative flex h-14 min-w-0 items-center ${nowPlaying ? "rounded-md bg-elevated" : open ? "bg-elevated" : ""} ${className}`}
     >
       {leading ??
         (typeof index === "number" ? (
           <span className="w-6 shrink-0 font-mono text-[9px] text-ink-subtle">
-            {String(index).padStart(2, "0")}
+            {studio ? index : String(index).padStart(2, "0")}
           </span>
         ) : null)}
       <div className="music-track-details flex h-14 min-w-0 flex-1 items-center text-start">
@@ -280,6 +282,7 @@ export function MusicTrackRow({
       <button
         type="button"
         onClick={openMenu}
+        data-music-more-action
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("music.card.moreActions", { title: track.title })}

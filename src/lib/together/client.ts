@@ -15,6 +15,15 @@ import {
   type SyncState,
 } from "./protocol";
 import { diagnoseRelayFailure, type RoomEvent, type RoomSnapshot } from "./client-types";
+import {
+  CANNOT_CONNECT,
+  NEEDS_LINK,
+  isSimpleCode,
+  openSimpleRoom,
+  simpleRoomProblem,
+  type RoomMode,
+  type RoomSocket,
+} from "./simple";
 
 export type { ClientState, RoomEvent, RoomSnapshot } from "./client-types";
 
@@ -31,6 +40,8 @@ const RECONNECT_MAX_MS = 30_000;
 const MAX_RENAME_ATTEMPTS = 8;
 const RENAME_RECONNECT_MS = 60;
 const CONNECT_TIMEOUT_MS = 10_000;
+/** A simple room first makes its key and looks for the room; it gives up by itself before this. */
+const SIMPLE_TIMEOUT_MS = 45_000;
 const MAX_FAIL_STREAK = 4;
 /** A play, pause or seek queued while offline is dropped once older than this. */
 const PENDING_COMMAND_MAX_AGE_MS = 5_000;
@@ -50,7 +61,9 @@ function capAvatar(avatar: string | null): string | null {
 export type ListenJoin = { listenMode: "host" } | { listenMode: "guest"; sessionId: string };
 
 export class TogetherClient {
-  private ws: WebSocket | null = null;
+  private ws: RoomSocket | null = null;
+  /** How to enter a simple room: opening it, joining it, or coming back to it. */
+  private simpleMode: RoomMode = "join";
   private url: string;
   private clientId: string;
   private name: string;
@@ -88,6 +101,8 @@ export class TogetherClient {
   private terminal = false;
 
   private avatar: string | null;
+  /** What a simple room gets to see instead. */
+  private smallAvatar: string | null = null;
   private color: string | null;
 
   private relayOffset: number | null = null;
@@ -133,14 +148,19 @@ export class TogetherClient {
         room: this.room,
         clientId: this.clientId,
         name: this.name,
-        avatar: this.avatar,
+        avatar: this.sharedAvatar,
         color: this.color,
       });
     }
   }
 
-  setProfile(avatar: string | null, color: string | null) {
+  private get sharedAvatar(): string | null {
+    return isSimpleCode(this.room) ? this.smallAvatar : this.avatar;
+  }
+
+  setProfile(avatar: string | null, color: string | null, small: string | null = null) {
     this.avatar = capAvatar(avatar);
+    this.smallAvatar = small;
     this.color = color;
     if (this.room && this.snapshot.state === "joined") {
       this.send({
@@ -148,7 +168,7 @@ export class TogetherClient {
         room: this.room,
         clientId: this.clientId,
         name: this.name,
-        avatar: this.avatar,
+        avatar: this.sharedAvatar,
         color: this.color,
       });
     }
@@ -208,7 +228,7 @@ export class TogetherClient {
     );
   }
 
-  join(room: RoomCode, listenJoin?: ListenJoin): void {
+  join(room: RoomCode, listenJoin?: ListenJoin, mode: RoomMode = "join"): void {
     if (this.ws && this.ws.readyState === WebSocket.OPEN && this.room && this.room !== room) {
       this.sendNow({ t: "leave", room: this.room, clientId: this.clientId });
     }
@@ -218,6 +238,7 @@ export class TogetherClient {
     this.lastSentInvite = null;
     this.reconnectAttempt = 0;
     this.intentional = false;
+    this.simpleMode = mode;
     this.room = room;
     this.listenJoin = listenJoin;
     this.resume = undefined;
@@ -508,28 +529,38 @@ export class TogetherClient {
     });
   }
 
+  private openRelay(): WebSocket {
+    const base = this.url
+      .trim()
+      .replace(/^https:\/\//i, "wss://")
+      .replace(/^http:\/\//i, "ws://")
+      .replace(/\/+$/, "");
+    const wsBase = /^wss?:\/\//i.test(base) ? base : `wss://${base}`;
+    const endpoint = new URL(wsBase);
+    endpoint.pathname = endpoint.pathname.replace(/\/+$/, "") + "/r/" + this.room;
+    if (this.listenJoin?.listenMode === "guest")
+      endpoint.searchParams.set("listenSession", this.listenJoin.sessionId);
+    return new WebSocket(endpoint.toString());
+  }
+
   private openSocket() {
     if (!this.room) return;
     this.attemptResolved = false;
     this.joinedThisAttempt = false;
+    const simple = isSimpleCode(this.room);
+    if (!simple && !this.url) {
+      this.fail(NEEDS_LINK);
+      return;
+    }
     try {
-      const base = this.url
-        .trim()
-        .replace(/^https:\/\//i, "wss://")
-        .replace(/^http:\/\//i, "ws://")
-        .replace(/\/+$/, "");
-      const wsBase = /^wss?:\/\//i.test(base) ? base : `wss://${base}`;
-      const endpoint = new URL(wsBase);
-      endpoint.pathname = endpoint.pathname.replace(/\/+$/, "") + "/r/" + this.room;
-      if (this.listenJoin?.listenMode === "guest")
-        endpoint.searchParams.set("listenSession", this.listenJoin.sessionId);
-      this.ws = new WebSocket(endpoint.toString());
+      if (simple) this.ws = openSimpleRoom(this.room, this.simpleMode, this.clientId);
+      else this.ws = this.openRelay();
     } catch {
       this.failAttempt();
       return;
     }
     const socket = this.ws;
-    this.armWatchdog();
+    this.armWatchdog(simple ? SIMPLE_TIMEOUT_MS : CONNECT_TIMEOUT_MS);
     socket.onopen = () => {
       if (this.ws !== socket || !this.room) return;
       this.reconnectAttempt = 0;
@@ -542,7 +573,7 @@ export class TogetherClient {
         room: this.room,
         clientId: this.clientId,
         name: this.name,
-        avatar: this.avatar,
+        avatar: this.sharedAvatar,
         color: this.color,
       });
       this.sendPing();
@@ -570,13 +601,18 @@ export class TogetherClient {
         // ignore malformed
       }
     };
-    socket.onclose = () => {
+    socket.onclose = (ev) => {
       if (this.ws !== socket) return;
       this.ws = null;
       this.stopPing();
       this.resetClockState();
       this.clearWatchdog();
       if (this.intentional || this.terminal) return;
+      const problem = simple && !this.everJoined ? simpleRoomProblem(ev.code) : null;
+      if (problem) {
+        this.fail(problem);
+        return;
+      }
       // Joining resolves the handshake, but a later disconnect is a new failure.
       // Keep failed handshakes idempotent while allowing established rooms to retry.
       if (this.joinedThisAttempt) {
@@ -610,6 +646,7 @@ export class TogetherClient {
         if (!this.listenJoin && this.handleNameCollision(msg.participants)) return;
         this.renameAttempts = 0;
         this.everJoined = true;
+        this.simpleMode = "back";
         this.joinedThisAttempt = true;
         this.attemptResolved = true;
         this.failStreak = 0;
@@ -710,7 +747,7 @@ export class TogetherClient {
             room: this.room,
             clientId: this.clientId,
             name: this.name,
-            avatar: this.avatar,
+            avatar: this.sharedAvatar,
             color: this.color,
           });
         }
@@ -994,6 +1031,18 @@ export class TogetherClient {
     }
     this.name = candidate;
     this.renameAttempts += 1;
+    if (isSimpleCode(this.room)) {
+      // This Harbor may be the one running the room, so it takes its new name without leaving.
+      this.sendNow({
+        t: "profile",
+        room: this.room,
+        clientId: this.clientId,
+        name: this.name,
+        avatar: this.sharedAvatar,
+        color: this.color,
+      });
+      return false;
+    }
     if (this.ws && this.ws.readyState === WebSocket.OPEN && this.room) {
       this.send({ t: "leave", room: this.room, clientId: this.clientId });
     }
@@ -1017,7 +1066,9 @@ export class TogetherClient {
     const liveness = this.playbackActive ? PLAYBACK_LIVENESS_TIMEOUT_MS : LIVENESS_TIMEOUT_MS;
     this.pingTimer = window.setInterval(
       () => {
-        if (this.lastInboundAt && Date.now() - this.lastInboundAt > liveness) {
+        // A simple room watches its own connection, and finds a new one when it breaks.
+        const silent = this.lastInboundAt && Date.now() - this.lastInboundAt > liveness;
+        if (silent && !isSimpleCode(this.room)) {
           try {
             this.ws?.close();
           } catch {
@@ -1116,7 +1167,7 @@ export class TogetherClient {
     this.scheduleReconnect();
   }
 
-  private armWatchdog() {
+  private armWatchdog(wait: number) {
     this.clearWatchdog();
     this.connectWatchdog = window.setTimeout(() => {
       this.connectWatchdog = null;
@@ -1127,7 +1178,7 @@ export class TogetherClient {
         /* ignore */
       }
       this.failAttempt();
-    }, CONNECT_TIMEOUT_MS);
+    }, wait);
   }
 
   private clearWatchdog() {
@@ -1138,6 +1189,25 @@ export class TogetherClient {
   }
 
   private async goTerminal() {
+    if (isSimpleCode(this.room)) {
+      this.fail(CANNOT_CONNECT);
+      return;
+    }
+    this.stopTrying();
+    this.update({
+      state: "error",
+      lastError: await diagnoseRelayFailure(this.httpBase()),
+    });
+  }
+
+  /** Stops with a message; only `retry` or another join goes on from here. */
+  private fail(message: string) {
+    this.attemptResolved = true;
+    this.stopTrying();
+    this.update({ state: "error", lastError: message });
+  }
+
+  private stopTrying() {
     this.terminal = true;
     this.stopPing();
     this.clearWatchdog();
@@ -1151,7 +1221,6 @@ export class TogetherClient {
       /* ignore */
     }
     this.ws = null;
-    this.update({ state: "error", lastError: await diagnoseRelayFailure(this.httpBase()) });
   }
 
   private httpBase(): string {

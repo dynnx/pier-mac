@@ -169,7 +169,7 @@ export function MusicSearchSuggest({
     >
       {groups.map((group) => (
         <div key={group.key}>
-          <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <div className="music-search-group px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
             {group.label}
           </div>
           {group.items.map((item) => {
@@ -209,11 +209,15 @@ export function MusicSearchSuggest({
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[12.5px] text-ink">{titleOf(item)}</span>
+                  <span className="music-search-option truncate text-[12.5px] text-ink">
+                    {titleOf(item)}
+                  </span>
                   {item.kind === "artist" ? (
                     <MusicSearchAudience artist={item} />
                   ) : sub ? (
-                    <span className="truncate text-[11px] text-ink-subtle">{sub}</span>
+                    <span className="music-search-option-note truncate text-[11px] text-ink-subtle">
+                      {sub}
+                    </span>
                   ) : null}
                 </span>
                 {item.kind === "track" && (

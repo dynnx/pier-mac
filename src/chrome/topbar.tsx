@@ -13,6 +13,7 @@ import { NotificationCenter } from "@/components/notification-center/notificatio
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
 import { RecordingPill } from "@/chrome/recording-pill";
 import { SleepTimerButton } from "@/chrome/sleep-timer-button";
+import { StudioTopbar } from "@/chrome/studio/studio-topbar";
 import {
   effectiveBinding,
   findHotkeyMatch,
@@ -26,6 +27,7 @@ import { useSearchActions } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
 import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { useTogether } from "@/lib/together/provider";
+import { showCode } from "@/lib/together/simple/code";
 import { useSelfIdentity } from "@/lib/together/use-self-identity";
 import { activeLayout } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
@@ -119,6 +121,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   }, [scrollBlur, topKind]);
   if (chromeHidden && !connecting) return null;
   const layout = kid ? "sidebar" : preview ? preview.layout : activeLayout(settings.theme);
+  if (layout === "studio") return <StudioTopbar connecting={connecting} />;
   const onLiveRoot = topKind === "live" && liveHasSources;
   const sidebarHidden = connecting || view === "settings" || onLiveRoot || topKind === "picker";
   const inSettings = view === "settings";
@@ -301,16 +304,23 @@ export function TogetherButton({
   variant = "chip",
   popoverPlacement = "below-right",
   connectStyle = "popover",
+  rowLabel,
+  iconClassName,
 }: {
   variant?: "chip" | "ghost";
   popoverPlacement?: "below-right" | "above-left";
   connectStyle?: "tab" | "popover";
+  /** Draws the button as a menu row with only this name, for a menu that shows names. */
+  rowLabel?: string;
+  /** Draws the button as one icon with these classes, and a count while a room is on. */
+  iconClassName?: string;
 } = {}) {
   const { snapshot, modalOwner, openModal, closeModal, clientId } = useTogether();
   const { avatar: selfAvatar, color: selfColor } = useSelfIdentity();
   const { settings } = useSettings();
   const cleanModal = settings.topbarAppearance === "transparent";
-  const glassControls = settings.topbarAppearance === "glass";
+  const row = !!rowLabel;
+  const glassControls = settings.topbarAppearance === "glass" && !row && !iconClassName;
   const t = useT();
   const live = snapshot.state === "joined";
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -342,15 +352,17 @@ export function TogetherButton({
 
   const above = popoverPlacement === "above-left";
   const tabOpen = ownsModal && !cleanModal && !above;
-  const idleSize = live
-    ? variant === "ghost"
-      ? "h-9 gap-2 ps-3 pe-2"
-      : "h-11 gap-2.5 ps-3 pe-2"
-    : variant === "ghost"
-      ? "h-9 w-9 justify-center"
-      : "h-11 w-11 justify-center";
+  const idleSize = row
+    ? "h-[var(--studio-rail-row)] w-full gap-3 px-3.5"
+    : live
+      ? variant === "ghost"
+        ? "h-9 gap-2 ps-3 pe-2"
+        : "h-11 gap-2.5 ps-3 pe-2"
+      : variant === "ghost"
+        ? "h-9 w-9 justify-center"
+        : "h-11 w-11 justify-center";
   const sizing = idleSize;
-  const idleChrome = `${glassControls ? "border border-white/[0.10]" : "border border-transparent"} ${variant === "ghost" ? "rounded-full" : "rounded-xl"} ${
+  const idleChrome = `${glassControls ? "border border-white/[0.10]" : "border border-transparent"} ${row ? "rounded-[12px]" : variant === "ghost" ? "rounded-full" : "rounded-xl"} ${
     live
       ? variant === "ghost"
         ? "text-ink hover:bg-white/12"
@@ -377,12 +389,24 @@ export function TogetherButton({
       aria-haspopup="dialog"
       aria-expanded={ownsModal}
       onClick={() => (ownsModal ? closeModal() : openModal(modalId))}
-      className={`harbor-together-btn relative flex items-center transition-colors duration-150 ${tabOpen ? "harbor-wt-tab" : ""} ${sizing} ${glassControls ? "rounded-[inherit] bg-transparent outline-none hover:bg-white/[0.06]" : chrome}`}
+      className={`harbor-together-btn relative flex items-center transition-colors duration-150 ${tabOpen ? "harbor-wt-tab" : ""} ${
+        iconClassName ??
+        `${sizing} ${glassControls ? "rounded-[inherit] bg-transparent outline-none hover:bg-white/[0.06]" : chrome}`
+      }`}
     >
-      {live ? (
+      {iconClassName ? (
+        <>
+          <UiIcon name="watch-together" className="h-[21px] w-[21px] shrink-0" />
+          {live && (
+            <span className="pointer-events-none absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold tabular-nums leading-none text-canvas ring-2 ring-canvas">
+              {snapshot.participants.length}
+            </span>
+          )}
+        </>
+      ) : live ? (
         <>
           <span className="font-mono text-[11.5px] tracking-[0.22em] text-ink">
-            {snapshot.room}
+            {snapshot.room ? showCode(snapshot.room) : null}
           </span>
           <div className="flex -space-x-1.5">
             {visible.map((p) => {
@@ -405,13 +429,21 @@ export function TogetherButton({
           </div>
         </>
       ) : (
-        <UiIcon name="watch-together" className="h-[17px] w-[17px]" />
+        <>
+          {row ? (
+            <span className="studio-anim-fade-in min-w-0 flex-1 truncate text-start text-[15.5px] font-medium">
+              {rowLabel}
+            </span>
+          ) : (
+            <UiIcon name="watch-together" className="h-[17px] w-[17px] shrink-0" />
+          )}
+        </>
       )}
     </button>
   );
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div ref={wrapRef} className={row ? "relative w-full" : "relative"}>
       {glassControls ? (
         <ThreeLiquidGlassSurface
           radius={

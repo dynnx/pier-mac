@@ -247,19 +247,21 @@ export function Section({
   const groups = useRef<Set<string>>(new Set());
   const rows = useRef<Map<string, string>>(new Map());
   const [multiGroup, setMultiGroup] = useState(false);
-  const [echo, setEcho] = useState(false);
+  const [echo, setEcho] = useState<"only" | "first" | null>(null);
   const titleRef = useRef(title);
   titleRef.current = title;
 
   const registry = useMemo<SectionRegistry>(() => {
     const sync = () => {
       setMultiGroup(groups.current.size > 1);
-      const only = rows.current.size === 1 ? [...rows.current.values()][0] : undefined;
-      setEcho(
+      // A heading that only repeats its one row is left out. Studio's stylesheet also hides one
+      // that repeats the first of several.
+      const first = [...rows.current.values()][0];
+      const same =
         groups.current.size <= 1 &&
-          !!only &&
-          settingsAnchor(only) === settingsAnchor(titleRef.current),
-      );
+        !!first &&
+        settingsAnchor(first) === settingsAnchor(titleRef.current);
+      setEcho(same ? (rows.current.size === 1 ? "only" : "first") : null);
     };
     return {
       addGroup: (id) => {
@@ -282,7 +284,7 @@ export function Section({
   }, []);
 
   const flags = useMemo(() => ({ multiGroup }), [multiGroup]);
-  const showHeading = !bare && !echo;
+  const showHeading = !bare && echo !== "only";
 
   return (
     <SectionRegistryContext.Provider value={registry}>
@@ -296,7 +298,7 @@ export function Section({
           }
         >
           {showHeading && (
-            <div className="flex items-center gap-2">
+            <div data-echo={echo ?? undefined} className="flex items-center gap-2">
               <h2 className="hset-section-title">{title}</h2>
               {newId && <NewBadge id={newId} />}
             </div>

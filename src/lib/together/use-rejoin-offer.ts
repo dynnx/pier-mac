@@ -40,7 +40,7 @@ export function useRejoinOffer(params: {
   const [rejoinOffer, setRejoinOffer] = useState<SavedRoom | null>(null);
   const checkedRef = useRef(false);
   useEffect(() => {
-    if (checkedRef.current || !relayUrl) return;
+    if (checkedRef.current) return;
     checkedRef.current = true;
     if (pendingInvite) return;
     setRejoinOffer(loadRecentRoom(relayUrl));

@@ -23,7 +23,7 @@
   padding-inline: 6px;
   background: var(--mix-accent, #4ad2c9);
   color: #05060a;
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -33,16 +33,16 @@
 }
 
 .music-mix-cover-index {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   letter-spacing: 0.04em;
 }
 
 @container music-mix-tight (max-width: 150px) {
   .music-mix-cover-name {
-    font-size: 10px;
+    font-size: var(--music-type-10, 10px);
   }
   .music-mix-cover-index {
-    font-size: 11px;
+    font-size: var(--music-type-11, 11px);
   }
 }
 
@@ -71,7 +71,7 @@
 .music-mix-cover[data-portrait] .music-mix-cover-name {
   padding-inline: 8px;
   min-height: 26px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   text-transform: none;
   letter-spacing: -0.01em;
   border-radius: 0;

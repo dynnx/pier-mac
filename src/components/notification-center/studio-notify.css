@@ -1,0 +1,126 @@
+/* Studio look: the bell drawer beside the rail and the restyled toasts. */
+
+@keyframes studio-notify-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-notify-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-notify-drawer {
+  animation: studio-notify-in 150ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.studio-notify-drawer[data-closing] {
+  animation: studio-notify-in 110ms ease-in reverse both;
+  pointer-events: none;
+}
+
+/* A row being dismissed folds away; the list below slides up into its place. */
+.studio-notify-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 200ms var(--studio-ease, ease),
+    opacity 160ms ease;
+}
+
+.studio-notify-row > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-notify-row[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-notify-list[data-clearing] {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.studio-notify-toast {
+  animation: studio-notify-toast-in 220ms var(--studio-ease, ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-notify-drawer,
+  .studio-notify-drawer[data-closing],
+  .studio-notify-toast {
+    animation: none !important;
+  }
+  .studio-notify-row,
+  .studio-notify-list[data-clearing] {
+    transition: none !important;
+  }
+}
+
+/* Toasts under the Studio look: solid dark cards with a hairline edge, grey sentence-case
+   labels instead of accent capitals, and white primary buttons. The markup stays shared. */
+html[data-theme-layout="studio"] .harbor-together-pill,
+html[data-theme-layout="studio"] .harbor-chat-toast,
+html[data-theme-layout="studio"] .harbor-controller-toast {
+  background-color: var(--color-elevated) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--studio-shadow-pop, 0 16px 40px -16px rgba(0, 0, 0, 0.7)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme-layout="studio"] .harbor-together-pill,
+html[data-theme-layout="studio"] .harbor-chat-toast {
+  animation: studio-notify-toast-in 220ms var(--studio-ease, ease) both !important;
+}
+
+html[data-theme-layout="studio"] .harbor-together-pill .uppercase {
+  color: var(--color-ink-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme-layout="studio"] .harbor-together-pill .bg-accent\/70 {
+  background-color: var(--color-ink-muted);
+}
+
+html[data-theme-layout="studio"] .harbor-together-pill .rounded-full.bg-canvas\/60 {
+  border-radius: 8px;
+}
+
+html[data-theme-layout="studio"] .harbor-song-id-pill {
+  border-radius: 10px;
+  background-color: rgba(15, 15, 15, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-layout="studio"] .harbor-together-pill,
+  html[data-theme-layout="studio"] .harbor-chat-toast {
+    animation: none !important;
+  }
+}

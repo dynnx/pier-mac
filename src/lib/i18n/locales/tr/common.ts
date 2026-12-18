@@ -291,6 +291,8 @@ const common: Record<string, string> = {
   "chrome.restore": "Geri yükle",
   "chrome.scrollForMore": "Daha fazlası için kaydır",
   "chrome.sectionLibrary": "Kütüphane",
+  "chrome.sectionWatch": "İzle",
+  "chrome.sectionExplore": "Göz at",
   "chrome.watchTogether": "Birlikte İzle",
   "common.back": "Geri",
   "common.cancel": "İptal",

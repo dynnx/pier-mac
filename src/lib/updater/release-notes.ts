@@ -1,5 +1,6 @@
 import { githubReleaseNote } from "./github-releases";
 import bundled from "./bundled-release-notes.json";
+import { IS_HARBOR_PLUS } from "./plus-build";
 
 export type NoteMedia = {
   src: string;
@@ -25,7 +26,8 @@ export async function releaseNote(
 ): Promise<ReleaseNote | null> {
   if (!version) return null;
   // Exact-version notes remain available offline and before publication.
-  if (Object.hasOwn(bundledNotes, version)) return bundledNotes[version];
+  // The bundled notes describe upstream Harbor versions, not Harbor Plus ones.
+  if (!IS_HARBOR_PLUS && Object.hasOwn(bundledNotes, version)) return bundledNotes[version];
   return githubReleaseNote(version, channel);
 }
 

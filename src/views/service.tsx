@@ -11,6 +11,7 @@ import { useServiceCatalog } from "@/lib/providers/use-service-catalog";
 import { useSettings, type StreamingService } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import "./harbor-extras/studio-extras.css";
 
 export function ServiceView({ service }: { service: StreamingService }) {
   const t = useT();
@@ -35,7 +36,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
 
   return (
     <main ref={scrollRef} className="absolute inset-0 overflow-y-auto pb-14">
-      <div className="relative px-12 pt-28 pb-6">
+      <div className="studio-xt-top studio-xt-px relative px-12 pt-28 pb-6">
         <div
           aria-hidden
           className="harbor-service-glow harbor-bleed-stremio pointer-events-none absolute inset-0"

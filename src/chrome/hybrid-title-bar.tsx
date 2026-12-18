@@ -187,7 +187,7 @@ function WinBtn({
   );
 }
 
-function MacDots({ preview = false }: { preview?: boolean } = {}) {
+export function MacDots({ preview = false }: { preview?: boolean } = {}) {
   const t = useT();
   const maxed = useMaximized();
   return (

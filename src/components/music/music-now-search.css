@@ -29,7 +29,7 @@
   background: transparent;
   outline: none;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 .music-now-search-bar input::-webkit-search-cancel-button {
   display: none;
@@ -65,7 +65,7 @@
   padding-inline: 16px;
   border-radius: 999px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 500;
   transition:
     color 160ms ease-out,
@@ -90,7 +90,7 @@
   gap: 10px;
   padding: 14px 4px;
   color: var(--color-ink-subtle);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-now-search-retry {
   min-height: 44px;
@@ -98,7 +98,7 @@
   border-radius: 8px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
 }
 .music-now-search-retry:hover {
@@ -113,7 +113,7 @@
   align-items: center;
   gap: 8px;
   color: var(--color-ink-subtle);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-now-search-list {
   display: flex;
@@ -172,7 +172,7 @@
 }
 .music-now-search-meta strong {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   font-weight: 600;
   color: var(--color-ink);
   text-overflow: ellipsis;
@@ -184,7 +184,7 @@
   align-items: center;
   gap: 8px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-subtle);
   text-overflow: ellipsis;
   white-space: nowrap;

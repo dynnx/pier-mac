@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   HardDrive,
+  Headphones,
   Library,
   Server,
   SlidersHorizontal,
@@ -55,12 +56,15 @@ import { TraktTab } from "./library/trakt-tab";
 import { WatchlistTab } from "./library/watchlist-tab";
 import { LetterboxdTab } from "./library/letterboxd-tab";
 import { MediaServersTab } from "./library/media-servers-tab";
+import { AudiobooksTab, useAudiobookServers } from "./library/audiobooks-tab";
 import { TorboxTab } from "./library/torbox-tab";
 import torboxLogo from "@/assets/addon-logos/torbox.png";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { LibraryFeaturedProvider, useLibraryFeatured } from "./library/featured-context";
 import { pickFeatured } from "./library/featured-picks";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioLibraryHeader } from "./library/studio/studio-header";
 
 const LIBRARY_TAB_KEY = "harbor.library.tab";
 
@@ -81,6 +85,7 @@ function readSavedTab(): Tab {
       v === "history" ||
       v === "local" ||
       v === "media-servers" ||
+      v === "audiobooks" ||
       v === "torbox" ||
       v === "lists" ||
       v === "groups" ||
@@ -106,7 +111,19 @@ export function LibraryView({ active }: { active: boolean }) {
   const { isConnected: simklConnected } = useSimkl();
   const { isConnected: pmdbConnected } = usePublicMetaDb();
   const lb = useLetterboxd();
+  const hasAudiobooks = useAudiobookServers().length > 0;
   const scrollRef = useRef<HTMLElement>(null);
+  const studio = useIsStudio();
+  const [titleCounts, setTitleCounts] = useState<{ library?: number; watchlist?: number }>({});
+  const reportLibraryCount = useCallback(
+    (n: number) => setTitleCounts((c) => (c.library === n ? c : { ...c, library: n })),
+    [],
+  );
+  const reportWatchlistCount = useCallback(
+    (n: number) => setTitleCounts((c) => (c.watchlist === n ? c : { ...c, watchlist: n })),
+    [],
+  );
+  const openAudiobooks = useCallback(() => setTab("audiobooks"), []);
   useScrollMemory("library", scrollRef, active);
   const contentDrag = useContentDrag();
   useEffect(() => {
@@ -124,6 +141,10 @@ export function LibraryView({ active }: { active: boolean }) {
   useEffect(() => {
     if (tab === "trakt" && !traktConnected) setTab("library");
   }, [tab, traktConnected]);
+
+  useEffect(() => {
+    if (tab === "audiobooks" && !hasAudiobooks) setTab("library");
+  }, [tab, hasAudiobooks]);
 
   useEffect(() => {
     if (tab === "anilist" && !anilistConnected) setTab("library");
@@ -170,10 +191,18 @@ export function LibraryView({ active }: { active: boolean }) {
     <main
       ref={scrollRef}
       data-harbor-library
-      className="flex-1 overflow-y-auto px-5 pt-24 pb-14 sm:px-8 lg:px-12 lg:pt-28"
+      className={
+        studio
+          ? "flex-1 overflow-y-auto px-[var(--studio-page-x)] pt-[var(--studio-page-top)] pb-14"
+          : "flex-1 overflow-y-auto px-5 pt-24 pb-14 sm:px-8 lg:px-12 lg:pt-28"
+      }
     >
       <LibraryFeaturedProvider>
-        <div {...contentDrag} data-context-page-background className="flex flex-col gap-7">
+        <div
+          {...contentDrag}
+          data-context-page-background
+          className={studio ? "flex flex-col gap-2" : "flex flex-col gap-7"}
+        >
           {settings.libraryHero && <LibraryHero tabKey={tab} />}
           <Header
             active={active}
@@ -185,15 +214,34 @@ export function LibraryView({ active }: { active: boolean }) {
             simklConnected={simklConnected}
             pmdbConnected={pmdbConnected}
             lbConnected={lb.isActive}
+            hasAudiobooks={hasAudiobooks}
+            studio={studio}
+            titleCount={
+              tab === "library"
+                ? (titleCounts.library ?? null)
+                : tab === "watchlist"
+                  ? (titleCounts.watchlist ?? null)
+                  : null
+            }
           />
           {tab === "library" && (
             <Profiled id="library.collection">
-              <WatchlistTab mode="library" scrollRef={scrollRef} />
+              <WatchlistTab
+                mode="library"
+                scrollRef={scrollRef}
+                onCount={studio ? reportLibraryCount : undefined}
+                onOpenAudiobooks={hasAudiobooks ? openAudiobooks : undefined}
+              />
             </Profiled>
           )}
           {tab === "watchlist" && (
             <Profiled id="library.watchlist">
-              <WatchlistTab mode="watchlist" scrollRef={scrollRef} />
+              <WatchlistTab
+                mode="watchlist"
+                scrollRef={scrollRef}
+                onCount={studio ? reportWatchlistCount : undefined}
+                onOpenAudiobooks={hasAudiobooks ? openAudiobooks : undefined}
+              />
             </Profiled>
           )}
           {tab === "history" && (
@@ -203,6 +251,7 @@ export function LibraryView({ active }: { active: boolean }) {
           )}
           {tab === "local" && <LocalTab scrollRef={scrollRef} />}
           {tab === "media-servers" && <MediaServersTab scrollRef={scrollRef} />}
+          {tab === "audiobooks" && hasAudiobooks && <AudiobooksTab scrollRef={scrollRef} />}
           {tab === "torbox" && <TorboxTab />}
           {tab === "lists" && <MyListsTab />}
           {tab === "groups" && <MyGroupsTab />}
@@ -244,7 +293,12 @@ function Header({
   simklConnected,
   pmdbConnected,
   lbConnected,
+  hasAudiobooks,
+  studio = false,
+  titleCount = null,
 }: {
+  studio?: boolean;
+  titleCount?: number | null;
   active: boolean;
   tab: Tab;
   onTab: (t: Tab) => void;
@@ -254,6 +308,7 @@ function Header({
   simklConnected: boolean;
   pmdbConnected: boolean;
   lbConnected: boolean;
+  hasAudiobooks: boolean;
 }) {
   const t = useT();
   const { setView } = useView();
@@ -329,6 +384,12 @@ function Header({
     { id: "groups", label: t("My Groups"), icon: <UiIcon name="list" className="h-3.5 w-3.5" /> },
     { id: "favorites", label: t("Favorites"), icon: <Star size={14} strokeWidth={2.2} /> },
   ];
+  if (hasAudiobooks)
+    tabs.splice(5, 0, {
+      id: "audiobooks",
+      label: t("Audiobooks"),
+      icon: <Headphones size={14} strokeWidth={2.2} />,
+    });
   if (traktConnected)
     tabs.push({
       id: "trakt",
@@ -369,6 +430,29 @@ function Header({
     tabs.map((entry) => entry.id),
     hidden,
   );
+  if (studio)
+    return (
+      <StudioLibraryHeader
+        tabs={tabs.map((entry) =>
+          entry.id === "library"
+            ? { ...entry, label: t("Titles") }
+            : entry.id === "local"
+              ? { ...entry, label: t("Folders") }
+              : entry,
+        )}
+        shownIds={
+          new Set(tabs.filter((entry) => isLibraryTabShown(entry.id, hidden, tab)).map((e) => e.id))
+        }
+        tab={tab}
+        onTab={onTab}
+        hidden={hidden}
+        onToggleTab={toggleTab}
+        count={titleCount}
+        hero={settings.libraryHero}
+        onToggleHero={() => update({ libraryHero: !settings.libraryHero })}
+        onStats={settings.wrappedButton ? () => setView("wrapped") : undefined}
+      />
+    );
   return (
     <header className="flex flex-col gap-5">
       <div className="flex items-end justify-between gap-6">

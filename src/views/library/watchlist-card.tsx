@@ -1,4 +1,6 @@
 import { Bookmark, Trash2, ListX } from "lucide-react";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioWatchlistCardBody } from "./studio/studio-card";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Poster, usePosterChain } from "@/components/poster";
 import { hasEmbeddedStreams, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -15,13 +17,17 @@ export const WatchlistCard = memo(function WatchlistCard({
   onRemove,
   removeLabel,
   removeOpensDialog,
+  layout = "grid",
 }: {
   meta: Meta;
   onRemove?: () => void;
   removeLabel?: string;
   removeOpensDialog?: boolean;
+  /** Studio only: a poster tile or a compact list row. */
+  layout?: "grid" | "row";
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const { openMeta } = useViewActions();
   const { settings } = useSettings();
   const inList = useInWatchlist(meta.id);
@@ -139,6 +145,25 @@ export const WatchlistCard = memo(function WatchlistCard({
     poster.onError();
     onPosterError();
   }, [poster.onError, onPosterError]);
+  if (studio)
+    return (
+      <StudioWatchlistCardBody
+        layout={layout}
+        display={display}
+        fallbackName={meta.id}
+        posterSrc={poster.src}
+        onPosterError={handlePosterError}
+        inList={inList}
+        open={open}
+        cardRef={cardRef}
+        contextRef={contextRef}
+        titleContextRef={titleContextRef}
+        onRemove={onRemove}
+        removeLabel={removeLabel}
+        removeOpensDialog={removeOpensDialog}
+        menuTarget={contextTarget}
+      />
+    );
   return (
     <div
       ref={(element) => {

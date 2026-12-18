@@ -1,0 +1,108 @@
+// Studio look: Assistant (src/components/assistant).
+const studioAssistant: Record<string, string> = {
+  "AI settings": "Réglages IA",
+  "Add a title": "Ajouter un titre",
+  "Added to the collection": "Ajouté à la collection",
+  "Adding to the collection": "Ajout à la collection",
+  "Ask anything, @ to add a title, / for commands":
+    "Demandez ce que vous voulez, @ pour ajouter un titre, / pour les commandes",
+  Assistant: "Assistant",
+  "Assistant options": "Options de l’assistant",
+  "Best match from your add-ons": "Meilleure source de vos extensions",
+  "Check my downloads": "Vérifier mes téléchargements",
+  "Checked downloads": "Téléchargements vérifiés",
+  "Checking your downloads": "Vérification de vos téléchargements",
+  "Choose a source": "Choisir une source",
+  Commands: "Commandes",
+  "Could not reach {service}. Check your connection.":
+    "Impossible de joindre {service}. Vérifiez votre connexion.",
+  "Create a collection": "Créer une collection",
+  "Create a collection called ": "Crée une collection nommée ",
+  'Created "{name}"': "« {name} » créée",
+  'Creating "{name}"': "Création de « {name} »",
+  "Delete all chats": "Supprimer toutes les discussions",
+  "Delete all chats?": "Supprimer toutes les discussions ?",
+  "Done in 1 step": "Terminé en 1 étape",
+  "Done in {n} steps": "Terminé en {n} étapes",
+  "Download {title}": "Télécharger {title}",
+  "Find me something new to watch based on what I like.":
+    "Trouve-moi quelque chose de nouveau à regarder selon mes goûts.",
+  "Find something new": "Trouver du nouveau",
+  "Find something to watch, sort your library into collections, or check on your downloads.":
+    "Trouvez quoi regarder, rangez votre bibliothèque en collections ou suivez vos téléchargements.",
+  "Finding posters": "Recherche des affiches",
+  "Finding the best source…": "Recherche de la meilleure source…",
+  "Found posters": "Affiches trouvées",
+  "Harbor applies personal changes right away. Other changes need your confirmation.":
+    "Harbor applique tout de suite les changements personnels. Les autres attendent votre confirmation.",
+  "Harbor downloads": "Téléchargements Harbor",
+  "Help me organize my library into collections.":
+    "Aide-moi à ranger ma bibliothèque en collections.",
+  "Help organize my library": "Aider à ranger ma bibliothèque",
+  "Hide chats": "Masquer les discussions",
+  "Message the assistant": "Écrire à l’assistant",
+  "New chat": "Nouvelle discussion",
+  "No chats found": "Aucune discussion trouvée",
+  "No direct source found.": "Aucune source directe trouvée.",
+  "No titles found": "Aucun titre trouvé",
+  "Not started.": "Non lancé.",
+  Older: "Plus ancien",
+  "Open AI settings": "Ouvrir les réglages IA",
+  "Open as side panel": "Ouvrir en panneau latéral",
+  "Open full page": "Ouvrir en pleine page",
+  "OpenRouter has free models, so you can try it without paying.":
+    "OpenRouter propose des modèles gratuits : vous pouvez essayer sans payer.",
+  "Opened the page": "Page ouverte",
+  "Opened the title": "Titre ouvert",
+  "Opening the page": "Ouverture de la page",
+  "Opening the title": "Ouverture du titre",
+  "Prepared the download": "Téléchargement préparé",
+  "Preparing the download": "Préparation du téléchargement",
+  "Previous 7 days": "7 derniers jours",
+  "Read collections": "Collections lues",
+  "Read library": "Bibliothèque lue",
+  "Reading your collections": "Lecture de vos collections",
+  "Reading your library": "Lecture de votre bibliothèque",
+  "Rename chat": "Renommer la discussion",
+  "Saved to your watchlist": "Ajouté à votre liste",
+  "Saves to": "Enregistré dans",
+  "Saving to your watchlist": "Ajout à votre liste",
+  "Search chats": "Rechercher des discussions",
+  'Searched for "{q}"': "« {q} » recherché",
+  'Searching for "{q}"': "Recherche de « {q} »",
+  "Season {s}, episode {e}": "Saison {s}, épisode {e}",
+  "Set up the assistant": "Configurer l’assistant",
+  "Show chats": "Afficher les discussions",
+  "Show my collections": "Montre mes collections",
+  "Stopped.": "Arrêté.",
+  "That model is not available right now. Pick another one.":
+    "Ce modèle n’est pas disponible pour le moment. Choisissez-en un autre.",
+  "The assistant uses your own OpenRouter or Groq key, the same one AI search uses. Your chats go only to the service you pick.":
+    "L’assistant utilise votre propre clé OpenRouter ou Groq, la même que la recherche IA. Vos discussions ne sont envoyées qu’au service choisi.",
+  "The download could not start.": "Le téléchargement n’a pas pu démarrer.",
+  "The model sent back an empty answer. Try again.":
+    "Le modèle a renvoyé une réponse vide. Réessayez.",
+  "This chat got too long for the model. Start a new chat.":
+    "Cette discussion est trop longue pour le modèle. Commencez-en une nouvelle.",
+  "This removes every assistant chat on this device. It cannot be undone.":
+    "Cela supprime toutes les discussions de l’assistant sur cet appareil. Action irréversible.",
+  "Type a title name": "Saisissez le nom d’un titre",
+  "Used a tool": "Outil utilisé",
+  "Wait for the current reply to finish.": "Attendez la fin de la réponse en cours.",
+  "What would you like help with?": "Comment puis-je vous aider ?",
+  "What's in my library?": "Qu’y a-t-il dans ma bibliothèque ?",
+  "Your chats will show up here.": "Vos discussions apparaîtront ici.",
+  "Your {service} account is out of credits. Pick a free model or add credits.":
+    "Votre compte {service} n’a plus de crédits. Choisissez un modèle gratuit ou ajoutez des crédits.",
+  "{model} via {service}": "{model} via {service}",
+  "{service} did not accept your key. Check it in Settings, AI.":
+    "{service} n’a pas accepté votre clé. Vérifiez-la dans Réglages, IA.",
+  "{service} is busy or your limit was reached. Wait a moment and try again.":
+    "{service} est occupé ou votre limite est atteinte. Patientez un instant puis réessayez.",
+  'Created the collection "{name}"': "Collection « {name} » créée",
+  'Added to "{name}": {titles}': "Ajouté à « {name} » : {titles}",
+  "Saved to your watchlist: {titles}": "Ajouté à ta liste : {titles}",
+  Undone: "Annulé",
+};
+
+export default studioAssistant;

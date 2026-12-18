@@ -5,12 +5,14 @@ import {
   Check,
   Eye,
   HardDrive,
+  House,
   Sparkles,
   Tag,
   Trophy,
   Type,
   Scaling,
 } from "../icons";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useSettings } from "@/lib/settings";
 import type { Settings, TvCardOptions } from "@/lib/settings/types";
 import { useT } from "@/lib/i18n";
@@ -51,6 +53,7 @@ export function CardsTab() {
     update({ ...sharedPatch, tvCardOptions: tvOptions });
   };
   const t = useT();
+  const studio = useIsStudio();
 
   const badgeFlags: PreviewFlags = {
     showImdb: settings.showImdbBadge && !!settings.tmdbKey,
@@ -108,6 +111,14 @@ export function CardsTab() {
           value={settings.showCardBadges}
           onChange={(v) => updateCard({ showCardBadges: v })}
         />
+        {studio && (
+          <ToggleRow
+            label={t("Show labels and scores on Home posters")}
+            leading={<House size={18} strokeWidth={2} />}
+            value={baseSettings.studioCardLabels}
+            onChange={(v) => update({ studioCardLabels: v })}
+          />
+        )}
         <SettingsWorkbench
           compact
           widePreview={layout === "tv"}

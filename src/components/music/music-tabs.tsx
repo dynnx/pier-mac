@@ -12,7 +12,7 @@ export type MusicTabId = "forYou" | "explore" | "library" | "sources";
 
 export const MUSIC_TABS: readonly MusicTabId[] = ["forYou", "library", "explore", "sources"];
 
-const TAB_LABEL_KEY: Record<MusicTabId, string> = {
+export const MUSIC_TAB_LABEL_KEY: Record<MusicTabId, string> = {
   forYou: "music.tab.forYou",
   explore: "music.tab.explore",
   library: "music.tab.library",
@@ -112,7 +112,7 @@ export function MusicTabs({
       ref={listRef}
       role="tablist"
       aria-label={t("music.sections")}
-      className={`relative flex h-[45px] items-end gap-[22px] border-b border-edge-soft ${className}`}
+      className={`music-tabs relative flex h-[45px] items-end gap-[22px] border-b border-edge-soft ${className}`}
     >
       {MUSIC_TABS.map((tab, index) => {
         const selected = tab === value;
@@ -134,7 +134,7 @@ export function MusicTabs({
               selected ? "text-ink" : "text-ink-subtle hover:text-ink"
             }`}
           >
-            <span>{t(TAB_LABEL_KEY[tab])}</span>
+            <span>{t(MUSIC_TAB_LABEL_KEY[tab])}</span>
             {showCount ? (
               <span className="font-mono text-[11px] font-medium tabular-nums text-ink-subtle">
                 {count}
@@ -146,6 +146,7 @@ export function MusicTabs({
       {indicator ? (
         <span
           aria-hidden="true"
+          data-music-tab-line
           className="pointer-events-none absolute bottom-[-1px] left-0 h-0.5 rounded-full bg-accent transition-[transform,width] duration-200 ease-out"
           style={{ width: `${indicator.width}px`, transform: `translateX(${indicator.left}px)` }}
         />

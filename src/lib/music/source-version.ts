@@ -32,6 +32,8 @@ export function shouldResolvePreferredSource(
     !directFile(track.playbackUrl) &&
     track.mediaKind !== "video" &&
     track.connectorId !== "local" &&
+    // Picked from the listener's own library, like a local file.
+    track.connectorId !== "applemusic" &&
     track.connectorId !== preferred,
   );
 }

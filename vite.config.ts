@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { defineConfig, type HttpProxy, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
@@ -54,7 +54,6 @@ function servePublicMediapipe() {
 // desktop GPU and video frames, and the rest belongs to desktop-only pages.
 const NOT_ON_TV = [
   /^(mp-wasm|models|manga-demos|shader-demos)$/,
-  /^(mangahero|ebook-hero-open-books|manga-paper-boat)\.png$/,
   /^ort-wasm-.*\.wasm$/,
   /^miku-.*\.webp$/,
 ];
@@ -73,7 +72,46 @@ function dropDesktopAssets(): Plugin {
   };
 }
 
+// Harbor Server (`vite build --mode server --outDir <folder>`) is the web app with a small server
+// behind it. What needs a desktop app is left out, and src/lib/server/boot.ts starts first.
+const NOT_ON_SERVER = [
+  /^(mp-wasm|models|manga-demos|shader-demos)$/,
+  /^ort-wasm-.*\.wasm$/,
+  /\.(onnx|tflite)$/,
+  // Only Music shows these, and Music needs the desktop app.
+  /^miku-.*\.webp$/,
+];
+
+function harborServerBuild(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "harbor-server-build",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html
+          .replace('<script type="module" src="/src/boot-artwork.ts"></script>', "")
+          .replace('src="/src/main.tsx"', 'src="/src/lib/server/boot.ts"'),
+    },
+    async closeBundle() {
+      for (const dir of [outDir, `${outDir}/assets`])
+        for (const name of readdirSync(dir))
+          if (NOT_ON_SERVER.some((pattern) => pattern.test(name)))
+            rmSync(`${dir}/${name}`, { recursive: true });
+      // Manga add-ons run in this file, which the server sends without any network access.
+      const sandbox = readFileSync("src/lib/manga/plugins/sandbox.ts", "utf8");
+      const source = /SANDBOX_SOURCE = String\.raw`([\s\S]*?)`;/.exec(sandbox);
+      if (!source) throw new Error("The manga add-on worker was not found in sandbox.ts.");
+      writeFileSync(`${outDir}/plugin-worker.js`, source[1]);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
+  const server = mode === "server";
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
   return {
@@ -84,6 +122,7 @@ export default defineConfig(({ mode }) => {
       silenceMediapipeSourcemap(),
       servePublicMediapipe(),
       ...(android ? [dropDesktopAssets()] : []),
+      ...(server ? [harborServerBuild()] : []),
     ],
     clearScreen: false,
     define: {
@@ -117,13 +156,15 @@ export default defineConfig(({ mode }) => {
             rollupOptions: { input: { tv: "index-tv.html", main: "index.html" } },
           },
         }
-      : {
-          build: {
-            rollupOptions: {
-              input: { main: "index.html", retro: "retro-player.html", tray: "tray.html" },
+      : server
+        ? { build: { sourcemap: false, rollupOptions: { input: { main: "index.html" } } } }
+        : {
+            build: {
+              rollupOptions: {
+                input: { main: "index.html", retro: "retro-player.html", tray: "tray.html" },
+              },
             },
-          },
-        }),
+          }),
     server: {
       host: devHost || "127.0.0.1",
       port: 1420,
@@ -172,6 +213,19 @@ export default defineConfig(({ mode }) => {
           "api.deepseek.com",
           "lolesports.com",
           "valorantesports.com",
+          // FMHY ebook sources (CORS-less; see safe-fetch.ts PROXY_HOSTS).
+          "z-lib.gd",
+          "booksee.org",
+          "m.booksee.org",
+          "dl.booksee.org",
+          "libgen.se",
+          "libgen.st",
+          "libgen.rs",
+          "libgen.li",
+          "welib.org",
+          "bdebooks.com",
+          "ebookoz.net",
+          "manybooks.net",
         ].map((host) => [
           `/api-proxy/${host}`,
           {
@@ -191,6 +245,38 @@ export default defineConfig(({ mode }) => {
                         "sec-fetch-dest",
                       ])
                         request.removeHeader(name);
+                    });
+                  },
+                }
+              : {}),
+            ...(host === "z-lib.gd"
+              ? {
+                  configure(proxy: HttpProxy.ProxyServer) {
+                    // Z-Library's challenge sets bsrv + laravel_session cookies. Through the
+                    // dev proxy those land in the browser jar under our own origin, and Chrome
+                    // then REPLACES the app's manual Cookie header with the whole jar — so the
+                    // mined c_token gets buried under junk (and invisible HttpOnly entries) and
+                    // z-lib answers 403. Scrub both directions: forward only the PoW cookies,
+                    // and keep bsrv/laravel_session from ever entering the jar.
+                    proxy.on("proxyReq", (request) => {
+                      const cookie = request.getHeader("cookie");
+                      if (!cookie) return;
+                      const kept = String(cookie)
+                        .split(";")
+                        .map((part) => part.trim())
+                        .filter((part) => /^(c_token|c_time)=/.test(part));
+                      if (kept.length) request.setHeader("cookie", kept.join("; "));
+                      else request.removeHeader("cookie");
+                    });
+                    proxy.on("proxyRes", (response) => {
+                      const setCookie = response.headers["set-cookie"];
+                      if (!setCookie) return;
+                      const kept = (Array.isArray(setCookie) ? setCookie : [setCookie]).filter(
+                        (value) => /^\s*(c_token|c_time)=/.test(value),
+                      );
+                      if (kept.length === setCookie.length) return;
+                      if (kept.length) response.headers["set-cookie"] = kept;
+                      else delete response.headers["set-cookie"];
                     });
                   },
                 }

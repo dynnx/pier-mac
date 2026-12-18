@@ -22,6 +22,8 @@ import {
 import { useContextMenu } from "@/lib/context-menu";
 import { useDownloadActions } from "./downloads/download-actions";
 import { useT } from "@/lib/i18n";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { StudioDownloads } from "./downloads/studio/studio-downloads";
 import { StreamingNowButton } from "./downloads/streaming-now";
 import { Recordings } from "./downloads/recordings";
 import { DownloadRow } from "./downloads/download-row";
@@ -81,6 +83,11 @@ function buildGroups(items: DownloadItem[]): DownloadGroup[] {
 }
 
 export function DownloadsView({ active = false }: { active?: boolean }) {
+  const studio = useIsStudio();
+  return studio ? <StudioDownloads active={active} /> : <ClassicDownloadsView active={active} />;
+}
+
+function ClassicDownloadsView({ active }: { active: boolean }) {
   const t = useT();
   const items = useDownloads();
   const contextMenu = useContextMenu();
@@ -123,7 +130,7 @@ export function DownloadsView({ active = false }: { active?: boolean }) {
   );
   const subtitle =
     visibleItems.length === 0
-      ? t("Saved movies, episodes, and eBooks for offline use")
+      ? t("Saved movies and episodes for offline use")
       : [
           visibleItems.length === 1
             ? t("1 item")

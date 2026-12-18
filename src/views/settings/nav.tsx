@@ -10,6 +10,7 @@ import {
 } from "./search-match";
 import { settingsAnchor, type SectionId } from "./shared";
 import { TOP_GROUPS } from "./groups";
+import { offOnServer } from "@/lib/server/info";
 import { markSectionSeen, useSettingsNew } from "./settings-new";
 import { useStreamPluginCount } from "@/lib/plugins";
 import { useInstallFeatures } from "@/lib/features/install";
@@ -1132,7 +1133,7 @@ export type SettingsOption = {
   tab?: string;
   anchorTitle?: string;
   keywords?: string[];
-  feature?: "games" | "library";
+  feature?: "games" | "library" | "music" | "ebook";
 };
 
 const NAV_ITEM_BY_ID = new Map(NAV_GROUPS.flatMap((g) => g.items).map((i) => [i.id, i] as const));
@@ -1240,6 +1241,20 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "update all plugins",
       "install plugin",
     ],
+  },
+  {
+    label: "Add a video site",
+    section: "plugins",
+    tab: "video-sites",
+    anchorTitle: "Add a video site",
+    keywords: ["video sites", "grayjay", "add video site", "channels", "watch videos"],
+  },
+  {
+    label: "Your video sites",
+    section: "plugins",
+    tab: "video-sites",
+    anchorTitle: "Your video sites",
+    keywords: ["video sites", "remove video site", "update video site", "grayjay"],
   },
   {
     label: "Check repositories daily",
@@ -3741,7 +3756,16 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     section: "library",
     tab: "home",
     anchorTitle: "Home layout",
-    keywords: ["new episodes", "recent episodes", "aired", "episode row", "dismiss"],
+    keywords: [
+      "new episodes",
+      "recent episodes",
+      "new releases",
+      "coming up",
+      "continue reading",
+      "aired",
+      "episode row",
+      "dismiss",
+    ],
   },
   {
     label: "Show every addon row",
@@ -3784,6 +3808,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "home",
     anchorTitle: "Home layout",
     keywords: ["anime", "continue watching", "anime tab", "hide anime on home", "anime room"],
+  },
+  {
+    label: "studioHome.liveInContinue",
+    section: "library",
+    tab: "home",
+    anchorTitle: "Home layout",
+    keywords: ["continue watching", "live tv", "live channels", "hide live tv", "recent channels"],
   },
   {
     label: "Advance Continue Watching to the next episode",
@@ -8309,6 +8340,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "privacy",
     anchorTitle: "Discord Rich Presence",
     keywords: ["music on discord", "now playing status", "listening presence", "track on discord"],
+    feature: "music",
   },
   {
     label: "Watch party join button",
@@ -10308,6 +10340,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "song artwork icon",
       "spotify style icon",
     ],
+    feature: "music",
   },
   {
     label: "App icon",
@@ -10972,6 +11005,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "pdf download folder",
       "kindle",
     ],
+    feature: "ebook",
   },
   {
     label: "Show seconds",
@@ -11051,6 +11085,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "books api",
       "reading list",
     ],
+    feature: "ebook",
   },
   {
     label: "Home servers (Jellyfin, Emby, Plex)",
@@ -11071,6 +11106,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "plex library",
       "connect my server",
     ],
+  },
+  {
+    label: "Audiobooks (Audiobookshelf)",
+    section: "streaming",
+    tab: "home-servers",
+    anchorTitle: "Audiobooks",
+    keywords: ["audiobookshelf", "audiobook server", "podcast server", "listen to books"],
   },
   {
     label: "Connect a home server",
@@ -11566,6 +11608,60 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Use each theme's own layout",
+    section: "theme",
+    tab: "interface",
+    anchorTitle: "Menu",
+    keywords: ["theme layout", "old layout", "classic layout", "old look", "new look", "studio"],
+  },
+  {
+    label: "Menu position",
+    section: "theme",
+    tab: "interface",
+    anchorTitle: "Menu",
+    keywords: [
+      "menu position",
+      "left menu",
+      "top menu",
+      "sidebar",
+      "top bar",
+      "menu on top",
+      "move the sidebar",
+      "navigation bar",
+      "tabs at the top",
+    ],
+  },
+  {
+    label: "Menu style",
+    section: "theme",
+    tab: "interface",
+    anchorTitle: "Menu",
+    keywords: [
+      "menu style",
+      "old menu",
+      "classic menu",
+      "floating menu",
+      "new menu",
+      "floating panel",
+      "old sidebar",
+    ],
+  },
+  {
+    label: "Collapse menu",
+    section: "theme",
+    tab: "interface",
+    anchorTitle: "Menu",
+    keywords: [
+      "collapse menu",
+      "collapse sidebar",
+      "hide labels",
+      "icons only",
+      "smaller sidebar",
+      "fold the menu",
+      "mini sidebar",
+    ],
+  },
+  {
     label: "Animated sidebar icons",
     section: "theme",
     anchorTitle: "Sidebar",
@@ -11620,6 +11716,7 @@ export function useNavSearch(trimmed: string) {
     for (const group of NAV_GROUPS) {
       const groupHit = group.heading ? matchesSettingsSearch(trimmed, [group.heading], t) : false;
       for (const item of group.items) {
+        if (offOnServer(item.id)) continue;
         const hit =
           groupHit || matchesSettingsSearch(trimmed, [item.label], t, item.keywords ?? []);
         if (hit) out.push(item);
@@ -11635,8 +11732,12 @@ export function useNavSearch(trimmed: string) {
     if (!trimmed) return null;
     return SETTINGS_OPTIONS.filter(
       (o) =>
+        !offOnServer(o.section) &&
+        !offOnServer(`${o.section}.${o.tab}`) &&
         (o.feature !== "games" || gamesEnabled) &&
         (o.feature !== "library" || libraryEnabled) &&
+        (o.feature !== "music" || features.music) &&
+        (o.feature !== "ebook" || features.ebook) &&
         matchesSettingsSearch(
           trimmed,
           o.anchorTitle ? [o.label, o.anchorTitle] : [o.label],
@@ -11648,7 +11749,7 @@ export function useNavSearch(trimmed: string) {
         rankSettingsSearch(trimmed, a.label, a.keywords ?? []) -
         rankSettingsSearch(trimmed, b.label, b.keywords ?? []),
     );
-  }, [gamesEnabled, libraryEnabled, t, trimmed]);
+  }, [features.ebook, features.music, gamesEnabled, libraryEnabled, t, trimmed]);
   return { matches, optionMatches };
 }
 
@@ -11961,10 +12062,7 @@ export function SettingsNav({
         : null,
     playerLayout: null,
     controllers: settings.controllerSupportEnabled ? "on" : null,
-    theme:
-      settings.theme.preset === "cool-grey" && settings.theme.fontPair === "sentient-switzer"
-        ? null
-        : "•",
+    theme: settings.theme.preset === "studio" && settings.theme.fontPair === "inter" ? null : "•",
     badges: null,
     awardIcons: null,
     dmNotifications: null,

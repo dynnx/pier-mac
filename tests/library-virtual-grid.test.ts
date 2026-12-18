@@ -32,12 +32,12 @@ test("grouped library grids virtualize per group when given a scroll ref", () =>
 test("library view wires the scroll ref into watchlist tabs", () => {
   assert.match(
     library,
-    /<WatchlistTab mode="library" scrollRef=\{scrollRef\} \/>/,
+    /<WatchlistTab\s+mode="library"\s+scrollRef=\{scrollRef\}[\s/]/,
     "library tab must pass scrollRef",
   );
   assert.match(
     library,
-    /<WatchlistTab mode="watchlist" scrollRef=\{scrollRef\} \/>/,
+    /<WatchlistTab\s+mode="watchlist"\s+scrollRef=\{scrollRef\}[\s/]/,
     "watchlist tab must pass scrollRef",
   );
 });

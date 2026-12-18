@@ -30,6 +30,7 @@ import { suwayomiSourcesRevision } from "./sources/suwayomi/source-events";
 import { suwayomiSourceOrderRevision } from "./sources/suwayomi/source-order";
 import { mangaLibraryRevision } from "./library-events";
 import { getMangaReadingPrefs } from "./reading-prefs";
+import { failureOf } from "./source-failure";
 import { loadMangaLangFilter, mangaLangFilterRevision } from "./lang-filter";
 import type { MangaChapter, MangaProvider, MangaSummary } from "./types";
 
@@ -166,6 +167,10 @@ async function attempt<T>(run: () => Promise<T>, tries: number, ms: number): Pro
       return await withTimeout(run(), ms);
     } catch (e) {
       last = e;
+      const why = failureOf(e);
+      // Asking again at once helps none of these, and a long silence was long enough.
+      if (why === "offline" || why === "blocked" || why === "busy") break;
+      if (why === "slow" && ms > CALL_TIMEOUT * 5) break;
     }
   }
   throw last instanceof Error ? last : new Error("Manga source failed");
@@ -754,9 +759,16 @@ export function resumeChapters(id: string): Promise<MangaChapter[]> {
 export async function streamChapters(
   id: string,
   onChunk: (chs: MangaChapter[]) => void,
-  opts?: { refresh?: boolean; onSource?: (sourceId: string, answer: SourceAnswer) => void },
+  opts?: {
+    refresh?: boolean;
+    onSource?: (sourceId: string, answer: SourceAnswer) => void;
+    /** The title's name, so the other sources can be asked when its own one is down. */
+    title?: string;
+    /** Asks only this source. */
+    only?: string;
+  },
 ): Promise<void> {
-  if (isCatalogueId(id)) return streamCatalogueChapters(id, onChunk, opts?.onSource);
+  if (isCatalogueId(id)) return streamCatalogueChapters(id, onChunk, opts?.onSource, opts?.only);
   if (isPortableMangaId(id)) {
     const chapters = await mangaChapters(id, opts).catch(() => [] as MangaChapter[]);
     if (chapters.length) onChunk(chapters);
@@ -766,7 +778,10 @@ export async function streamChapters(
   if (opts?.refresh) cache.delete(`${activeMangaSourceId()}|chapters.own|${id}`);
   const subs = aggregateSubProviders();
   if (subs.length < 2) {
-    const chs = await mangaChapters(id, opts).catch(() => [] as MangaChapter[]);
+    const chs = await mangaChapters(id, { refresh: opts?.refresh }).catch((error) => {
+      if (subs[0]) opts?.onSource?.(subs[0].id, failureOf(error));
+      return [] as MangaChapter[];
+    });
     if (chs.length) onChunk(chs);
     return;
   }
@@ -786,7 +801,7 @@ export async function streamChapters(
     activeMangaProvider().id,
     opts,
   );
-  if (all.length) settle(key, all);
+  if (all.length && !opts?.only) settle(key, all);
 }
 
 export function chapterPages(chapterId: string, refresh = false) {

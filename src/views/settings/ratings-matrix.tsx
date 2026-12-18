@@ -118,6 +118,7 @@ function MiniToggle({
       onClick={onClick}
       aria-label={label}
       role="switch"
+      data-ctl="switch"
       aria-checked={on}
       className={`grid h-11 w-12 shrink-0 place-items-center ${
         disabled ? "cursor-not-allowed opacity-60" : ""

@@ -14,6 +14,8 @@ export type ChannelStat = {
   sourceId: string;
   count: number;
   lastAt: number;
+  /** Taken out of "Continue watching" by hand; watching the channel again brings it back. */
+  dismissed?: boolean;
 };
 
 let cache: Record<string, ChannelStat> | null = null;
@@ -25,7 +27,10 @@ function load(): Record<string, ChannelStat> {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    cache = parsed && typeof parsed === "object" ? (parsed as Record<string, ChannelStat>) : {};
+    cache =
+      parsed && typeof parsed === "object"
+        ? (parsed as Record<string, ChannelStat>)
+        : {};
   } catch {
     cache = {};
   }
@@ -82,10 +87,22 @@ export function topChannels(limit: number, sourceId?: string): ChannelStat[] {
   return all.slice(0, limit);
 }
 
-export function recentChannels(limit: number, sourceId?: string): ChannelStat[] {
-  const all = bySource(Object.values(load()), sourceId);
+export function recentChannels(
+  limit: number,
+  sourceId?: string,
+): ChannelStat[] {
+  const all = bySource(Object.values(load()), sourceId).filter(
+    (s) => !s.dismissed,
+  );
   all.sort((a, b) => b.lastAt - a.lastAt);
   return all.slice(0, limit);
+}
+
+/** Removes a channel from "Continue watching" without forgetting how often it was watched. */
+export function dismissRecentChannel(id: string): void {
+  const map = load();
+  if (!map[id] || map[id].dismissed) return;
+  persist({ ...map, [id]: { ...map[id], dismissed: true } });
 }
 
 export function clearChannelStats(): void {

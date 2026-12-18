@@ -299,9 +299,10 @@ export function generateRoomCode(): RoomCode {
   return out;
 }
 
+/** Codes have 6 letters and digits in a room on a relay, 8 in a simple room. */
 export function normalizeRoomCode(input: string): RoomCode {
   return input
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "")
-    .slice(0, ROOM_CODE_LENGTH);
+    .slice(0, 8);
 }

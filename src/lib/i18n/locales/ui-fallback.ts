@@ -1,18 +1,42 @@
 // Newly introduced UI copy remains usable until each locale provides an override.
 const uiFallback: Record<string, string> = {
+  // Sports
+  "Your events": "Your events",
+  "From your sports": "From your sports",
+  "Coming up for you": "Coming up for you",
+  "From the teams, leagues and games you picked.": "From the teams, leagues and games you picked.",
+  "Follow your teams and their games come first.": "Follow your teams and their games come first.",
+  "Pick your teams": "Pick your teams",
+  "Show everything": "Show everything",
+  "None of your events are live right now.": "None of your events are live right now.",
+  "Nothing scheduled for your teams and leagues yet.":
+    "Nothing scheduled for your teams and leagues yet.",
+  "Follow more teams or leagues, or look through every sport.":
+    "Follow more teams or leagues, or look through every sport.",
+  "Only from the teams, leagues and games you picked. Your teams come first. In a league where you follow a team, other games only show up when a title is on the line.":
+    "Only from the teams, leagues and games you picked. Your teams come first. In a league where you follow a team, other games only show up when a title is on the line.",
+  "Nothing scheduled this week.": "Nothing scheduled this week.",
+  "Loading your events…": "Loading your events…",
+  "Search teams, or type any team's name": "Search teams, or type any team's name",
+  "Follow “{name}”": "Follow “{name}”",
   // Live TV
   "A guide has no channels of its own": "A guide has no channels of its own",
   "No playlist is switched on": "No playlist is switched on",
-  "Add a playlist from the menu above and these listings fill it in.": "Add a playlist from the menu above and these listings fill it in.",
-  "Open the playlist menu above and switch one on.": "Open the playlist menu above and switch one on.",
+  "Add a playlist from the menu above and these listings fill it in.":
+    "Add a playlist from the menu above and these listings fill it in.",
+  "Open the playlist menu above and switch one on.":
+    "Open the playlist menu above and switch one on.",
   "Guide only": "Guide only",
   "User-Agent": "User-Agent",
   "Harbor's own": "Harbor's own",
-  "The name Harbor gives your provider. Only fill this in if they asked for one.": "The name Harbor gives your provider. Only fill this in if they asked for one.",
-  "A guide on its own has no channels. Its listings are added to the playlists you already have, wherever theirs is missing something.": "A guide on its own has no channels. Its listings are added to the playlists you already have, wherever theirs is missing something.",
+  "The name Harbor gives your provider. Only fill this in if they asked for one.":
+    "The name Harbor gives your provider. Only fill this in if they asked for one.",
+  "A guide on its own has no channels. Its listings are added to the playlists you already have, wherever theirs is missing something.":
+    "A guide on its own has no channels. Its listings are added to the playlists you already have, wherever theirs is missing something.",
   "User-Agent (optional)": "User-Agent (optional)",
   "Listings only": "Listings only",
-  "An XMLTV address. Its listings are added to the playlists you have.": "An XMLTV address. Its listings are added to the playlists you have.",
+  "An XMLTV address. Its listings are added to the playlists you have.":
+    "An XMLTV address. Its listings are added to the playlists you have.",
   // Manga
   "Choose for me": "Choose for me",
   "Choose for me: {layout}": "Choose for me: {layout}",
@@ -57,9 +81,28 @@ const uiFallback: Record<string, string> = {
   "Newest first": "Newest first",
   "Oldest first": "Oldest first",
   // Harbor Plus
-  "Control this computer from the Harbor iPhone app: play, pause, send titles, and keep manga in step.":
-    "Control this computer from the Harbor iPhone app: play, pause, send titles, and keep manga in step.",
-  "Let iPhones find this computer": "Let iPhones find this computer",
+  "Control this computer from the Harbor iPhone app: play, pause, send titles, and keep manga in step. Other Harbors at home can play things here too.":
+    "Control this computer from the Harbor iPhone app: play, pause, send titles, and keep manga in step. Other Harbors at home can play things here too.",
+  "Let iPhones and other Harbors find this computer":
+    "Let iPhones and other Harbors find this computer",
+  "Play on another Harbor": "Play on another Harbor",
+  "It goes on over there from where you are now.": "It goes on over there from where you are now.",
+  "Looking for other Harbors…": "Looking for other Harbors…",
+  "No other Harbor is open on this Wi-Fi. Open Harbor on the other device. On a computer, also let other devices find it in Settings, Remotes.":
+    "No other Harbor is open on this Wi-Fi. Open Harbor on the other device. On a computer, also let other devices find it in Settings, Remotes.",
+  "asks for a code the first time": "asks for a code the first time",
+  "Type the code shown on {name}": "Type the code shown on {name}",
+  "{name} isn't answering. Check that Harbor is open there.":
+    "{name} isn't answering. Check that Harbor is open there.",
+  "Another device is being paired with {name} right now. Try again in a moment.":
+    "Another device is being paired with {name} right now. Try again in a moment.",
+  "Too many tries. Wait a moment, then try again.":
+    "Too many tries. Wait a moment, then try again.",
+  "That code doesn't match.": "That code doesn't match.",
+  "That code ran out. Choose {name} again for a new one.":
+    "That code ran out. Choose {name} again for a new one.",
+  "{name} asks for a new code.": "{name} asks for a new code.",
+  Computer: "Computer",
   "Only on your own Wi-Fi, and only after typing the code this computer shows once.":
     "Only on your own Wi-Fi, and only after typing the code this computer shows once.",
   "This computer couldn't be announced on your Wi-Fi. Turn this off and on to try again.":
@@ -80,8 +123,6 @@ const uiFallback: Record<string, string> = {
   "Falling snow": "Falling snow",
   "Drifts over Harbor until 6 January. Never over a video or a book.":
     "Drifts over Harbor until 6 January. Never over a video or a book.",
-  "Santa's sleigh": "Santa's sleigh",
-  "Flies past now and then.": "Flies past now and then.",
   "Days until Christmas": "Days until Christmas",
   "A countdown on Home.": "A countdown on Home.",
   "Christmas colors": "Christmas colors",
@@ -4642,6 +4683,11 @@ const uiFallback: Record<string, string> = {
     "{home} goal line on the left, {away} goal line on the right.",
   "In progress": "In progress",
   "Expected back {date}": "Expected back {date}",
+  "Saved movies and episodes for offline use": "Saved movies and episodes for offline use",
+  "Show your favourite games on your profile": "Show your favourite games on your profile",
+  "Always show the main sports": "Always show the main sports",
+  "Football, basketball, hockey, baseball, soccer and more, next to your own picks.":
+    "Football, basketball, hockey, baseball, soccer and more, next to your own picks.",
   "Only my teams": "Only my teams",
   "Keep the Sports home to the teams you follow. Needs at least one followed team.":
     "Keep the Sports home to the teams you follow. Needs at least one followed team.",
@@ -4707,6 +4753,108 @@ const uiFallback: Record<string, string> = {
   "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream.":
     "If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream.",
   "90 min": "90 min",
+  "Year in review": "Year in review",
+  "Counted only on this computer from what you play in Harbor. Nothing is uploaded.":
+    "Counted only on this computer from what you play in Harbor. Nothing is uploaded.",
+  "Nothing counted yet": "Nothing counted yet",
+  "Watch something and it will show up here. Harbor starts counting from now.":
+    "Watch something and it will show up here. Harbor starts counting from now.",
+  Year: "Year",
+  "{hours} hours watched in {year}": "{hours} hours watched in {year}",
+  "{days} days with something playing, {titles} different titles.":
+    "{days} days with something playing, {titles} different titles.",
+  "Movies and series": "Movies and series",
+  Movies: "Movies",
+  Series: "Series",
+  "Busiest month": "Busiest month",
+  "Favourite day of the week": "Favourite day of the week",
+  "Longest single day": "Longest single day",
+  "Longest streak": "Longest streak",
+  "{days} days in a row": "{days} days in a row",
+  "Clear the counted history": "Clear the counted history",
+  "Removes only this log. Your library and watched marks stay.":
+    "Removes only this log. Your library and watched marks stay.",
+  "Free Creative Commons and open-access books": "Free Creative Commons and open-access books",
+  "Search public-domain editions, read through Internet Archive scans":
+    "Search public-domain editions, read through Internet Archive scans",
+  "Public-domain and openly licensed books (not lending-only copies)":
+    "Public-domain and openly licensed books (not lending-only copies)",
+  "Play-by-play (NHL feed)": "Play-by-play (NHL feed)",
+  "Data from the NHL's public feed. It is unofficial and may change.":
+    "Data from the NHL's public feed. It is unofficial and may change.",
+  "Data from MLB's public stats feed. It is unofficial and may change.":
+    "Data from MLB's public stats feed. It is unofficial and may change.",
+  "Pitch data": "Pitch data",
+  "Pitch mix": "Pitch mix",
+  "At-bat": "At-bat",
+  "At-bat results (MLB feed)": "At-bat results (MLB feed)",
+  Earlier: "Earlier",
+  Later: "Later",
+  count: "count",
+  avg: "avg",
+  top: "top",
+  "Where each pitch crossed the plate": "Where each pitch crossed the plate",
+  "Skip sponsor segments in YouTube videos": "Skip sponsor segments in YouTube videos",
+  "Uses SponsorBlock (sponsor.ajay.app, CC BY-NC-SA 3.0, community-made) to skip sponsor, self-promo and reminder segments in YouTube videos Harbor plays itself: trailers and sports video cards. YouTube players that Harbor only embeds cannot be skipped.":
+    "Uses SponsorBlock (sponsor.ajay.app, CC BY-NC-SA 3.0, community-made) to skip sponsor, self-promo and reminder segments in YouTube videos Harbor plays itself: trailers and sports video cards. YouTube players that Harbor only embeds cannot be skipped.",
+  "This page can't lock keys. Use the Harbor app, or open this page over https.":
+    "This page can't lock keys. Use the Harbor app, or open this page over https.",
+  "Checking the passphrase…": "Checking the passphrase…",
+  "GitHub can't be reached. Check the connection and try again.":
+    "GitHub can't be reached. Check the connection and try again.",
+  "Something on GitHub doesn't open with this passphrase, so it is left alone.":
+    "Something on GitHub doesn't open with this passphrase, so it is left alone.",
+  "Keys, sign-ins, PINs and addons sync, locked with your passphrase.":
+    "Keys, sign-ins, PINs and addons sync, locked with your passphrase.",
+  "That passphrase doesn't open what is on GitHub.":
+    "That passphrase doesn't open what is on GitHub.",
+  "The passphrase was changed on another device. Enter the new one.":
+    "The passphrase was changed on another device. Enter the new one.",
+  "Enter your sync passphrase to bring keys and sign-ins.":
+    "Enter your sync passphrase to bring keys and sign-ins.",
+  "The first device you enter it on sets it. It never leaves your devices, and nobody can get it back for you.":
+    "The first device you enter it on sets it. It never leaves your devices, and nobody can get it back for you.",
+  "Addons, keys, sign-ins and PINs sync only between devices where you entered the same sync passphrase, your iPhone too. Enter it on each one.":
+    "Addons, keys, sign-ins and PINs sync only between devices where you entered the same sync passphrase, your iPhone too. Enter it on each one.",
+  "Sync passphrase": "Sync passphrase",
+  "Change passphrase": "Change passphrase",
+  Lock: "Lock",
+  "At least 8 characters": "At least 8 characters",
+  "Change the sync passphrase?": "Change the sync passphrase?",
+  "Your other devices ask for the new one before they bring keys and sign-ins again.":
+    "Your other devices ask for the new one before they bring keys and sign-ins again.",
+  "New sync passphrase": "New sync passphrase",
+  "Enter passphrase": "Enter passphrase",
+  // Casting through the system's AirPlay and Google Cast pickers (src/lib/cast/system-cast.ts).
+  "A browser can't scan for Roku or DLNA TVs. Use AirPlay in Safari or Google Cast in Chrome, or the Harbor app on a computer for every kind of TV.":
+    "A browser can't scan for Roku or DLNA TVs. Use AirPlay in Safari or Google Cast in Chrome, or the Harbor app on a computer for every kind of TV.",
+  "Google TV can't cast to Chromecast, Roku or DLNA TVs: Harbor's casting engine is in the desktop app only. Play on another Harbor still works.":
+    "Google TV can't cast to Chromecast, Roku or DLNA TVs: Harbor's casting engine is in the desktop app only. Play on another Harbor still works.",
+  "Apple TVs and AirPlay 2 TVs that ask for a code aren't listed here. Use Screen Mirroring in Control Center, or pick the built-in player in Settings, Player to get the AirPlay picker.":
+    "Apple TVs and AirPlay 2 TVs that ask for a code aren't listed here. Use Screen Mirroring in Control Center, or pick the built-in player in Settings, Player to get the AirPlay picker.",
+  "A browser can't look for other Harbors on your Wi-Fi. To play on an Apple TV or Google TV Harbor, send it from the Harbor app on your iPhone or computer.":
+    "A browser can't look for other Harbors on your Wi-Fi. To play on an Apple TV or Google TV Harbor, send it from the Harbor app on your iPhone or computer.",
+  "Google TV can't cast to other TVs. Use Play on another Harbor.":
+    "Google TV can't cast to other TVs. Use Play on another Harbor.",
+  "This browser can't cast. Use Safari for AirPlay or Chrome for Google Cast.":
+    "This browser can't cast. Use Safari for AirPlay or Chrome for Google Cast.",
+  "No Google Cast device answered. Make sure it's on and on the same Wi-Fi.":
+    "No Google Cast device answered. Make sure it's on and on the same Wi-Fi.",
+  "This stream can't be sent with Chrome's picker. Use Chrome's menu, Cast, then Cast tab.":
+    "This stream can't be sent with Chrome's picker. Use Chrome's menu, Cast, then Cast tab.",
+  "Couldn't start Google Cast.": "Couldn't start Google Cast.",
+  "Cast with this device's picker": "Cast with this device's picker",
+  AirPlay: "AirPlay",
+  "No AirPlay device found yet": "No AirPlay device found yet",
+  "Apple TV, AirPlay 2 TVs and speakers": "Apple TV, AirPlay 2 TVs and speakers",
+  "Google Cast": "Google Cast",
+  "Chromecast and Google TV": "Chromecast and Google TV",
+  "Update channel": "Update channel",
+  Public: "Public",
+  "Beta gets test builds first, plus every public release.":
+    "Beta gets test builds first, plus every public release.",
+  "Public gets finished releases only.": "Public gets finished releases only.",
+  "Harbor Plus {version}": "Harbor Plus {version}",
 };
 
 export default uiFallback;

@@ -1,0 +1,549 @@
+/*
+ * Studio settings: a two-column page (grouped page list on the left, the page on the right),
+ * smaller rows in surface cards, slim switches and a grey "Saved" hint. Everything is scoped to
+ * `.sset-shell`, which settings.tsx renders only while the Studio look is active, so the classic
+ * settings page and the other themes are untouched. The theme variants restyle it through the
+ * `--sset-*` hooks set in src/themes/studio-variants/studio-variants.css.
+ */
+
+.harbor-settings-shell.sset-shell {
+  --hset-content-max: 1120px;
+  --hset-pad-inline: 0px;
+  --hset-group-gap: 12px;
+
+  --hset-row-min-h: 68px;
+  --hset-row-pad-block: 14px;
+  --hset-row-pad-inline: 20px;
+  --hset-row-gutter: 32px;
+  --hset-row-radius: 8px;
+  --hset-lead-box: 20px;
+
+  --hset-title-size: 16px;
+  --hset-title-lh: 22px;
+  --hset-desc-size: 14px;
+  --hset-desc-lh: 20px;
+  --hset-desc-measure: 76ch;
+  --hset-note-size: 14px;
+  --hset-note-lh: 20px;
+
+  --hset-switch-w: 42px;
+  --hset-switch-h: 26px;
+  --hset-switch-knob: 20px;
+  --hset-switch-pad: 3px;
+  --hset-switch-travel: 16px;
+
+  --hset-ctl-h: 38px;
+  --hset-ctl-max: 340px;
+  --hset-radius-ctl: 8px;
+  --hset-radius-field: 8px;
+
+  --sset-nav-w: 264px;
+  --sset-gap: clamp(28px, 4vw, 56px);
+  --sset-soft-ink: color-mix(in srgb, var(--color-ink) 74%, var(--color-canvas));
+  --sset-card-bg: color-mix(in srgb, var(--color-surface) 92%, transparent);
+
+  background: transparent;
+}
+
+.sset-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: var(--sset-nav-w) minmax(0, 1fr);
+  column-gap: var(--sset-gap);
+  padding-inline: max(24px, calc((100% - 1440px) / 2)) 24px;
+}
+
+/* Left column */
+
+.sset-nav {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding-block: 18px 16px;
+}
+
+.sset-nav-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-inline: 4px;
+}
+
+.sset-brand {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.4px;
+}
+
+.sset-account {
+  margin: -12px 0 4px;
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sset-search {
+  inline-size: 100%;
+}
+
+.sset-pills {
+  align-self: flex-start;
+}
+
+.sset-nav-list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  margin-block-start: 18px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  animation: sset-fade-in var(--studio-dur-base, 180ms) var(--studio-ease, ease-out) both;
+}
+
+.sset-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block-end: 26px;
+}
+
+.sset-nav-label {
+  margin: 0;
+  padding: 4px 12px 8px;
+  color: var(--color-ink-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.sset-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  border-radius: var(--studio-radius-md, 8px);
+  color: var(--color-ink-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: start;
+  transition:
+    background-color var(--studio-dur-fast, 120ms) var(--studio-ease, ease-out),
+    color var(--studio-dur-fast, 120ms) var(--studio-ease, ease-out);
+}
+
+.sset-nav-item:hover {
+  background: var(--studio-hover, var(--color-elevated));
+  color: var(--color-ink);
+}
+
+.sset-nav-item[aria-current="page"] {
+  background: var(--studio-active, var(--color-raised));
+  color: var(--color-ink);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent) inset;
+}
+
+.sset-nav-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.sset-nav-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.sset-nav-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sset-nav-stack {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.sset-nav-where {
+  color: var(--color-ink-subtle);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.sset-nav-empty {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+}
+
+/* Right column */
+
+.sset-body > .hset-main {
+  grid-column: 2;
+  grid-row: 1;
+  padding-block: 18px calc(48px + var(--harbor-dock-gap, 0px));
+  padding-inline: 4px 8px;
+  background: transparent;
+}
+
+.sset-body > .hset-main:has(.hset-footer) {
+  padding-block-end: 0;
+}
+
+/* Buttons that don't fit on one line go onto a second one */
+.sset-shell .hset-footer {
+  block-size: auto;
+  min-block-size: var(--hset-footer-h);
+  flex-wrap: wrap;
+  padding-block: 12px;
+  background: var(--color-canvas);
+}
+
+@media (max-width: 1200px) {
+  .sset-shell .hset-footer-note {
+    display: none;
+  }
+}
+
+.sset-shell .sset-swatches {
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, 22%), 1fr));
+}
+
+.sset-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  inline-size: 100%;
+  max-inline-size: var(--hset-content-max);
+  margin-block-end: 28px;
+}
+
+.sset-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sset-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.4px;
+  outline: none;
+}
+
+.sset-title::before {
+  content: var(--sset-title-mark, none);
+  margin-inline-end: 8px;
+  color: var(--sset-title-mark-color, var(--color-accent));
+}
+
+.sset-sub {
+  max-inline-size: 80ch;
+  margin: 0;
+  color: var(--sset-soft-ink);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.sset-tabs {
+  margin-block-start: 14px;
+}
+
+.sset-browse-toggle {
+  display: none;
+}
+
+.sset-shell .hset-main .harbor-cascade {
+  row-gap: 36px;
+}
+
+/* Group headings and cards */
+
+.sset-shell .harbor-settings-label {
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+  text-transform: none;
+}
+
+.sset-shell .harbor-settings-section {
+  gap: 10px;
+}
+
+.sset-shell .harbor-settings-group:has(> .hset-row) {
+  padding-inline: var(--hset-row-pad-inline);
+  border: 1px solid var(--color-edge-soft);
+  border-radius: var(--studio-radius-lg, 12px);
+  background: var(--sset-card-bg);
+  backdrop-filter: var(--sset-glass, none);
+}
+
+.sset-shell .hset-row-title {
+  font-weight: 500;
+}
+
+/* The row reaches both edges of its card, so the room left and right is the same. */
+.sset-shell .hset-row {
+  inline-size: calc(100% + 2 * var(--hset-row-pad-inline));
+}
+
+.sset-shell .hset-row-desc.text-ink-muted,
+.sset-shell .harbor-settings-section > p.text-ink-muted {
+  color: var(--sset-soft-ink);
+}
+
+.sset-shell .harbor-settings-section > p {
+  font-size: 15px;
+}
+
+.sset-shell [data-echo="first"],
+.sset-shell [data-new-badge="page"] {
+  display: none;
+}
+
+/* "New" is a plain word beside the name, without a box */
+.sset-shell [data-new-badge="row"] {
+  display: inline-block;
+  block-size: auto;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+
+.sset-shell [data-new-badge="row"]::first-letter {
+  text-transform: uppercase;
+}
+
+/* Slim switch: one size for every switch in settings, in a row of its own or beside buttons */
+
+.sset-shell
+  :is(.hset-row[data-ctl="switch"] > .hset-row-control, button[data-ctl="switch"])
+  > span[aria-hidden] {
+  inline-size: var(--hset-switch-w);
+  block-size: var(--hset-switch-h);
+  border-radius: var(--sset-switch-radius, 999px);
+  background: var(--color-edge);
+}
+
+.sset-shell
+  :is(
+    .hset-row[data-ctl="switch"][aria-checked="true"] > .hset-row-control,
+    button[data-ctl="switch"][aria-checked="true"]
+  )
+  > span[aria-hidden] {
+  background: var(--sset-switch-on, var(--color-ink));
+}
+
+.sset-shell
+  :is(.hset-row[data-ctl="switch"] > .hset-row-control, button[data-ctl="switch"])
+  > span[aria-hidden]
+  > span {
+  inset-block-start: var(--hset-switch-pad);
+  inset-inline-start: var(--hset-switch-pad);
+  inline-size: var(--hset-switch-knob);
+  block-size: var(--hset-switch-knob);
+  border-radius: var(--sset-switch-radius, 999px);
+  transition: transform var(--studio-dur-fast, 140ms) var(--studio-ease, ease-out);
+}
+
+.sset-shell
+  :is(
+    .hset-row[data-ctl="switch"][aria-checked="true"] > .hset-row-control,
+    button[data-ctl="switch"][aria-checked="true"]
+  )
+  > span[aria-hidden]
+  > span {
+  background: var(--sset-switch-knob-on, var(--color-canvas));
+}
+
+.sset-shell .hset-switch {
+  border-radius: var(--sset-switch-radius, 999px);
+}
+
+.sset-shell .hset-switch[data-on] {
+  background: var(--sset-switch-on, var(--color-ink));
+}
+
+.sset-shell .hset-switch-knob {
+  border-radius: var(--sset-switch-radius, 999px);
+}
+
+/* Dropdown triggers: a raised pill with the chevron at the end */
+
+.sset-shell button[aria-haspopup="listbox"] {
+  min-block-size: var(--hset-ctl-h);
+  border-radius: var(--studio-radius-md, 8px);
+  background: var(--color-elevated);
+  font-size: 15px;
+}
+
+.sset-shell button[aria-haspopup="listbox"]:hover {
+  background: var(--color-raised);
+}
+
+html[data-theme-layout="studio"] [data-settings-menu] {
+  border-radius: var(--studio-radius-lg, 12px);
+  font-size: 15px;
+}
+
+/* The "✓ Saved" hint beside a control that just changed a setting */
+
+.sset-shell .hset-row[data-sset-saved] > .hset-row-control::before {
+  content: "\2713\00a0" var(--sset-saved-label, "Saved");
+  flex: none;
+  color: var(--color-ink-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: sset-saved-in var(--studio-dur-base, 180ms) var(--studio-ease, ease-out) both;
+}
+
+.sset-shell .hset-row[data-sset-saved="out"] > .hset-row-control::before {
+  animation: sset-saved-out 200ms var(--studio-ease, ease-out) both;
+}
+
+/* Theme look picker and the Custom CSS box */
+
+.sset-swatch {
+  display: inline-flex;
+  overflow: hidden;
+  flex: none;
+  inline-size: 22px;
+  block-size: 14px;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: 4px;
+}
+
+.sset-swatch > span {
+  flex: 1 1 0;
+}
+
+.sset-code {
+  inline-size: 100%;
+  min-block-size: 110px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: var(--studio-radius-md, 8px);
+  background: color-mix(in srgb, var(--color-canvas) 70%, transparent);
+  color: var(--color-ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13.5px;
+  line-height: 20px;
+  resize: vertical;
+  outline: none;
+}
+
+.sset-code:focus-visible {
+  border-color: var(--color-accent);
+}
+
+@keyframes sset-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes sset-saved-in {
+  from {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+}
+
+@keyframes sset-saved-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Narrow windows: the page list becomes a panel behind a "Browse pages" button. */
+
+@media (max-width: 899px) {
+  .sset-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .sset-nav {
+    display: none;
+  }
+
+  .sset-body[data-browse-open] > .sset-nav {
+    position: absolute;
+    inset: 0 16px auto;
+    z-index: 5;
+    display: flex;
+    max-block-size: 100%;
+    padding: 14px 12px;
+    border: 1px solid var(--color-edge-soft);
+    border-radius: var(--studio-radius-lg, 12px);
+    background: var(--color-surface);
+    box-shadow: var(--studio-shadow-pop, 0 12px 32px rgb(0 0 0 / 0.35));
+    animation: sset-fade-in var(--studio-dur-base, 180ms) var(--studio-ease, ease-out) both;
+  }
+
+  .sset-body > .hset-main {
+    grid-column: 1;
+  }
+
+  .sset-browse-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-block-size: 38px;
+    padding: 6px 12px;
+    border-radius: var(--studio-radius-pill, 999px);
+    background: var(--color-elevated);
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .sset-browse-toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sset-nav-list,
+  .sset-body[data-browse-open] > .sset-nav,
+  .sset-shell .hset-row[data-sset-saved] > .hset-row-control::before {
+    animation: none;
+  }
+
+  .sset-nav-item,
+  .sset-shell .hset-row[data-ctl="switch"] > .hset-row-control > span[aria-hidden] > span {
+    transition: none;
+  }
+}

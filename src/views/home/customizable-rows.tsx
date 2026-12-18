@@ -6,6 +6,7 @@ import { Profiled } from "@/components/profiled";
 import { releaseYear } from "@/lib/release-info";
 import { PickCard } from "@/components/pick-card";
 import { Row, usePosterRow } from "@/components/row";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { CustomSourcesRow } from "@/components/custom-sources-row";
 import { TopRankCard } from "@/components/top-rank-card";
 import { LetterboxdRowMenu } from "@/components/letterboxd/letterboxd-row-menu";
@@ -19,7 +20,9 @@ import {
 } from "@/lib/home-customization";
 import { useViewActions } from "@/lib/view";
 import type { HomeRow } from "./home-types";
+import { CatalogMixRow } from "./mixed/catalog-mix-row";
 import { HomeMangaRow, HomeSportsRow } from "./own-rows";
+import { ComingUpRow, NewReleasesRow } from "./episode-rows";
 import { RowControls } from "./row-controls";
 import type { WatchedSet } from "@/lib/playback-history";
 import { collapseWatchedKeys, isTitleWatched } from "@/lib/watched-title";
@@ -30,7 +33,12 @@ type Translate = (key: string, vars?: Record<string, string | number>) => string
 const BUILT_IN_HOME_ROW_TITLES: Readonly<Record<string, string>> = {
   "home-sports": "Your Games",
   "home-manga": "Continue Reading",
+  "new-episodes": "New Releases",
+  "coming-up": "Coming Up",
   "tmdb-top10-mix": "Top 10 Today",
+  "because-you-watched": "Because you watched",
+  "anime-season": "Anime This Season",
+  "tmdb-hidden-gems": "Hidden Gems",
   "tmdb-airing-today": "Airing Today",
   "tmdb-anime-crunchyroll": "On Crunchyroll",
   "tmdb-anime-netflix": "Netflix Anime",
@@ -163,7 +171,10 @@ function RowTitle({
       {title}
       {badge}
       <RowAddonTag label={addonLabel} />
-      <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-subtle opacity-0 transition-opacity duration-200 group-hover/see:opacity-100">
+      <span
+        data-row-see-all
+        className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-subtle opacity-0 transition-opacity duration-200 group-hover/see:opacity-100"
+      >
         {t("See all")}
         <ChevronRight size={14} strokeWidth={2.4} className="dir-icon" />
       </span>
@@ -224,11 +235,13 @@ export const CustomizableRows = memo(function CustomizableRows({
   rows,
   ...props
 }: CustomizableRowsProps) {
+  // Harbor's own rows draw nothing while they are empty, so they must not hold a place open.
+  const studio = useIsStudio();
   return (
     <>
       {rows.map((row, rowIndex) => (
         <Profiled key={row.key} id={`home.row-position.${rowIndex}`}>
-          <CustomizableRow {...props} row={row} eager={rowIndex < 2} />
+          <CustomizableRow {...props} row={row} eager={rowIndex < 2 || (studio && !!row.kind)} />
         </Profiled>
       ))}
     </>
@@ -257,6 +270,7 @@ const CustomizableRow = memo(function CustomizableRow({
 }: Omit<CustomizableRowsProps, "rows"> & { row: HomeRow; eager: boolean }) {
   const { openGrid } = useViewActions();
   const t = useT();
+  const studio = useIsStudio();
   const posterRow = usePosterRow();
   const { settings } = useSettings();
   const hideUnreleased = settings.hideUnreleased;
@@ -274,13 +288,7 @@ const CustomizableRow = memo(function CustomizableRow({
   }
   if (hideWatched) metas = metas.filter((m) => !isWatched(m));
   if (hideUnreleased) metas = metas.filter((m) => !isUnreleased(m));
-  if (
-    metas.length === 0 &&
-    !editMode &&
-    !row.kind &&
-    !row.sourceRow &&
-    !row.libraryGroups
-  )
+  if (metas.length === 0 && !editMode && !row.kind && !row.sourceRow && !row.libraryGroups)
     return null;
   const idx = orderKeys.indexOf(row.key);
   const title = displayRowTitle(row, row.key in customization.renamed, t);
@@ -295,6 +303,10 @@ const CustomizableRow = memo(function CustomizableRow({
       rowEl = <HomeSportsRow title={title} />;
     } else if (row.kind === "manga") {
       rowEl = <HomeMangaRow title={title} />;
+    } else if (row.kind === "episodes") {
+      rowEl = <NewReleasesRow title={title} />;
+    } else if (row.kind === "upcoming") {
+      rowEl = <ComingUpRow title={title} />;
     } else if (row.libraryGroups) {
       rowEl = <HomeGroups title={title} groups={row.libraryGroups} />;
     } else if (row.sourceRow) {
@@ -303,6 +315,21 @@ const CustomizableRow = memo(function CustomizableRow({
           sourceRow={row.sourceRow}
           editMode={editMode}
           onEditFolderImages={onEditFolderImages}
+        />
+      );
+    } else if (studio) {
+      rowEl = (
+        <CatalogMixRow
+          rowKey={row.key}
+          metas={metas}
+          ranked={ranked}
+          row={{
+            title: <RowTitle row={row} title={title} addonLabel={addonLabel} />,
+            titleExtra: <RowTitleExtra row={row} />,
+            scrollKey: `home:${row.key}`,
+            onEndReached: row.hasMore ? () => onLoadMore(row.key) : undefined,
+            onViewAll: viewAll,
+          }}
         />
       );
     } else if (ranked) {
@@ -339,7 +366,7 @@ const CustomizableRow = memo(function CustomizableRow({
     return rowEl;
   };
   return (
-    <div key={row.key} data-scroll-anchor={`row:${row.key}`}>
+    <div key={row.key} data-scroll-anchor={`row:${row.key}`} className={studio ? "empty:hidden" : ""}>
       {editMode && (
         <RowControls
           name={title}

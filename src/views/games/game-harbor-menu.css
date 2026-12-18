@@ -31,7 +31,7 @@
   visibility: hidden;
   pointer-events: none;
 }
-[data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock]) {
+[data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock], [data-studio-rail]) {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -39,7 +39,7 @@
 }
 [data-games-library]:not([data-games-navigation])
   [data-harbor-native-backdrop]
-  > aside:not([data-music-dock]),
+  > aside:not([data-music-dock], [data-studio-rail]),
 [data-games-library]:not([data-games-navigation]) [data-tv-top-chrome],
 [data-games-library]:not([data-games-navigation]) .harbor-minui-shell {
   visibility: hidden;
@@ -188,7 +188,7 @@
     animation: games-library-label-in 110ms ease-out 70ms backwards;
   }
   /* The existing themed navigation stays mounted. Only its paint moves, never its column. */
-  [data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock]) {
+  [data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock], [data-studio-rail]) {
     transition:
       opacity 180ms ease-out,
       translate 220ms var(--ease-out),
@@ -196,14 +196,14 @@
   }
   [data-games-library]:not([data-games-navigation])
     [data-harbor-native-backdrop]
-    > aside:not([data-music-dock]) {
+    > aside:not([data-music-dock], [data-studio-rail]) {
     translate: -12px 0;
     transition-delay: 0s, 0s, 220ms;
   }
   [dir="rtl"]
     [data-games-library]:not([data-games-navigation])
     [data-harbor-native-backdrop]
-    > aside:not([data-music-dock]) {
+    > aside:not([data-music-dock], [data-studio-rail]) {
     translate: 12px 0;
   }
   [data-games-library] [data-tv-top-chrome] {
@@ -244,7 +244,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-games-library] :is(.games-library-sidebar, [data-tv-top-chrome], .harbor-minui-shell),
-  [data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock]) {
+  [data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock], [data-studio-rail]) {
     transition: none;
   }
 }

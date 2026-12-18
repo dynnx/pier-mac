@@ -36,16 +36,20 @@ export function MusicSectionHead({
   return (
     <div className="flex items-baseline justify-between gap-4 pe-1">
       <h3 className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[17px] font-medium tracking-tight text-ink">{title}</span>
+        <span className="music-section-title truncate text-[17px] font-medium tracking-tight text-ink">
+          {title}
+        </span>
         {subtitle && (
-          <span className="truncate text-[12px] font-medium text-ink-subtle">{subtitle}</span>
+          <span className="music-section-caption truncate text-[12px] font-medium text-ink-subtle">
+            {subtitle}
+          </span>
         )}
       </h3>
       {onViewAll && (
         <button
           type="button"
           onClick={onViewAll}
-          className="group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-ink-subtle transition-colors duration-200 ease-out hover:text-ink"
+          className="music-section-all group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-ink-subtle transition-colors duration-200 ease-out hover:text-ink"
         >
           {t(viewAllLabel ?? "music.row.viewAll")}
           <ChevronRight
@@ -61,7 +65,7 @@ export function MusicSectionHead({
 
 function BandShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-[168px] place-items-center rounded-xl border border-edge-soft bg-surface px-6 py-6 text-center">
+    <div className="music-band-shell grid min-h-[168px] place-items-center rounded-xl border border-edge-soft bg-surface px-6 py-6 text-center">
       <div className="flex max-w-md flex-col items-center">{children}</div>
     </div>
   );
@@ -132,7 +136,7 @@ export function MusicSectionEmpty({ label }: { label?: string }) {
 
 export function MusicTrackGridSkeleton({ count = 9 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-x-[46px] gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="music-track-rows grid grid-cols-1 gap-x-[46px] gap-y-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="flex h-14 min-w-0 items-center">
           <div className="size-14 shrink-0 rounded-[4px] bg-elevated/40" />
@@ -254,7 +258,7 @@ export function MusicTrackGrid({
     body = <MusicSectionEmpty label={emptyLabel} />;
   } else {
     body = (
-      <div className="grid grid-cols-1 gap-x-[46px] gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="music-track-rows grid grid-cols-1 gap-x-[46px] gap-y-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((track, index) => (
           <MusicTrackRow
             key={`${track.connectorId ?? ""}:${track.sourceId ?? track.id}:${index}`}
@@ -282,7 +286,7 @@ export function MusicTrackGrid({
   }
 
   return (
-    <section className={`flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
+    <section className={`music-section flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
       <MusicSectionHead
         title={title}
         subtitle={subtitle}

@@ -19,6 +19,7 @@ import { PeopleRankList } from "./people/people-rank-list";
 import { PeopleHero } from "./people/people-hero";
 import { PeopleJumpIndex, presentBands } from "./people/people-tier-band";
 import { HowHarborRankWorks } from "./people/how-harbor-rank-works";
+import "./harbor-extras/studio-extras.css";
 
 type Country = {
   iso: string;
@@ -181,8 +182,8 @@ export function PeopleView({ init }: { init: PeopleInit }) {
             />
           </>
         ) : (
-          <header className="flex flex-col justify-end px-12 pb-6 pt-28">
-            <h1 className="font-display text-[76px] font-medium leading-[0.95] tracking-tight text-ink">
+          <header className="studio-xt-top studio-xt-px flex flex-col justify-end px-12 pb-6 pt-28">
+            <h1 className="studio-xt-title font-display text-[76px] font-medium leading-[0.95] tracking-tight text-ink">
               {t("Top People")}
             </h1>
           </header>

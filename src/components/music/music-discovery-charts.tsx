@@ -1,3 +1,4 @@
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useEffect, useState } from "react";
 import { ExternalLink, LoaderCircle } from "@/components/icons/music-icons";
 import { MusicCoverCard } from "./music-cover-card";
@@ -42,6 +43,7 @@ export function MusicDiscoveryChartRow({
   rowId?: string;
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const playback = useMusicCatalogPlayback();
   const items: MusicCatalogItem[] = tracks.map((track) => ({ ...track, kind: "track" }));
   const itemMenu = useMusicItemMenu({
@@ -103,7 +105,7 @@ export function MusicDiscoveryChartRow({
                 />
                 {positions[index] !== null && positions[index] !== undefined && (
                   <span className="music-discovery-chart-rank">
-                    {String(positions[index]).padStart(2, "0")}
+                    {studio ? positions[index] : String(positions[index]).padStart(2, "0")}
                   </span>
                 )}
               </div>

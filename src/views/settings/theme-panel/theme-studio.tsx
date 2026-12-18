@@ -21,6 +21,7 @@ import { studioThemeOrigin } from "@/lib/theme-js-consent";
 import {
   applyTheme,
   customColorsToTokens,
+  drawnPreset,
   getThemeById,
   type ActiveThemeId,
   type ChromeConfig,
@@ -40,7 +41,11 @@ const STUDIO_AUTHORITY_ID = "harbor-studio-authority-css";
 export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: () => void }) {
   const t = useT();
   const { settings, update } = useSettings();
-  const [initialDraft] = useState(() => emptyDraft(seed, settings.navCustomization));
+  // A copy starts out looking like the theme does now, so a recolour of Studio stays one.
+  const drawn = (preset: ThemePreset) => drawnPreset(preset, settings.theme.ownLayouts);
+  const [initialDraft] = useState(() =>
+    emptyDraft(seed && drawn(seed), settings.navCustomization),
+  );
   const [originSeeds, setOriginSeeds] = useState<(CustomTheme | undefined)[]>(() => [
     seed as CustomTheme | undefined,
   ]);
@@ -221,7 +226,8 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
       }
       return next;
     });
-  const onSeed = (t: ThemePreset) => {
+  const onSeed = (preset: ThemePreset) => {
+    const t = drawn(preset);
     setOriginSeeds((list) => [...list, t as CustomTheme]);
     const seeded = emptyDraft(t, draft.navCustomization);
     setResetBaseline(seeded);
@@ -263,6 +269,7 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
       swatch: draftPreset.swatch as [string, string, string],
       tokens: draftPreset.tokens,
       layout: draft.layout,
+      ...(draft.layout === "sidebar" ? { ownLayout: true } : {}),
       cardStyle: draft.cardStyle,
       buttonStyle: draft.buttonStyle,
       fontPair: draft.fontPair,

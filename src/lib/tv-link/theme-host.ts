@@ -8,7 +8,7 @@ import {
 import type { Settings } from "@/lib/settings";
 import { safeFetch } from "@/lib/safe-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
-import { getThemeById, type ActiveThemeId } from "@/lib/theme";
+import { DEFAULT_THEME, getThemeById, type ActiveThemeId } from "@/lib/theme";
 import { nextBackgroundImage } from "@/lib/theme-background";
 import { canonical } from "./sync";
 import { pictureStamp, themeLines } from "./theme-lines";
@@ -40,6 +40,16 @@ export function themeFollows(): boolean {
 export function setThemeFollows(on: boolean): void {
   setItemWithRecovery(FOLLOWS_KEY, on ? "1" : "0");
   watchers.forEach((notify) => notify());
+}
+
+/** Someone who signs in wants their devices alike, unless they have said otherwise here. */
+export function followThemesUnlessTold(): void {
+  try {
+    if (localStorage.getItem(FOLLOWS_KEY) !== null) return;
+  } catch {
+    return;
+  }
+  setThemeFollows(true);
 }
 
 export function subscribeThemeFollows(notify: () => void): () => void {
@@ -172,7 +182,7 @@ export function createThemeHost(live: {
         live.update({ theme: { ...current, backgroundImage: theme.background?.image ?? null } });
     },
     remove: (id) => {
-      if (live.settings().theme.preset === id) setTheme("cool-grey");
+      if (live.settings().theme.preset === id) setTheme(DEFAULT_THEME.preset);
       removeCustomTheme(id);
     },
     shown: (theme) => {

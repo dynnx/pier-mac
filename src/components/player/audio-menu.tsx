@@ -1,4 +1,4 @@
-import { Check, Languages, RotateCcw, Search, X } from "lucide-react";
+import { AudioLines, Check, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { Flag } from "@/components/flag";
@@ -159,7 +159,7 @@ export function AudioMenu(props: Props) {
               draggable={false}
             />
           ) : (
-            <Languages size={19} strokeWidth={2} />
+            <AudioLines size={19} strokeWidth={2} />
           )}
         </button>
       </Tooltip>

@@ -112,6 +112,7 @@ pub async fn music_playback_diagnostics(
     let state = app.state::<super::MusicState>();
     let active = match state.active_engine() {
         super::ACTIVE_SOLOIST => "soloist",
+        super::ACTIVE_APPLE_MUSIC => "music-app",
         super::ACTIVE_MODULE_SPOTIFY => "librespot-module",
         super::ACTIVE_SPOTIFY if state.spotify.remote_device().is_some() => "spotify-connect",
         super::ACTIVE_SPOTIFY if cfg!(feature = "music-sidecar") => "librespot-module",

@@ -1,5 +1,6 @@
 import { parseInviteParams, parseTogetherDeepLink, type ParsedInvite } from "./invite";
 import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from "./protocol";
+import { isSimpleCode } from "./simple/code";
 
 /** What someone typed into a room, relay or invite field. */
 export type RoomEntry =
@@ -18,10 +19,10 @@ export function codeKeyRows(columns: number): string[][] {
   return rows;
 }
 
-export function addToCode(code: string, char: string): string {
+/** `max` is 6 for a relay's own rooms; pass SIMPLE_CODE_LENGTH to take the longer codes too. */
+export function addToCode(code: string, char: string, max: number = ROOM_CODE_LENGTH): string {
   const c = char.toUpperCase();
-  if (c.length !== 1 || !ROOM_CODE_ALPHABET.includes(c) || code.length >= ROOM_CODE_LENGTH)
-    return code;
+  if (c.length !== 1 || !ROOM_CODE_ALPHABET.includes(c) || code.length >= max) return code;
   return code + c;
 }
 
@@ -55,7 +56,9 @@ function inviteIn(text: string): ParsedInvite | null {
   const deep = parseTogetherDeepLink(text);
   if (deep) return deep;
   try {
-    return parseInviteParams(new URL(text).searchParams);
+    return parseInviteParams(
+      new URL(text.startsWith("?") ? `https://x/${text}` : text).searchParams,
+    );
   } catch {
     return null;
   }
@@ -63,11 +66,15 @@ function inviteIn(text: string): ParsedInvite | null {
 
 export function interpretRoomEntry(text: string): RoomEntry {
   const raw = text.trim();
-  const invite = inviteIn(raw);
+  // A pasted message can hold more than the link itself.
+  const link = /\s/.test(raw) ? /\b(?:harbor|https?):\/\/\S+/i.exec(raw)?.[0] : undefined;
+  const invite = inviteIn(link ?? raw);
   // Listen rooms share the link format, and this screen has nowhere to play one.
-  if (invite && invite.roomCode.length === ROOM_CODE_LENGTH) return { kind: "invite", invite };
+  if (invite && (invite.roomCode.length === ROOM_CODE_LENGTH || isSimpleCode(invite.roomCode)))
+    return { kind: "invite", invite };
   if (invite) return { kind: "none" };
   const compact = raw.replace(/[\s-]/g, "").toUpperCase();
+  if (isSimpleCode(compact)) return { kind: "code", code: compact };
   if (compact.length === ROOM_CODE_LENGTH && [...compact].every((c) => /[A-Z0-9]/.test(c)))
     return { kind: "code", code: compact };
   const url = relayAddress(raw);

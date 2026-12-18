@@ -14,6 +14,7 @@ import {
   MusicConnectionRow,
   SECONDARY_BUTTON,
 } from "@/components/music/music-connections/connection-row";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useT } from "@/lib/i18n";
 import { useNeteaseLyricsEnabled } from "@/lib/music/use-lyrics-provider-settings";
 import { setNeteaseLyricsEnabled } from "@/lib/music/lyrics-provider-settings";
@@ -170,6 +171,7 @@ export function MusicConnections({ focusId, onClose }: { focusId?: string; onClo
   const t = useT();
   const { connections, status, error, connected, reload, apply } = useMusicConnections();
   const neteaseLyrics = useNeteaseLyricsEnabled();
+  const studio = useIsStudio();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (onClose || focusId) heading.current?.focus({ preventScroll: true });
@@ -179,6 +181,118 @@ export function MusicConnections({ focusId, onClose }: { focusId?: string; onClo
     ...group,
     items: connections.filter((item) => item.kind === group.kind),
   })).filter((group) => group.items.length > 0);
+
+  if (studio) {
+    const here = connections.filter((item) => item.status === "connected");
+    const rest = connections.filter((item) => item.status !== "connected");
+    const entry = (item: MusicConnection) => (
+      <MusicConnectionRow
+        key={item.id}
+        connection={item}
+        defaultOpen={item.id === focusId}
+        onChange={apply}
+        onRefresh={reload}
+      />
+    );
+    return (
+      <section className="music-connections-page studio-music-sources">
+        {onClose && (
+          <>
+            <button
+              type="button"
+              data-music-inner-back
+              onClick={onClose}
+              className="flex w-fit items-center gap-2 text-ink-muted hover:text-ink"
+            >
+              <ChevronLeft size={17} />
+              {t("music.watch.back")}
+            </button>
+            <div className="studio-music-title">
+              <h1 ref={heading} tabIndex={-1} className="outline-none">
+                {t("music.tab.sources")}
+              </h1>
+            </div>
+          </>
+        )}
+        {status === "loading" && (
+          <div className="studio-music-source-ghost" role="status" aria-label={t("music.loading")}>
+            {[0, 1, 2, 3, 4].map((item) => (
+              <span key={item} />
+            ))}
+          </div>
+        )}
+        {status === "error" && (
+          <div className="studio-music-message" role="alert">
+            <p>{error}</p>
+            <button type="button" onClick={reload} className="studio-music-button">
+              {t("common.retry")}
+            </button>
+          </div>
+        )}
+        {status === "ready" && connections.length === 0 && (
+          <p className="studio-music-note">{t("music.connections.empty")}</p>
+        )}
+        {/* One list, so a source keeps its state when it moves between the two groups. */}
+        {status !== "error" && connections.length > 0 && (
+          <ul>
+            {here.length > 0 && (
+              <li key="head-connected" className="studio-music-source-head">
+                <h2>{t("music.connections.statusConnected")}</h2>
+              </li>
+            )}
+            {here.map(entry)}
+            {rest.length > 0 && (
+              <li key="head-other" className="studio-music-source-head">
+                <h2>{t("music.connections.statusDisconnected")}</h2>
+              </li>
+            )}
+            {rest.map(entry)}
+          </ul>
+        )}
+        <section>
+          <h2 className="studio-music-source-title">{t("music.lyrics.providers")}</h2>
+          <div className="music-source-row">
+            <div className="music-source-line">
+              <span className="min-w-0 flex-1">
+                <strong>LRCLIB</strong>
+                <span className="music-source-help">{t("music.lyrics.primaryHelp")}</span>
+              </span>
+              <span className="music-source-state">{t("music.lyrics.primary")}</span>
+            </div>
+          </div>
+          <div className="music-source-row">
+            <button
+              type="button"
+              role="switch"
+              aria-label={t("music.lyrics.neteaseToggle")}
+              aria-checked={neteaseLyrics}
+              onClick={() => setNeteaseLyricsEnabled(!neteaseLyrics)}
+              className="music-source-line"
+            >
+              <span className="min-w-0 flex-1">
+                <strong>NetEase Cloud Music</strong>
+                <span className="music-source-help">{t("music.lyrics.neteaseHelp")}</span>
+              </span>
+              <span className="studio-music-switch" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+        <section>
+          <h2 className="studio-music-source-title">{t("Diagnostics")}</h2>
+          <p className="studio-music-note">{t("music.connections.diagnosticsHelp")}</p>
+          <div className="mt-3">
+            <MusicPlaybackDiagnostics />
+          </div>
+        </section>
+        <details className="studio-music-footnote">
+          <summary>{t("music.legal.title")}</summary>
+          <p>{t("music.legal.services")}</p>
+          <p>{t("music.legal.saving")}</p>
+          <p>{t("music.legal.data")}</p>
+        </details>
+      </section>
+    );
+  }
 
   return (
     <section className="music-connections-page flex flex-col gap-6">

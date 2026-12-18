@@ -102,6 +102,8 @@ const chrome: Record<string, string> = {
   "chrome.restore": "Wiederherstellen",
   "chrome.scrollForMore": "Scrollen, um mehr zu sehen",
   "chrome.sectionLibrary": "Mediathek",
+  "chrome.sectionWatch": "Ansehen",
+  "chrome.sectionExplore": "Stöbern",
   "chrome.watchTogether": "Gemeinsam ansehen",
   "common.back": "Zurück",
   "common.cancel": "Abbrechen",

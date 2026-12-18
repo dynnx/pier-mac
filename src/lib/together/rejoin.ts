@@ -1,4 +1,5 @@
 import type { SyncState } from "./protocol";
+import { isSimpleCode } from "./simple/code";
 
 /**
  * The room this app was in, kept on disk so a crash or restart can offer to
@@ -66,6 +67,11 @@ export function loadRecentRoom(relayUrl: string, now = Date.now()): SavedRoom | 
     return null;
   }
   if (!saved || typeof saved.room !== "string" || typeof saved.at !== "number") return null;
-  if (saved.relayUrl !== relayUrl || now - saved.at > REJOIN_WINDOW_MS) return null;
+  // A simple room is on no relay, so it does not matter which one is set.
+  if (
+    (saved.relayUrl !== relayUrl && !isSimpleCode(saved.room)) ||
+    now - saved.at > REJOIN_WINDOW_MS
+  )
+    return null;
   return saved;
 }

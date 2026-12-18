@@ -34,6 +34,8 @@ import type {
 import { createCommandSender } from "./seek-coalesce";
 import { clearSavedRoom, type SavedRoom } from "./rejoin";
 import { useRejoinOffer } from "./use-rejoin-offer";
+import { generateSimpleCode, isSimpleCode } from "./simple";
+import { smallAvatar } from "./simple/avatar";
 import {
   clearInviteParams,
   emitTogetherInvite,
@@ -56,6 +58,7 @@ import {
 
 const CLIENT_ID_KEY = "harbor.together.clientId";
 const NAME_KEY = "harbor.together.name";
+const USE_RELAY_KEY = "harbor.together.useRelay";
 
 export type {
   ChatMessage,
@@ -70,7 +73,11 @@ export type {
 } from "./provider-types";
 
 type TogetherValue = {
+  /** Rooms always work: a simple room needs nothing set up. */
   enabled: boolean;
+  /** Whether new rooms go on the relay in Settings instead (advanced, off at first). */
+  useRelay: boolean;
+  setUseRelay: (on: boolean) => void;
   snapshot: RoomSnapshot;
   chat: ChatMessage[];
   displayName: string;
@@ -242,10 +249,6 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   }, [incomingSummon]);
 
   useEffect(() => {
-    if (!relayUrl) {
-      clientRef.current = null;
-      return;
-    }
     const c = new TogetherClient(
       relayUrl,
       clientIdRef.current,
@@ -296,22 +299,37 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   }, [effectiveAvatar]);
 
   useEffect(() => {
-    clientRef.current?.setProfile(shareAvatar, effectiveColor);
-  }, [shareAvatar, effectiveColor]);
+    let cancelled = false;
+    smallAvatar(shareAvatar).then((small) => {
+      if (!cancelled) clientRef.current?.setProfile(shareAvatar, effectiveColor, small);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [shareAvatar, effectiveColor, relayUrl]);
 
   const setDisplayName = useCallback((n: string) => {
     const trimmed = n.trim().slice(0, 32) || `Guest ${Math.floor(Math.random() * 9000 + 1000)}`;
+    displayNameRef.current = trimmed;
     setDisplayNameState(trimmed);
     localStorage.setItem(NAME_KEY, trimmed);
     clientRef.current?.setName(trimmed);
   }, []);
 
-  const startSession = useCallback((): string => {
-    const code = generateRoomCode();
-    setChat([]);
-    clientRef.current?.join(code);
-    return code;
+  const [wantsRelay, setWantsRelay] = useState(() => localStorage.getItem(USE_RELAY_KEY) === "1");
+  const onRelay = wantsRelay && !!relayUrl;
+  const setUseRelay = useCallback((on: boolean) => {
+    setWantsRelay(on);
+    if (on) localStorage.setItem(USE_RELAY_KEY, "1");
+    else localStorage.removeItem(USE_RELAY_KEY);
   }, []);
+
+  const startSession = useCallback((): string => {
+    const code = onRelay ? generateRoomCode() : generateSimpleCode();
+    setChat([]);
+    clientRef.current?.join(code, undefined, "start");
+    return code;
+  }, [onRelay]);
 
   const joinSession = useCallback((code: string) => {
     const norm = normalizeRoomCode(code);
@@ -324,7 +342,7 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const acceptInvite = (invite: ParsedInvite) => {
       setPendingInvite(invite);
-      update({ togetherRelayUrl: invite.relayUrl });
+      if (!isSimpleCode(invite.roomCode)) update({ togetherRelayUrl: invite.relayUrl });
       setModalOwner("auto");
     };
     const stop = onTogetherInvite(acceptInvite);
@@ -339,7 +357,7 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const pending = pendingInvite;
     if (!pending) return;
-    if (relayUrl !== pending.relayUrl) return;
+    if (relayUrl !== pending.relayUrl && !isSimpleCode(pending.roomCode)) return;
     if (!clientRef.current) return;
     setPendingInvite(null);
     setChat([]);
@@ -500,7 +518,7 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   }, []);
   const joinFromRejoin = useCallback((room: string) => {
     setChat([]);
-    clientRef.current?.join(room);
+    clientRef.current?.join(room, undefined, "back");
   }, []);
   const { rejoinOffer, acceptRejoin, dismissRejoin } = useRejoinOffer({
     relayUrl,
@@ -539,12 +557,15 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   const lastInviteProto = lastInviteRef.current?.proto ?? 0;
   const isRelayOutdated =
     snapshot.state === "joined" &&
+    !isSimpleCode(snapshot.room) &&
     !isPublicRelay(relayUrl ?? "") &&
     relayOutdated(snapshot.relayVersion);
 
   const value: TogetherValue = useMemo(
     () => ({
-      enabled: !!relayUrl,
+      enabled: true,
+      useRelay: onRelay,
+      setUseRelay,
       snapshot,
       chat,
       displayName,
@@ -602,7 +623,8 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
       lastInviteProto,
     }),
     [
-      relayUrl,
+      onRelay,
+      setUseRelay,
       snapshot,
       chat,
       displayName,

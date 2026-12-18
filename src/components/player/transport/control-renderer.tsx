@@ -1,4 +1,5 @@
 import { togglePictureBar } from "@/lib/player/picture-bar";
+import { isMobileDevice } from "@/lib/platform";
 import { t as translate } from "@/lib/i18n";
 import { StremioVolume } from "./stremio-volume";
 import {
@@ -54,6 +55,7 @@ function getControlState(id: PlayerControlId, ctx: ControlContext): string | und
   return undefined;
 }
 import { SubtitleMenu } from "../subtitle-menu";
+import { harborServer, serverHasAudioChoice } from "@/lib/server/info";
 import { AudioMenu } from "../audio-menu";
 import { DownloadButton } from "./download-button";
 import { Tooltip } from "./tooltip";
@@ -360,7 +362,8 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "volume": {
-      if (ctx.tight) return null;
+      // A phone or tablet has its own volume buttons.
+      if (ctx.tight || isMobileDevice()) return null;
       if ((ctx.volumeStyle ?? "slider") === "vertical") {
         return (
           <StremioVolume
@@ -531,7 +534,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
         ) : null)
       );
     case "audio-menu": {
-      if (ctx.tight || ctx.engine === "html5") return null;
+      if (ctx.tight || (ctx.engine === "html5" && !serverHasAudioChoice(ctx.snap))) return null;
       return (
         <AudioMenu
           tracks={ctx.snap.audioTracks}
@@ -697,7 +700,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "cast": {
-      if (ctx.tight) return null;
+      if (ctx.tight || harborServer()) return null;
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;
     }
     case "fullscreen": {

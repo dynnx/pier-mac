@@ -12,6 +12,11 @@ revision=3e8aa53ec1e46a4cc9982ced47eb0010a94f5783
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
+if [[ -n "${HARBOR_MACOS_LIBS_PKG_CONFIG:-}" ]]; then
+  # A public build: link only the macOS 15 libraries of scripts/macos-public-libs.py.
+  export PKG_CONFIG_LIBDIR="$HARBOR_MACOS_LIBS_PKG_CONFIG" MACOSX_DEPLOYMENT_TARGET=15.0
+  unset PKG_CONFIG_PATH
+else
 # The stable formula supplies the dependency closure, not the bundled libmpv.
 brew install mpv pkg-config meson ninja
 brew_root="$(brew --prefix)"
@@ -43,6 +48,7 @@ if ! pkg-config --atleast-version="$placebo_version" libplacebo; then
   export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$PKG_CONFIG_PATH"
   [[ "$(pkg-config --modversion libplacebo)" = "$placebo_version" ]]
 fi
+fi
 
 git init -q "$work/mpv"
 git -C "$work/mpv" remote add origin https://github.com/mpv-player/mpv.git
@@ -58,7 +64,7 @@ meson setup "$work/build" "$work/mpv" --prefix="$prefix" --libdir=lib \
 meson compile -C "$work/build"
 meson install -C "$work/build"
 
-export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$PKG_CONFIG_PATH"
+export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 [[ "$(pkg-config --variable=prefix mpv)" = "$prefix" ]]
 # Verify the actual installed ABI instead of relying on the filename/version string.
 python3 - "$prefix/lib/libmpv.dylib" <<'PY'

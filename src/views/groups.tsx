@@ -9,6 +9,7 @@ import { GroupTile } from "./groups/group-tile";
 import { GroupsHeroMosaic } from "./groups/hero-mosaic";
 import { GroupsEmpty, GroupsError, GroupsSkeleton } from "./groups/groups-states";
 import { useGroupDiscovery } from "./groups/use-group-discovery";
+import "./harbor-extras/studio-extras.css";
 
 export function GroupsView() {
   const t = useT();
@@ -26,21 +27,21 @@ export function GroupsView() {
       <GroupsHeroMosaic groups={[...d.mine, ...d.groups]} />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+        className="studio-xt-wash pointer-events-none absolute inset-x-0 top-0 h-[420px]"
         style={{
           background:
             "linear-gradient(180deg, color-mix(in oklch, var(--color-elevated), transparent 45%), transparent 78%)",
         }}
       />
 
-      <div className="relative mx-auto w-full max-w-[1180px] px-6 pb-24 pt-28 sm:px-10">
+      <div className="studio-xt-top relative mx-auto w-full max-w-[1180px] px-6 pb-24 pt-28 sm:px-10">
         <header className="flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
+              <span className="studio-xt-eyebrow flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
                 <UsersRound size={14} /> {t("Community")}
               </span>
-              <h1 className="font-display text-[38px] font-medium leading-[1.05] tracking-tight text-ink sm:text-[46px]">
+              <h1 className="studio-xt-title font-display text-[38px] font-medium leading-[1.05] tracking-tight text-ink sm:text-[46px]">
                 {t("Groups")}
               </h1>
               <p className="max-w-[46ch] text-[13.5px] leading-relaxed text-ink-muted">

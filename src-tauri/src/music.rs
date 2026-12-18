@@ -1,3 +1,4 @@
+mod apple_music;
 mod audio;
 mod catalog_commands;
 mod commands;
@@ -142,12 +143,14 @@ const ACTIVE_SPOTIFY: u8 = 2;
 const ACTIVE_MODULE: u8 = 3;
 const ACTIVE_MODULE_SPOTIFY: u8 = 4;
 const ACTIVE_SOLOIST: u8 = 5;
+const ACTIVE_APPLE_MUSIC: u8 = 6;
 
 pub struct MusicState {
     db: db::MusicDb,
     registry: registry::ConnectorRegistry,
     engine: engine::MusicEngine,
     spotify: Arc<spotify::SpotifyState>,
+    apple_music: Arc<apple_music::AppleMusic>,
     active_engine: AtomicU8,
     external_primary: AtomicU8,
     external_crossfade: AtomicU64,
@@ -166,6 +169,14 @@ impl MusicState {
                 spotify.clone(),
             )))
             .expect("register Spotify connector");
+        let apple_music = Arc::new(apple_music::AppleMusic::new());
+        if cfg!(target_os = "macos") {
+            registry
+                .register(Box::new(
+                    apple_music::connector::AppleMusicConnector::new(apple_music.clone()),
+                ))
+                .expect("register Apple Music connector");
+        }
         registry
             .register(Box::new(lastfm::LastFmConnector::new()))
             .expect("register Last.fm connector");
@@ -174,6 +185,7 @@ impl MusicState {
             engine: engine::MusicEngine::new(),
             registry,
             spotify,
+            apple_music,
             active_engine: AtomicU8::new(ACTIVE_NONE),
             external_primary: AtomicU8::new(0),
             external_crossfade: AtomicU64::new((-1.0_f64).to_bits()),
@@ -213,6 +225,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
         .engine
         .initialize_audio(directory.join("music-audio.json"));
     state.spotify.initialize(app, directory.join("spotify"));
+    state.apple_music.initialize(directory.join("apple-music"));
     connectors::local::grant_saved_folder(app);
     worker::initialize(app)
 }
@@ -235,6 +248,7 @@ pub fn shutdown(app: &tauri::AppHandle) {
     };
     state.engine.shutdown();
     state.spotify.shutdown();
+    state.apple_music.shutdown();
     spotify::soloist::shutdown();
     m3u::shutdown_host();
 }
@@ -251,6 +265,7 @@ pub async fn pause_for_video(app: &tauri::AppHandle) -> Result<bool, String> {
         ACTIVE_SPOTIFY => state.spotify.pause_for_video().await,
         ACTIVE_SOLOIST => spotify::soloist::playback::pause_for_video(app).await,
         ACTIVE_STREAM => state.engine.pause_for_video().await,
+        ACTIVE_APPLE_MUSIC => state.apple_music.pause_for_video(app).await,
         ACTIVE_MODULE_SPOTIFY => {
             let status = m3u::module_request_async(serde_json::json!({
                 "command":"spotify_state"

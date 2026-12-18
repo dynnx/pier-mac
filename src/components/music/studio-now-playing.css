@@ -1,0 +1,835 @@
+/* Studio full-screen player. Rendered only for the Studio look; the classic window keeps
+   music-now-playing.css untouched. Colours come from the album art through two registered
+   custom properties so a track change crossfades the whole background instead of snapping. */
+@property --studio-now-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1c1c;
+}
+@property --studio-now-bottom {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a1a1a;
+}
+
+.studio-now {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  /* Above the mini bar it grows out of: the bar sits in the same dock stacking context. */
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: #f2f2f2;
+  background: var(--studio-night);
+  --studio-now-top: var(--studio-night);
+  --studio-now-bottom: var(--studio-night);
+  --studio-now-accent: #f2f2f2;
+  --studio-now-accent-ink: #0f0f0f;
+  --studio-ring-color: rgba(255, 255, 255, 0.5);
+  animation: studio-now-in 300ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  transition:
+    --studio-now-top 700ms ease,
+    --studio-now-bottom 700ms ease;
+  container-type: inline-size;
+}
+.studio-now[data-closing="1"] {
+  animation: studio-now-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+.studio-now-tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 30% 0%, var(--studio-now-top), transparent 70%),
+    linear-gradient(180deg, var(--studio-now-top) 0%, var(--studio-now-bottom) 62%, #0a0a0a 100%);
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+.studio-now[data-tinted="1"] .studio-now-tint {
+  opacity: 1;
+}
+.studio-now-drag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+}
+
+/* Header: collapse on the left, where the music comes from in the middle, options on the right. */
+.studio-now-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 20px 4px;
+  flex: none;
+}
+.studio-now-header > :first-child {
+  justify-self: start;
+}
+.studio-now-header-actions {
+  justify-self: end;
+  display: flex;
+  gap: 4px;
+}
+.studio-now-origin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: min(46vw, 520px);
+  text-align: center;
+}
+.studio-now-origin span {
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  color: rgba(242, 242, 242, 0.62);
+}
+.studio-now-origin button {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f2f2f2;
+  border-radius: 6px;
+  padding: 1px 6px;
+  transition: background-color var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-origin button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.studio-now button[data-on] {
+  color: #f2f2f2;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.studio-now-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.studio-now-stage {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  /* Room above for the ring, which reaches 46px past the artwork. */
+  padding: 46px 24px 28px;
+}
+.studio-now-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  min-width: min(100%, 300px);
+}
+
+/* Artwork with its level ring. The ring canvas reaches outside the box. */
+.studio-now-art-wrap {
+  position: relative;
+  align-self: center;
+  flex: none;
+  animation: studio-now-art-in 420ms var(--studio-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+.studio-now-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--studio-dur-slow, 320ms) ease;
+}
+.studio-now-ring[data-on] {
+  opacity: 1;
+}
+.studio-now-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--studio-radius-md, 8px);
+  background: var(--studio-night-card);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  animation: studio-fade-in var(--studio-dur-slow, 320ms) ease both;
+}
+.studio-now-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.studio-now-column > .music-now-levels {
+  margin-top: 14px;
+}
+
+.studio-now-meta {
+  margin-top: 26px;
+  min-width: 0;
+}
+.studio-now-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.studio-now-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: studio-fade-up var(--studio-dur-base, 220ms) var(--studio-ease) both;
+}
+.studio-now .studio-now-like[data-on] {
+  background: transparent;
+  color: #f2f2f2;
+}
+.studio-now-artist {
+  margin-top: 2px;
+  font-size: var(--studio-text-body);
+  font-weight: 500;
+  color: rgba(242, 242, 242, 0.86);
+}
+.studio-now-artist button,
+.studio-now-artist a {
+  color: inherit;
+}
+.studio-now-artist button:hover,
+.studio-now-album:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.studio-now-album {
+  display: block;
+  max-width: 100%;
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: var(--studio-text-meta);
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(242, 242, 242, 0.6);
+}
+.studio-now-format {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--studio-text-micro);
+  color: rgba(242, 242, 242, 0.5);
+}
+.studio-now-source {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  opacity: 0.8;
+  transition: opacity var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-source:hover {
+  opacity: 1;
+}
+
+/* Seek line. A native range sits on top for input; the drawn rail follows its value. */
+.studio-now-progress {
+  margin-top: 18px;
+}
+.studio-now-seek {
+  position: relative;
+  height: 16px;
+}
+.studio-now-seek-rail {
+  position: absolute;
+  inset-inline: 0;
+  top: 6px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition:
+    height var(--studio-dur-fast, 150ms) ease,
+    top var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-seek-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--studio-now-fill, 0%);
+  border-radius: inherit;
+  background: var(--studio-now-accent, #f2f2f2);
+}
+.studio-now-seek-thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: var(--studio-now-fill, 0%);
+  width: 12px;
+  height: 12px;
+  margin-inline-start: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: translateY(-50%) scale(0);
+  transition: transform var(--studio-dur-fast, 150ms) var(--studio-ease);
+}
+.studio-now-seek:hover .studio-now-seek-rail,
+.studio-now-seek:focus-within .studio-now-seek-rail {
+  top: 5px;
+  height: 6px;
+}
+.studio-now-seek:hover .studio-now-seek-thumb,
+.studio-now-seek:focus-within .studio-now-seek-thumb {
+  transform: translateY(-50%) scale(1);
+}
+.studio-now-seek input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.studio-now-seek input:disabled {
+  cursor: default;
+}
+.studio-now-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: var(--studio-text-micro);
+  font-variant-numeric: tabular-nums;
+  color: rgba(242, 242, 242, 0.55);
+}
+
+.studio-now-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.studio-now-play {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--studio-now-accent, #f2f2f2);
+  color: var(--studio-now-accent-ink, #0f0f0f);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  transition:
+    transform var(--studio-dur-fast, 150ms) var(--studio-ease),
+    background-color var(--studio-dur-base, 220ms) ease;
+}
+.studio-now-play:hover {
+  transform: scale(1.05);
+}
+.studio-now-play:active {
+  transform: scale(0.95);
+}
+.studio-now-play:focus-visible {
+  outline: 2px solid var(--studio-now-accent, #f2f2f2);
+  outline-offset: 3px;
+}
+.studio-now-play:disabled {
+  opacity: 0.75;
+  transform: none;
+}
+
+.studio-now-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+.studio-now-volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 180px;
+  min-width: 110px;
+}
+.studio-now-footer-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* Side panel with Up next, Lyrics, History and Details. */
+.studio-now-panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: clamp(320px, 32vw, 440px);
+  margin: 8px 16px 20px 0;
+  min-height: 0;
+  /* No card: the queue and lyrics float straight on the art-tinted background. */
+  animation: studio-now-panel-in var(--studio-dur-slow, 320ms) var(--studio-ease) both;
+}
+.studio-now-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px 8px 12px;
+}
+/* A dark segmented track with the active pill raised, as in the reference. */
+.studio-now-pills {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.studio-now-pills button {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  color: rgba(242, 242, 242, 0.62);
+  transition:
+    background-color var(--studio-dur-fast, 150ms) ease,
+    color var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-pills button:hover {
+  color: #f2f2f2;
+  background: rgba(255, 255, 255, 0.06);
+}
+.studio-now-pills button[aria-selected="true"] {
+  color: var(--studio-now-accent-ink, #0f0f0f);
+  background: var(--studio-now-accent, #f2f2f2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.studio-now-panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Soft scroll edges instead of a panel border. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  animation: studio-fade-up var(--studio-dur-base, 220ms) var(--studio-ease) both;
+}
+.studio-now-panel-body[data-panel="lyrics"] {
+  overflow: hidden;
+}
+.studio-now-label {
+  margin: 4px 8px 6px;
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  color: rgba(242, 242, 242, 0.55);
+}
+.studio-now-next-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 8px 6px;
+}
+.studio-now-next-head p {
+  margin: 0;
+  font-size: var(--studio-text-body);
+  font-weight: 650;
+}
+.studio-now-next-head span {
+  font-size: var(--studio-text-micro);
+  color: rgba(242, 242, 242, 0.55);
+}
+.studio-now-next-head button {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  color: rgba(242, 242, 242, 0.75);
+}
+.studio-now-next-head button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2f2f2;
+}
+.studio-now-next-head button:disabled {
+  opacity: 0.4;
+}
+
+/* Rows: Now playing, History, and the reused Up next list. */
+.studio-now-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.studio-now-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 8px;
+  transition: background-color var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-row[data-current] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: rgba(255, 255, 255, 0.07);
+}
+.studio-now-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.studio-now-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: start;
+}
+.studio-now-row-art {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--studio-night-card);
+}
+.studio-now-row-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-row:hover .studio-now-row-play,
+.studio-now-row-main:focus-visible .studio-now-row-play {
+  opacity: 1;
+}
+.studio-now-row-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.studio-now-row-copy strong,
+.studio-now-row-copy span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.studio-now-row-copy strong {
+  font-size: var(--studio-text-body);
+  font-weight: 600;
+}
+.studio-now-row-copy span {
+  font-size: var(--studio-text-micro);
+  color: rgba(242, 242, 242, 0.6);
+}
+.studio-now-row-artist {
+  max-width: 120px;
+  overflow: hidden;
+  font-size: var(--studio-text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(242, 242, 242, 0.6);
+}
+.studio-now-row-artist:hover {
+  color: #f2f2f2;
+  text-decoration: underline;
+}
+.studio-now-row-time {
+  font-size: var(--studio-text-micro);
+  font-variant-numeric: tabular-nums;
+  color: rgba(242, 242, 242, 0.5);
+}
+.studio-now-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 11px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.studio-now-bars i {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: bottom;
+  animation: studio-now-eq 900ms ease-in-out infinite;
+}
+.studio-now-bars i:nth-child(2) {
+  animation-delay: -300ms;
+}
+.studio-now-bars i:nth-child(3) {
+  animation-delay: -600ms;
+}
+.studio-now-bars[data-paused] i {
+  animation-play-state: paused;
+}
+.studio-now-panel .music-now-next-list li {
+  border-radius: 8px;
+}
+.studio-now-panel .music-now-next-list li:hover,
+.studio-now-panel .music-now-next-list li[data-menu-open] {
+  background: rgba(255, 255, 255, 0.06);
+}
+.studio-now-panel .music-now-next-art {
+  border-radius: 6px;
+}
+
+.studio-now-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+  padding: 40px 16px;
+  font-size: var(--studio-text-micro);
+  text-align: center;
+  color: rgba(242, 242, 242, 0.55);
+}
+.studio-now-empty p {
+  margin: 0;
+}
+
+.studio-now-panel-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.studio-now-autoplay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.studio-now-autoplay-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.studio-now-autoplay-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.studio-now-autoplay-copy strong {
+  font-size: var(--studio-text-meta);
+  font-weight: 600;
+}
+.studio-now-autoplay-copy span {
+  font-size: var(--studio-text-micro);
+  color: rgba(242, 242, 242, 0.55);
+}
+.studio-now-save {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: var(--studio-text-micro);
+  font-weight: 600;
+  transition: background-color var(--studio-dur-fast, 150ms) ease;
+}
+.studio-now-save:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.studio-now-save:disabled {
+  opacity: 0.45;
+}
+
+/* Lyrics: the sung line bright, the lines either side half lit, everything else faded. */
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics {
+  max-height: none;
+  padding: 30% 0;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics button {
+  min-height: 0;
+  padding: 8px 10px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.32;
+  color: rgba(242, 242, 242, 0.28);
+  /* Lines further from the sung one blur a little more (distance set per line in the TSX). */
+  filter: blur(calc(min(var(--lyric-d, 0), 4) * 0.6px));
+  transition:
+    color 300ms ease,
+    opacity 300ms ease,
+    filter 300ms ease,
+    transform 300ms var(--studio-ease);
+  transform-origin: left center;
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics li[data-active="1"] + li button,
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics li:has(+ li[data-active="1"]) button {
+  color: rgba(242, 242, 242, 0.6);
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics [data-active="1"] button {
+  color: #fff;
+  transform: scale(1.02);
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics button:hover,
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics button:focus-visible {
+  filter: none;
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics button:hover {
+  color: rgba(242, 242, 242, 0.85);
+  background: rgba(255, 255, 255, 0.05);
+}
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyric-tools,
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyric-sync,
+.studio-now-panel-body[data-panel="lyrics"] .music-now-lyric-live-hint {
+  flex: none;
+}
+.studio-now-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px;
+}
+
+@container (max-width: 860px) {
+  .studio-now-panel {
+    position: absolute;
+    inset: 8px 12px 16px auto;
+    z-index: 2;
+    width: min(420px, calc(100% - 24px));
+    margin: 0;
+    /* Over the stage on narrow windows it needs its own surface to stay readable. */
+    border-radius: 14px;
+    background: rgba(18, 18, 18, 0.9);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  }
+}
+@container (max-width: 520px) {
+  .studio-now-stage {
+    padding-inline: 16px;
+  }
+  .studio-now-title {
+    font-size: 20px;
+  }
+}
+
+@keyframes studio-now-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-now-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes studio-now-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-now-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes studio-now-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-now,
+  .studio-now[data-closing="1"],
+  .studio-now-art-wrap,
+  .studio-now-art,
+  .studio-now-title,
+  .studio-now-panel,
+  .studio-now-panel-body {
+    animation: none;
+  }
+  .studio-now {
+    transition: none;
+  }
+  .studio-now-bars i {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+  .studio-now-panel-body[data-panel="lyrics"] .music-now-lyrics button {
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Signal levels, when switched on. */
+.studio-now :is(.music-signal-caption, .music-signal-note) {
+  font-size: var(--studio-text-micro);
+  letter-spacing: 0;
+}
+.studio-now :is(.music-level-label, .music-level-reading, .music-level-scale) {
+  font-size: var(--studio-text-micro);
+}

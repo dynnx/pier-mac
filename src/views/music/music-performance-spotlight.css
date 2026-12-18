@@ -50,7 +50,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-performance h3 {
@@ -65,7 +65,7 @@
 }
 .music-performance-copy p {
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   line-height: 1.5;
 }
 .music-performance-actions {
@@ -75,7 +75,7 @@
   flex-wrap: wrap;
   min-height: 44px;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-performance-actions > div {
   margin-inline-start: auto;

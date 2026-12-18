@@ -21,18 +21,61 @@ export type NavigationPolicy = {
   hiddenTabs: Record<string, boolean>;
 };
 
-export const PRIMARY_NAV_IDS = new Set([
-  "home",
-  "discover",
-  "catalogs",
-  "movies",
-  "shows",
-  "kids",
-  "anime",
-  "live",
-  "sports",
-  "vod",
-]);
+/**
+ * The menu's sections, top to bottom. "main" is what people open most and has no heading;
+ * "manage" (Addons, Settings) sits last under a thin line. Order inside a section is the user's.
+ * The sections keep the order the owner asked for: Sports, Live TV, Games, Subling, Calendar,
+ * Catalogs (tests/sidebar-order.test.ts), with Discover moved down next to Catalogs.
+ */
+export type NavSection = "main" | "watch" | "more" | "library" | "explore" | "manage";
+export const NAV_SECTIONS: readonly NavSection[] = [
+  "main",
+  "watch",
+  "more",
+  "library",
+  "explore",
+  "manage",
+];
+const SECTION_OF: Record<string, NavSection> = {
+  home: "main",
+  anime: "main",
+  manga: "main",
+  kids: "main",
+  movies: "watch",
+  shows: "watch",
+  sports: "watch",
+  live: "watch",
+  vod: "watch",
+  "video-sites": "watch",
+  games: "more",
+  subling: "more",
+  ebook: "more",
+  music: "more",
+  library: "library",
+  collections: "library",
+  calendar: "library",
+  downloads: "library",
+  catalogs: "explore",
+  discover: "explore",
+  plugins: "explore",
+  addons: "manage",
+  settings: "manage",
+};
+/** Translation keys of the section headings. Sections without one get a line instead. */
+export const NAV_SECTION_LABELS: Partial<Record<NavSection, string>> = {
+  watch: "chrome.sectionWatch",
+  explore: "chrome.sectionExplore",
+  library: "chrome.sectionLibrary",
+  more: "common.more",
+};
+export function navSection(id: string): NavSection {
+  return SECTION_OF[id] ?? "more";
+}
+
+/** The first block of menus that only split in two (the other themes): main and watch. */
+export const PRIMARY_NAV_IDS: ReadonlySet<string> = new Set(
+  Object.keys(SECTION_OF).filter((id) => SECTION_OF[id] === "main" || SECTION_OF[id] === "watch"),
+);
 
 export function customizeNavigation<T extends NavigationItem>(
   items: T[],
@@ -68,14 +111,16 @@ export function resolveSidebarNavigation<T extends NavigationItem>(
   policy: NavigationPolicy,
 ) {
   const visible = visibleNavigation(customizeNavigation(items, config), policy);
-  const grouped = visible
-    .filter((item) => PRIMARY_NAV_IDS.has(item.id))
-    .concat(visible.filter((item) => !PRIMARY_NAV_IDS.has(item.id)));
-  return grouped.map((item) => ({
-    item,
-    primary: PRIMARY_NAV_IDS.has(item.id),
-    gated: !!item.pinGated && policy.locked,
-  }));
+  return NAV_SECTIONS.flatMap((section) =>
+    visible
+      .filter((item) => navSection(item.id) === section)
+      .map((item) => ({
+        item,
+        section,
+        primary: PRIMARY_NAV_IDS.has(item.id),
+        gated: !!item.pinGated && policy.locked,
+      })),
+  );
 }
 
 /** Custom chrome chooses shortcuts; access and explicit visibility still come from navigation policy. */

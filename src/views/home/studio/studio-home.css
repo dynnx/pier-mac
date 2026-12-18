@@ -1,0 +1,104 @@
+/*
+ * Home under the Studio look. Card and hero motion only; colours come from the theme tokens.
+ * Every animation stops under prefers-reduced-motion (end of file).
+ */
+
+/* ───────────── Landscape and poster cards ───────────── */
+
+.shm-card-media {
+  transition: filter var(--studio-dur-base) var(--studio-ease);
+}
+.shm-card:hover .shm-card-media,
+.shm-card:focus-within .shm-card-media {
+  filter: brightness(0.82);
+}
+.shm-card-play {
+  opacity: 0;
+  transform: scale(0.88);
+  transition:
+    opacity var(--studio-dur-fast) var(--studio-ease),
+    transform var(--studio-dur-base) var(--studio-ease);
+}
+.shm-card:hover .shm-card-play,
+.shm-card:focus-within .shm-card-play {
+  opacity: 1;
+  transform: none;
+}
+.shm-card-dismiss {
+  opacity: 0;
+  transition: opacity var(--studio-dur-fast) var(--studio-ease);
+}
+.shm-card:hover .shm-card-dismiss,
+.shm-card-dismiss:focus-visible {
+  opacity: 1;
+}
+
+/* ───────────── Hero ───────────── */
+
+.shm-hero-layer {
+  opacity: 0;
+  transition: opacity 620ms var(--studio-ease-in-out);
+}
+.shm-hero-layer[data-active] {
+  opacity: 1;
+}
+.shm-hero-art {
+  transform: scale(1.04);
+  transition: transform 9s linear;
+}
+.shm-hero-layer[data-active] .shm-hero-art {
+  transform: none;
+}
+
+@keyframes shm-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.shm-hero-rise {
+  animation: shm-hero-rise 520ms var(--studio-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+/* The active dot widens 6px -> 18px. While one dot grows another shrinks, so the row keeps its
+   width; contain keeps the tiny relayout inside the dot row. */
+.shm-hero-dots {
+  contain: layout style;
+}
+.shm-hero-dot {
+  width: 6px;
+  height: 6px;
+  transition:
+    width var(--studio-dur-slow) var(--studio-ease),
+    background-color var(--studio-dur-base) var(--studio-ease);
+}
+.shm-hero-dot[data-active] {
+  width: 18px;
+}
+
+.shm-hero-mosaic {
+  mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shm-card-media,
+  .shm-card-play,
+  .shm-card-dismiss,
+  .shm-hero-layer,
+  .shm-hero-art,
+  .shm-hero-dot {
+    transition: none !important;
+  }
+  .shm-hero-art {
+    transform: none;
+  }
+  .shm-hero-rise {
+    animation: none !important;
+  }
+}

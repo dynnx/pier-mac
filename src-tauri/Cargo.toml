@@ -12,8 +12,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [features]
-default = ["games", "plugins", "music", "music-legacy-metadata", "music-legacy-spotify-player"]
-# Native feature boundaries. Default builds keep existing functionality.
+default = ["games", "plugins", "ebook", "music", "music-legacy-metadata", "music-legacy-spotify-player"]
+# Native feature boundaries. Music is back in the default build (2026-12-17), and so are eBooks.
+ebook = []
 games = [
   "dep:plist",
   "dep:sevenz-rust2",

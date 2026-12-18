@@ -1,3 +1,4 @@
+import { harborServer } from "@/lib/server/info";
 import { SANDBOX_SOURCE } from "./sandbox";
 import {
   runPluginGrpc,
@@ -13,6 +14,7 @@ import type {
   FromWorker,
   ToWorker,
   PluginHttpOpts,
+  PluginHttpResult,
 } from "./types";
 
 type Pending = {
@@ -27,12 +29,16 @@ type Pending = {
 export type PluginWorkerOptions = {
   onLog?: (level: string, args: unknown[]) => void;
   onHttpRequest?: (url: string) => void;
+  /** The outcome of each request: its answer, or the error it ended in. */
+  onHttpResult?: (result: { answer: PluginHttpResult } | { error: unknown }) => void;
   httpPolicy?: PluginHttpPolicy & { sameSiteHeaders?: boolean };
   readyTimeoutMs?: number;
   denyHttp?: boolean;
   callTimeoutMs?: number;
   /** Builds the code to run when the stored source is not a Harbor plugin by itself. */
   source?: () => Promise<string>;
+  /** Answers the plugin's requests instead of the shared client, for formats with their own rules. */
+  http?: (url: string, opts: PluginHttpOpts) => Promise<PluginHttpResult>;
 };
 
 export const INTERACTIVE_PLUGIN_TIMEOUT_MS = TEXT_CHALLENGE_TIMEOUT + 5_000;
@@ -79,7 +85,8 @@ export class PluginWorker {
   private spawn(): Promise<PluginMeta> {
     const blob = new Blob([SANDBOX_SOURCE], { type: "text/javascript" });
     this.url = URL.createObjectURL(blob);
-    const w = new Worker(this.url);
+    // Harbor Server has the same script at its own address, where it gets no network at all.
+    const w = new Worker(harborServer() ? "/plugin-worker.js" : this.url);
     this.worker = w;
     w.onmessage = (e) => this.onMessage(e.data as FromWorker);
     w.onerror = () => this.crash("worker runtime error");
@@ -240,9 +247,13 @@ export class PluginWorker {
     await this.acquireHttp();
     try {
       const trustedOpts: PluginHttpOpts = { ...opts, ...this.headerGate(url) };
-      const value = await runPluginHttp(url, trustedOpts, this.opts.httpPolicy);
+      const value = this.opts.http
+        ? await this.opts.http(url, opts)
+        : await runPluginHttp(url, trustedOpts, this.opts.httpPolicy);
+      this.opts.onHttpResult?.({ answer: value });
       this.send({ type: "bridgeResult", id, ok: true, value });
     } catch (e) {
+      this.opts.onHttpResult?.({ error: e });
       this.send({ type: "bridgeResult", id, ok: false, error: errText(e) });
     } finally {
       this.releaseHttp();
@@ -255,6 +266,10 @@ export class PluginWorker {
     requestBase64: string,
     opts: PluginGrpcOpts,
   ): Promise<void> {
+    if (this.opts.http) {
+      this.send({ type: "bridgeResult", id, ok: false, error: "gRPC is not available here" });
+      return;
+    }
     await this.acquireHttp();
     try {
       const value = await runPluginGrpc(url, requestBase64, { ...opts, ...this.headerGate(url) });

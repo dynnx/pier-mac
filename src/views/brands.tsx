@@ -6,6 +6,7 @@ import { useT, useUiLanguage } from "@/lib/i18n";
 import type { BrandKind, BrandSummary } from "@/lib/providers/tmdb/tmdb-brands";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
+import "./harbor-extras/studio-extras.css";
 
 type Sort = "popular" | "titles" | "rated" | "alpha";
 
@@ -116,11 +117,11 @@ export function BrandsView({ brand }: { brand: BrandKind }) {
 
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
-      <div className="relative px-12 pb-6 pt-28">
+      <div className="studio-xt-top studio-xt-px relative px-12 pb-6 pt-28">
         <span className="text-[12.5px] font-medium uppercase tracking-[0.22em] text-ink-subtle">
           {t("Discover")}
         </span>
-        <h1 className="mt-3 font-display text-[64px] font-medium leading-[0.95] tracking-tight text-ink">
+        <h1 className="studio-xt-title mt-3 font-display text-[64px] font-medium leading-[0.95] tracking-tight text-ink">
           {title}
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-muted">

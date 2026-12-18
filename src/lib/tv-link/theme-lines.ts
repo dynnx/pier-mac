@@ -9,6 +9,12 @@ import {
   type ThemeStores,
 } from "./theme-share";
 
+/**
+ * Studio's other colours travel as "studio" with the colour beside it, so a device that doesn't
+ * have them yet lands on Studio instead of ignoring the change.
+ */
+const STUDIO_LOOKS = ["studio-grey"];
+
 const tail = (key: string): string => key.slice(key.indexOf("|") + 1);
 
 /** Tells pictures apart without holding on to them. */
@@ -78,16 +84,19 @@ export function themeLines(stores: ThemeStores): SyncLine[] {
     },
     {
       key: "theme.use",
-      read: () => {
+      read: (): Record<string, Json> | null => {
         if (!stores.loaded() || !stores.follows()) return null;
         const active = stores.active();
+        if (STUDIO_LOOKS.includes(active)) return { "theme.use": { id: "studio", look: active } };
         return { "theme.use": { id: active === "custom" ? OWN_COLORS : active } };
       },
       write: (changes) => {
         const value = changes["theme.use"];
         if (!stores.follows() || !value || typeof value !== "object" || Array.isArray(value)) return;
         if (typeof value.id !== "string") return;
-        const id = value.id === OWN_COLORS && stores.own() ? "custom" : ownThemeName(value.id);
+        const look = typeof value.look === "string" && stores.known(value.look) ? value.look : null;
+        const id =
+          look ?? (value.id === OWN_COLORS && stores.own() ? "custom" : ownThemeName(value.id));
         // A theme this app doesn't have leaves the one in use alone.
         if ((id === "custom" || stores.known(id)) && id !== stores.active()) stores.use(id);
       },

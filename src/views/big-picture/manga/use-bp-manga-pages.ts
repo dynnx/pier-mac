@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { pageHeadersFor } from "@/lib/manga/plugins/adapter";
 import { getMangaReadingPrefs } from "@/lib/manga/reading-prefs";
 import { downloadedPages } from "@/lib/manga-downloads";
+import { MangaSourceError } from "@/lib/manga/source-failure";
 import { splitRouted } from "@/lib/manga/source-match";
 import type { MangaProvider } from "@/lib/manga/types";
 import {
@@ -28,7 +29,7 @@ export function chapterPages(
   const run = (async () => {
     const saved = refresh || !isTauri() ? null : await downloadedPages(id).catch(() => null);
     const urls = saved ?? (await provider.pageUrls(splitRouted(id)?.local ?? id));
-    if (urls.length === 0) throw new Error("no pages");
+    if (urls.length === 0) throw new MangaSourceError("empty");
     // A download can be deleted at any time, so its files are looked up anew each time.
     if (saved) lists.delete(name);
     return urls;

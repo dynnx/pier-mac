@@ -1,8 +1,10 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { useInstallFeatures } from "@/lib/features/install";
 import { useSettings } from "@/lib/settings";
 import { useView, type MetaFilter } from "@/lib/view";
 import { useTogether } from "@/lib/together/provider";
 import { buildInviteUrl } from "@/lib/together/invite";
+import { isSimpleCode, nickname } from "@/lib/together/simple/code";
 import { SERVICES } from "@/lib/providers/streaming";
 import { awardTypeLabel } from "@/lib/providers/wikidata";
 import { awardSourceMeta } from "@/lib/anime-awards";
@@ -94,7 +96,7 @@ export function useDiscordPresence(): void {
   const { topKind, service, meta, awardType, animeAwardSource, filter, personId } = useView();
   const hint = useActivityHint();
   const manga = useSyncExternalStore(subscribeMangaReading, getMangaReading, getMangaReading);
-  const { snapshot } = useTogether();
+  const { snapshot, clientId } = useTogether();
   const relayUrl = settings.togetherRelayUrl;
 
   useEffect(() => {
@@ -121,7 +123,8 @@ export function useDiscordPresence(): void {
     settings.discordHideMusicWhenPaused,
   ]);
 
-  useEffect(() => startMusicPresence(), []);
+  const musicEnabled = useInstallFeatures().music;
+  useEffect(() => (musicEnabled ? startMusicPresence() : undefined), [musicEnabled]);
 
   useEffect(() => {
     setReadingPresence(manga);
@@ -200,11 +203,14 @@ export function useDiscordPresence(): void {
       setPartyPresence(null);
       return;
     }
-    const joinUrl = relayUrl ? buildInviteUrl(relayUrl, snapshot.room, JOIN_BASE) : undefined;
+    // The code of a simple room is also its key, so Discord gets a stand-in and no way in.
+    const simple = isSimpleCode(snapshot.room);
+    const joinUrl =
+      relayUrl && !simple ? buildInviteUrl(relayUrl, snapshot.room, JOIN_BASE) : undefined;
     setPartyPresence({
-      id: snapshot.room,
+      id: simple ? nickname(snapshot.room + clientId) : snapshot.room,
       size: Math.max(1, snapshot.participants.length),
       joinUrl,
     });
-  }, [snapshot.state, snapshot.room, snapshot.participants.length, relayUrl]);
+  }, [snapshot.state, snapshot.room, snapshot.participants.length, relayUrl, clientId]);
 }

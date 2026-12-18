@@ -135,7 +135,7 @@ const pl: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "Tłumaczenia",
+  "Translations": "Tłumaczenia",
   "Translating…": "Tłumaczenie…",
   "Showing {lang}": "Wyświetlanie: {lang}",
   "Show all": "Pokaż wszystkie",
@@ -455,9 +455,67 @@ const pl: Record<string, string> = {
     "Refract nie mógł potwierdzić zmiany na liście. Spróbuj ponownie.",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default pl;
 import videoCast from "./pl/video-cast";
 import castStudio from "./pl/cast-studio";
 import externalAudio from "./pl/external-audio";
+import foreignAddons from "./pl/foreign-addons";
+import ownServers from "./pl/own-servers";
+import videoSites from "./pl/video-sites";
+import readerPlugins from "./pl/reader-plugins";
+import menuPosition from "./pl/menu-position";
+import studioShell from "./pl/studio-shell";
+import studioMenu from "./pl/studio-menu";
+import studioHome from "./pl/studio-home";
+import studioDetail from "./pl/studio-detail";
+import studioLibrary from "./pl/studio-library";
+import studioDiscover from "./pl/studio-discover";
+import studioMusic from "./pl/studio-music";
+import appleMusic from "./pl/apple-music";
+import studioLivetv from "./pl/studio-livetv";
+import studioPlayer from "./pl/studio-player";
+import studioReader from "./pl/studio-reader";
+import studioNotify from "./pl/studio-notify";
+import studioDownloads from "./pl/studio-downloads";
+import studioAssistant from "./pl/studio-assistant";
+import studioPlugins from "./pl/studio-plugins";
+import addonsPage from "./pl/addons-page";
+import catchUp from "./pl/catch-up";
+import studioSettings from "./pl/studio-settings";
+import studioHarborExtras from "./pl/studio-harbor-extras";
+import studioGames from "./pl/studio-games";
+import googleTvStudio from "./pl/google-tv-studio";
+import googleTvAddons from "./pl/google-tv-addons";
+import togetherSimple from "./pl/together-simple";
+import bpSettingsLook from "./pl/bp-settings-look";

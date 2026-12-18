@@ -90,6 +90,8 @@ type EnqueueArgs = {
   url: string;
   headers?: Record<string, string> | null;
   destinationPath?: string | null;
+  /** A folder that replaces the download location setting for this download. */
+  directory?: string | null;
 };
 
 const items = new Map<string, DownloadItem>();
@@ -308,7 +310,8 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
   let dir = "";
   let organizedFolder: string | null = null;
   if (!destinationPath) {
-    dir = await resolveDir();
+    dir = args.directory?.trim() || (await resolveDir());
+    if (args.directory?.trim()) await mkdir(dir, { recursive: true }).catch(() => {});
     try {
       const raw = localStorage.getItem("harbor.settings");
       const settings = raw ? (JSON.parse(raw) as { downloadCreateFolders?: boolean }) : null;

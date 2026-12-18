@@ -75,6 +75,7 @@ async function withRows(run, { saved = null } = {}) {
     },
     "@/lib/scroll-activity": { isScrollActive: () => false },
     "@/lib/settings": { useSettings: () => ({ settings }) },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/i18n": { useT: () => (s) => s, useUiLanguage: () => "en", isRtl: () => false },
     "@/lib/view": { useViewActions: () => view },
     "lucide-react": { ChevronLeft: () => null, ChevronRight: () => null },

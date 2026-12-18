@@ -152,7 +152,7 @@ const vi: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "Bản dịch",
+  "Translations": "Bản dịch",
   "Translating…": "Đang dịch…",
   "Showing {lang}": "Đang hiển thị {lang}",
   "Show all": "Hiển thị tất cả",
@@ -488,9 +488,67 @@ const vi: Record<string, string> = {
     "Refract không thể xác nhận thay đổi danh sách muốn xem. Hãy thử lại.",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default vi;
 import videoCast from "./vi/video-cast";
 import castStudio from "./vi/cast-studio";
 import externalAudio from "./vi/external-audio";
+import foreignAddons from "./vi/foreign-addons";
+import ownServers from "./vi/own-servers";
+import videoSites from "./vi/video-sites";
+import readerPlugins from "./vi/reader-plugins";
+import menuPosition from "./vi/menu-position";
+import studioShell from "./vi/studio-shell";
+import studioMenu from "./vi/studio-menu";
+import studioHome from "./vi/studio-home";
+import studioDetail from "./vi/studio-detail";
+import studioLibrary from "./vi/studio-library";
+import studioDiscover from "./vi/studio-discover";
+import studioMusic from "./vi/studio-music";
+import appleMusic from "./vi/apple-music";
+import studioLivetv from "./vi/studio-livetv";
+import studioPlayer from "./vi/studio-player";
+import studioReader from "./vi/studio-reader";
+import studioNotify from "./vi/studio-notify";
+import studioDownloads from "./vi/studio-downloads";
+import studioAssistant from "./vi/studio-assistant";
+import studioPlugins from "./vi/studio-plugins";
+import addonsPage from "./vi/addons-page";
+import catchUp from "./vi/catch-up";
+import studioSettings from "./vi/studio-settings";
+import studioHarborExtras from "./vi/studio-harbor-extras";
+import studioGames from "./vi/studio-games";
+import googleTvStudio from "./vi/google-tv-studio";
+import googleTvAddons from "./vi/google-tv-addons";
+import togetherSimple from "./vi/together-simple";
+import bpSettingsLook from "./vi/bp-settings-look";

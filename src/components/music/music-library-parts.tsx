@@ -1,3 +1,4 @@
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useMusicSourceRequest, musicSourceRequestMatches } from "@/lib/music/source-request";
 import type { PlaylistView } from "@/lib/music/playlist-filters";
 import { MusicTrackRowsSkeleton } from "./music-skeletons";
@@ -238,6 +239,7 @@ function LibraryTrack({
   showAlbum?: boolean;
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const { openSourcePicker } = useMusicSourcePicker();
   const { openPlaylistPicker } = useMusicPlaylistPicker();
   const { goToArtist } = useMusicNavigate();
@@ -328,7 +330,9 @@ function LibraryTrack({
       }}
     >
       <span className="music-library-track-number">
-        {String((displayIndex ?? index) + 1).padStart(2, "0")}
+        {studio
+          ? (displayIndex ?? index) + 1
+          : String((displayIndex ?? index) + 1).padStart(2, "0")}
       </span>
       <div className="music-library-track-play">
         <button

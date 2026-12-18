@@ -1,0 +1,31 @@
+// Studio look: Discover and search.
+const studioDiscover: Record<string, string> = {
+  "Add to library": "添加到媒体库",
+  "Also search {n} online services": "同时搜索 {n} 个在线服务",
+  "Manga and eBooks are turned off in this copy of Harbor.": "此 Harbor 副本已关闭漫画和电子书。",
+  "Music is not available in this copy of Harbor.": "此 Harbor 副本不提供音乐。",
+  "Music needs the Harbor app": "音乐需要 Harbor 应用",
+  "No trailer found": "未找到预告片",
+  "Nothing to read here yet": "这里暂时没有可读的内容",
+  "Pause slideshow": "暂停轮播",
+  "Play slideshow": "播放轮播",
+  "Popular books": "热门图书",
+  "Popular manga": "热门漫画",
+  "Search titles and people": "搜索作品和人物",
+  "Show slide {n}": "显示第 {n} 张",
+  Slides: "幻灯片",
+  "Stop trailer": "停止预告片",
+  "Top albums": "热门专辑",
+  "Top anime": "热门动漫",
+  "Top artists": "热门艺人",
+  "Trending anime": "流行动漫",
+  Albums: "专辑",
+  Artists: "艺人",
+  "Award winners": "获奖作品",
+  "Critically acclaimed": "广受好评",
+  "New on streaming": "流媒体新上线",
+  "Popular on IMDb": "IMDb 热门",
+  "Popular on TMDB": "TMDB 热门",
+};
+
+export default studioDiscover;

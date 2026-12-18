@@ -152,7 +152,7 @@ const ja: Record<string, string> = {
   ...gameHub,
   ...floatingPlayer,
   ...gameAntiCheat,
-  Translations: "翻訳",
+  "Translations": "翻訳",
   "Translating…": "翻訳中…",
   "Showing {lang}": "{lang}を表示中",
   "Show all": "すべて表示",
@@ -488,9 +488,67 @@ const ja: Record<string, string> = {
     "Refract はウォッチリストの変更を確認できませんでした。再試行してください。",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...foreignAddons,
+  ...ownServers,
+  ...videoSites,
+  ...readerPlugins,
+  ...googleTvStudio,
+  ...googleTvAddons,
+  ...togetherSimple,
+  ...bpSettingsLook,
+  ...menuPosition,
+  ...studioShell,
+  ...studioMenu,
+  ...studioHome,
+  ...studioDetail,
+  ...studioLibrary,
+  ...studioDiscover,
+  ...studioMusic,
+  ...appleMusic,
+  ...studioLivetv,
+  ...studioPlayer,
+  ...studioReader,
+  ...studioNotify,
+  ...studioDownloads,
+  ...studioAssistant,
+  ...studioPlugins,
+  ...addonsPage,
+  ...catchUp,
+  ...studioSettings,
+  ...studioHarborExtras,
+  ...studioGames,
 };
 
 export default ja;
 import videoCast from "./ja/video-cast";
 import castStudio from "./ja/cast-studio";
 import externalAudio from "./ja/external-audio";
+import foreignAddons from "./ja/foreign-addons";
+import ownServers from "./ja/own-servers";
+import videoSites from "./ja/video-sites";
+import readerPlugins from "./ja/reader-plugins";
+import menuPosition from "./ja/menu-position";
+import studioShell from "./ja/studio-shell";
+import studioMenu from "./ja/studio-menu";
+import studioHome from "./ja/studio-home";
+import studioDetail from "./ja/studio-detail";
+import studioLibrary from "./ja/studio-library";
+import studioDiscover from "./ja/studio-discover";
+import studioMusic from "./ja/studio-music";
+import appleMusic from "./ja/apple-music";
+import studioLivetv from "./ja/studio-livetv";
+import studioPlayer from "./ja/studio-player";
+import studioReader from "./ja/studio-reader";
+import studioNotify from "./ja/studio-notify";
+import studioDownloads from "./ja/studio-downloads";
+import studioAssistant from "./ja/studio-assistant";
+import studioPlugins from "./ja/studio-plugins";
+import addonsPage from "./ja/addons-page";
+import catchUp from "./ja/catch-up";
+import studioSettings from "./ja/studio-settings";
+import studioHarborExtras from "./ja/studio-harbor-extras";
+import studioGames from "./ja/studio-games";
+import googleTvStudio from "./ja/google-tv-studio";
+import googleTvAddons from "./ja/google-tv-addons";
+import togetherSimple from "./ja/together-simple";
+import bpSettingsLook from "./ja/bp-settings-look";

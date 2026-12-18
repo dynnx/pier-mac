@@ -8,6 +8,7 @@ import { FeedRow } from "./feed/feed-row";
 import { WatchingStrip } from "./feed/watching-strip";
 import { useFeed } from "./feed/use-feed";
 import { ScrollToTop } from "@/views/profile/scroll-to-top";
+import "./harbor-extras/studio-extras.css";
 
 export function FeedView({ onOpenProfile }: { onOpenProfile?: (handle: string) => void }) {
   const t = useT();
@@ -44,19 +45,19 @@ export function FeedView({ onOpenProfile }: { onOpenProfile?: (handle: string) =
     <div ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[360px]"
+        className="studio-xt-wash pointer-events-none absolute inset-x-0 top-0 h-[360px]"
         style={{
           background:
             "linear-gradient(180deg, color-mix(in oklch, var(--color-elevated), transparent 55%), transparent 80%)",
         }}
       />
 
-      <div className="relative mx-auto w-full max-w-[820px] px-6 pb-24 pt-28 sm:px-10">
+      <div className="studio-xt-top relative mx-auto w-full max-w-[820px] px-6 pb-24 pt-28 sm:px-10">
         <header className="mb-9 flex flex-col gap-1.5">
-          <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
+          <span className="studio-xt-eyebrow flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
             <Users size={14} /> {t("Friends")}
           </span>
-          <h1 className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink sm:text-[42px]">
+          <h1 className="studio-xt-title font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink sm:text-[42px]">
             {t("Activity")}
           </h1>
           {f.phase === "ready" && f.friendCount > 0 && (

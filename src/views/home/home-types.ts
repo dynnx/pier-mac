@@ -14,7 +14,7 @@ export type HomeRow = {
   sourceRow?: import("@/lib/custom-sources").SourceRow;
   libraryGroups?: import("@/lib/library-groups").LibraryGroup[];
   /** Rows that hold something other than titles, and draw and load themselves. */
-  kind?: "sports" | "manga";
+  kind?: "sports" | "manga" | "episodes" | "upcoming";
   /** Numbered from the start, like a Top 10. */
   rank?: boolean;
 };

@@ -33,11 +33,17 @@ function readFilters(mode: string): Filters {
   }
 }
 
+// Coming back from a genre page has to find the same tile again, so the opened list stays open.
+let previewOpened = false;
+
 export function MusicGenreBrowser({
   mode = "explore",
   selected,
   onSelect,
+  preview,
 }: {
+  /** Shows this many genres first, with a button for the rest. Any filter shows every match. */
+  preview?: number;
   mode?: "explore" | "tastes";
   selected?: readonly number[];
   onSelect: (genre: MusicDiscoveryGenre) => void;
@@ -46,6 +52,7 @@ export function MusicGenreBrowser({
     language = useUiLanguage();
   const [filters, setFilters] = useState(() => readFilters(mode));
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const [all, setAll] = useState(() => !preview || previewOpened);
   const regions = useMemo(() => new Intl.DisplayNames([language], { type: "region" }), [language]);
   const countryName = (code: string) => regions.of(code) ?? code;
   const countries = [...MUSIC_GENRE_COUNTRIES].sort((a, b) =>
@@ -65,6 +72,7 @@ export function MusicGenreBrowser({
   ).filter((genre) => !selectedOnly || selected?.includes(genre.id));
   const change = (patch: Partial<Filters>) => setFilters((previous) => ({ ...previous, ...patch }));
   const isFiltered = filters.query || filters.countries.length || filters.family || selectedOnly;
+  const shown = all || isFiltered ? filtered : filtered.slice(0, preview);
   return (
     <section className="music-genre-browser" aria-label={t("music.explore.genres")}>
       <div className="music-genre-toolbar">
@@ -155,7 +163,7 @@ export function MusicGenreBrowser({
         )}
       </div>
       <div className="music-genre-grid">
-        {filtered.map((genre) => (
+        {shown.map((genre) => (
           <button
             key={genre.id}
             type="button"
@@ -181,6 +189,18 @@ export function MusicGenreBrowser({
           </button>
         ))}
       </div>
+      {shown.length < filtered.length && (
+        <button
+          type="button"
+          className="music-genre-more"
+          onClick={() => {
+            previewOpened = true;
+            setAll(true);
+          }}
+        >
+          {t("music.row.viewAll")}
+        </button>
+      )}
       {!filtered.length && <p className="music-genre-empty">{t("music.explore.noGenres")}</p>}
     </section>
   );

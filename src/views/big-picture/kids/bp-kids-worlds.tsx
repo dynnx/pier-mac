@@ -84,7 +84,7 @@ export function BpKidsWorlds({
             <span className="absolute inset-x-[7%] bottom-[8%] max-w-[56%] font-display text-[clamp(16px,2.3vh,27px)] font-semibold leading-[1.05] text-white">
               {world.name}
               {(busy === world.key || failed === world.key) && (
-                <span className="mt-1 block font-sans text-[clamp(11.5px,1.5vh,17px)] font-semibold">
+                <span className="mt-1 block font-sans text-[clamp(13px,1.5vh,17px)] font-semibold">
                   {busy === world.key ? t("Opening…") : t("Didn't load. Try again.")}
                 </span>
               )}

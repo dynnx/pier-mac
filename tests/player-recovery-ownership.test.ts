@@ -78,6 +78,7 @@ function recoveryHarness() {
     getPlaybackBuffered: () => 0,
     usePlaybackFlag: (read: () => boolean) => read(),
     isLocalUrl: () => false,
+    harborServer: () => null,
     cannotDecode,
     isTruncatedEnd: () => false,
     clearOnePickerCache: (...args: any[]) => cleared.push(args),

@@ -1,0 +1,40 @@
+/*
+ * Music's own style sheets write their small sizes as `var(--music-type-12, 12px)`. Other looks
+ * never set these, so they keep the size after the comma. Studio raises each step in line with
+ * src/themes/studio/studio-type.css. Big Picture sets its own sizes and is left out.
+ */
+
+@media (min-width: 640px) {
+  :root[data-theme-layout="studio"]:not([data-player-chrome-mounted]) {
+    --music-type-9: var(--studio-text-micro);
+    --music-type-10: var(--studio-text-micro);
+    --music-type-10-5: var(--studio-text-micro);
+    --music-type-11: var(--studio-text-micro);
+    --music-type-11-5: var(--studio-text-micro);
+    --music-type-12: 13.5px;
+    --music-type-12-5: var(--studio-text-meta);
+    --music-type-13: var(--studio-text-label);
+    --music-type-13-5: var(--studio-text-body);
+    --music-type-14: var(--studio-text-body);
+  }
+
+  :root[data-theme-layout="studio"]:not([data-player-chrome-mounted])
+    :is(.music-explicit-mark, .music-search-video-length, .music-watch-next-heading):not(
+      :where([data-bp-root] *)
+    ) {
+    font-size: var(--studio-text-micro);
+  }
+
+  [data-bp-root] {
+    --music-type-9: initial;
+    --music-type-10: initial;
+    --music-type-10-5: initial;
+    --music-type-11: initial;
+    --music-type-11-5: initial;
+    --music-type-12: initial;
+    --music-type-12-5: initial;
+    --music-type-13: initial;
+    --music-type-13-5: initial;
+    --music-type-14: initial;
+  }
+}

@@ -139,6 +139,11 @@ export function notifyMediaSeeked(positionSec: number): void {
   if (lastState) send("media_controls_seeked", { positionSec });
 }
 
+/** True while a video or song has published its controls (playing or paused). */
+export function mediaSessionOpen(): boolean {
+  return requestedSession !== null;
+}
+
 export function clearMediaControls(): void {
   if (!isTauri()) return;
   requestedSession = null;

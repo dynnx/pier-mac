@@ -154,6 +154,7 @@ const MUSIC_SOURCE_ORDER: readonly string[] = [
   "jellyfin",
   "plex",
   "subsonic",
+  "applemusic",
 ];
 
 export function musicSourcePriority(connectorId: string | null | undefined): number {
@@ -178,6 +179,7 @@ export const PLAYABLE_MUSIC_SOURCES: readonly string[] = [
   "jellyfin",
   "plex",
   "subsonic",
+  "applemusic",
 ];
 
 export function setPreferredMusicSource(connectorId: string): void {

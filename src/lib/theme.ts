@@ -15,6 +15,8 @@ import velvetPreview from "@/assets/theme-previews/velvet.png";
 import { getCustomThemes } from "./custom-themes";
 import { t } from "./i18n";
 import { MIDNIGHT_PRESET } from "@/themes/midnight/midnight-preset";
+import { STUDIO_PRESET } from "@/themes/studio/studio-preset";
+import { STUDIO_VARIANTS } from "@/themes/studio-variants/studio-variants";
 
 function escapeGeneratedHtml(value: string): string {
   return value
@@ -25,6 +27,7 @@ function escapeGeneratedHtml(value: string): string {
 }
 
 export type ThemePresetId =
+  | "studio"
   | "cool-grey"
   | "nord"
   | "stremio"
@@ -46,7 +49,8 @@ export type ThemeLayout =
   | "royal"
   | "cinematic"
   | "custom"
-  | "midnight";
+  | "midnight"
+  | "studio";
 export type ThemeCardStyle = "flat" | "glass" | "stremio" | "minui" | "crunch" | "noir" | "custom";
 export type ThemeButtonStyle = "flat" | "glossy" | "minui" | "crunch" | "noir" | "custom";
 
@@ -59,6 +63,7 @@ export type FontPairId =
   | "cabinet-switzer"
   | "plex"
   | "plus-jakarta"
+  | "inter"
   | "system";
 
 export type ThemeBackground = {
@@ -108,6 +113,8 @@ export type ThemePreset = {
   background?: ThemeBackground;
   logo?: ThemeLogo;
   layout?: ThemeLayout;
+  /** Set by the theme editor when its owner picked the plain sidebar, see keepsOwnLayout. */
+  ownLayout?: boolean;
   cardStyle?: ThemeCardStyle;
   buttonStyle?: ThemeButtonStyle;
   bokeh?: boolean;
@@ -133,10 +140,11 @@ export type FontPair = {
 };
 
 export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
+  studio: STUDIO_PRESET,
   "cool-grey": {
     id: "cool-grey",
-    name: "Harbor default",
-    blurb: "What ships out of the box.",
+    name: "Harbor classic",
+    blurb: "Harbor's original look.",
     previewImage: harborPreview,
     swatch: ["#2c2e36", "#3a3d47", "#dcdde4"],
     tokens: {
@@ -1967,6 +1975,13 @@ export const FONT_PAIRS: Record<FontPairId, FontPair> = {
     display: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif',
     sans: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif',
   },
+  inter: {
+    id: "inter",
+    name: "Inter",
+    blurb: "Studio's typeface. One quiet sans everywhere.",
+    display: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+    sans: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+  },
   system: {
     id: "system",
     name: "System UI",
@@ -1996,7 +2011,96 @@ export type ThemeSettings = {
   fontPair: FontPairId;
   customFontId?: string | null;
   customColors: CustomColors | null;
+  /** Settings → Appearance → Menu. Unset follows the theme's own menu (the left sidebar for the default theme). */
+  menuPosition?: MenuPosition;
+  /** Settings → Appearance → Menu. On, a theme brings its own layout; unset, it recolours Studio. */
+  ownLayouts?: boolean;
 };
+
+export type MenuPosition = "left" | "top";
+
+// Theme layouts whose main menu already sits down the left side, or across the top.
+const LEFT_MENU_LAYOUTS: ReadonlySet<ThemeLayout> = new Set([
+  "sidebar",
+  "dracula",
+  "nord",
+  "forest",
+  "stremio",
+  "rail",
+  "custom",
+  "studio",
+]);
+const TOP_MENU_LAYOUTS: ReadonlySet<ThemeLayout> = new Set([
+  "topdock",
+  "royal",
+  "cinematic",
+  "midnight",
+]);
+
+/** The layout to draw once the owner's Left/Top menu choice is applied over the theme's own layout. */
+export function withMenuPosition(layout: ThemeLayout, menu: MenuPosition | undefined): ThemeLayout {
+  if (menu === "top" && !TOP_MENU_LAYOUTS.has(layout)) return "topdock";
+  if (menu === "left" && !LEFT_MENU_LAYOUTS.has(layout)) return "sidebar";
+  return layout;
+}
+
+/** Where the menu of a layout sits, for showing the current choice in Settings. */
+export function menuPositionOf(layout: ThemeLayout): MenuPosition {
+  return TOP_MENU_LAYOUTS.has(layout) ? "top" : "left";
+}
+
+/** Harbor as it was before Studio: the one built-in theme that always keeps its own layout. */
+export const CLASSIC_THEME_ID = "cool-grey";
+
+function hasThemeCode(preset: ThemePreset): boolean {
+  return !!(preset.css?.trim() || preset.html?.trim() || preset.js?.trim());
+}
+
+/**
+ * Whether a theme draws its own layout, cards and code. Otherwise it only recolours Studio, so
+ * changing the theme never changes where things are. A theme the owner made or installed keeps
+ * what it was built around: its own code, or a layout other than the plain sidebar every theme
+ * used to be saved with.
+ */
+export function keepsOwnLayout(preset: ThemePreset, ownLayouts: boolean | undefined): boolean {
+  if (ownLayouts || preset.id === CLASSIC_THEME_ID) return true;
+  if (!preset.id.startsWith("user:")) return false;
+  if (preset.ownLayout || hasThemeCode(preset)) return true;
+  return preset.layout !== undefined && preset.layout !== "sidebar";
+}
+
+/**
+ * A theme as Harbor draws it: itself when it keeps its own layout, otherwise its colours, wallpaper
+ * and fonts on Studio. A theme of the owner's own keeps the card and button style picked for it.
+ */
+export function drawnPreset(preset: ThemePreset, ownLayouts: boolean | undefined): ThemePreset {
+  if (preset.layout === "studio" || keepsOwnLayout(preset, ownLayouts)) return preset;
+  const styles = preset.id.startsWith("user:")
+    ? {}
+    : ({ cardStyle: "flat", buttonStyle: "flat" } as const);
+  return {
+    ...preset,
+    ...styles,
+    // "none" is for a theme that paints the page from its own CSS, which Studio leaves out.
+    background: preset.background?.image === "none" ? undefined : preset.background,
+    layout: "studio",
+    css: undefined,
+    html: undefined,
+    js: undefined,
+  };
+}
+
+/** The active theme as it is drawn. Null for custom colours, which have nothing but colours. */
+export function activePreset(theme: ThemeSettings): ThemePreset | null {
+  const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;
+  return preset && drawnPreset(preset, theme.ownLayouts);
+}
+
+export function activeLayout(theme: ThemeSettings): ThemeLayout {
+  const preset = activePreset(theme);
+  const fallback = preset || theme.ownLayouts ? "sidebar" : "studio";
+  return withMenuPosition(preset?.layout ?? fallback, theme.menuPosition);
+}
 
 export const DEFAULT_CUSTOM_COLORS: CustomColors = {
   canvas: "#1f2128",
@@ -2012,10 +2116,10 @@ export const DEFAULT_CUSTOM_COLORS: CustomColors = {
 };
 
 export const DEFAULT_THEME: ThemeSettings = {
-  preset: "cool-grey",
+  preset: "studio",
   backgroundImage: null,
   backgroundDim: 0.65,
-  fontPair: "sentient-switzer",
+  fontPair: "inter",
   customColors: null,
 };
 
@@ -2038,6 +2142,8 @@ export function customColorsToTokens(c: CustomColors): Record<string, string> {
 
 export function getThemeById(id: string): ThemePreset | null {
   if (id in THEME_PRESETS) return THEME_PRESETS[id as ThemePresetId];
+  const variant = STUDIO_VARIANTS.find((t) => t.id === id);
+  if (variant) return variant;
   const featured = FEATURED_CUSTOM_THEMES.find((t) => t.id === id);
   if (featured) return featured;
   const beta = BETA_THEMES.find((t) => t.id === id);
@@ -2059,6 +2165,7 @@ export function isKnownPreset(id: string): boolean {
 export function getTrayThemes(): Array<{ id: string; name: string }> {
   const themes = [
     ...Object.values(THEME_PRESETS),
+    ...STUDIO_VARIANTS,
     ...FEATURED_CUSTOM_THEMES,
     ...BETA_THEMES,
     ...PARKED_THEMES,
@@ -2123,7 +2230,7 @@ export function applyTheme(theme: ThemeSettings, colors?: Record<string, string>
   // light-dark() is how album-art colours pick a readable lightness. Without a real
   // color-scheme it always resolves dark, so light themes got an invisible tint.
   root.style.colorScheme = root.dataset.themeMode;
-  const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;
+  const preset = activePreset(theme);
   const fontPairId = preset?.fontPair ?? theme.fontPair;
   const pair = FONT_PAIRS[fontPairId] ?? FONT_PAIRS["sentient-switzer"];
   if (theme.customFontId) {
@@ -2134,18 +2241,15 @@ export function applyTheme(theme: ThemeSettings, colors?: Record<string, string>
     root.style.setProperty("--font-display", pair.display);
     root.style.setProperty("--font-sans", pair.sans);
   }
-  const layout: ThemeLayout = preset?.layout ?? "sidebar";
+  const layout = activeLayout(theme);
   const cardStyle: ThemeCardStyle = preset?.cardStyle ?? "flat";
   const buttonStyle: ThemeButtonStyle = preset?.buttonStyle ?? "flat";
   root.dataset.themeLayout = layout;
+  // Studio's variants share its layout; their extra rules key off the preset id.
+  root.dataset.themePreset = theme.preset;
   root.dataset.themeCard = cardStyle;
   root.dataset.themeButton = buttonStyle;
   root.dataset.themeBokeh = preset?.bokeh ? "on" : "off";
-}
-
-export function activeLayout(theme: ThemeSettings): ThemeLayout {
-  const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;
-  return preset?.layout ?? "sidebar";
 }
 
 export function resolveChromeTheme(
@@ -2156,7 +2260,7 @@ export function resolveChromeTheme(
   return activeLayout(theme) === "stremio" ? "stremio" : "default";
 }
 
-const TOPBAR_BACK_LAYOUTS = new Set(["sidebar", "dracula", "nord", "forest", "stremio"]);
+const TOPBAR_BACK_LAYOUTS = new Set(["sidebar", "dracula", "nord", "forest", "stremio", "studio"]);
 
 export function layoutHasGlobalBack(): boolean {
   const l = document.documentElement.dataset.themeLayout ?? "sidebar";
@@ -2169,6 +2273,8 @@ export function activeBokeh(theme: ThemeSettings): boolean {
 }
 
 export function applyCustomColorsPreview(c: CustomColors, fontPair: FontPairId): void {
+  const root = document.documentElement;
+  const { themeLayout } = root.dataset;
   applyTheme({
     preset: "custom",
     customColors: c,
@@ -2176,4 +2282,6 @@ export function applyCustomColorsPreview(c: CustomColors, fontPair: FontPairId):
     backgroundDim: 0,
     fontPair,
   });
+  // Only the colours are being tried out: the page underneath keeps the layout it is drawn in.
+  if (themeLayout) root.dataset.themeLayout = themeLayout;
 }

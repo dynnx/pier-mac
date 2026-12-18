@@ -27,6 +27,7 @@ import { hasPlaybackStartedForStallCheck, stallWaitMs } from "@/lib/player/stall
 import { useAuth } from "@/lib/auth";
 import { embedFlags } from "./player/player-utils";
 import { HdrAutoScope } from "./player/hdr-auto-scope";
+import { AudiobookCover } from "./player/audiobook-cover";
 import { useFullscreen } from "./player/hooks/use-fullscreen";
 import { useSvpGuard } from "./player/hooks/use-svp-guard";
 import { usePlayerCast } from "./player/hooks/use-player-cast";
@@ -38,6 +39,7 @@ import { useChromeVisibility } from "./player/hooks/use-chrome-visibility";
 import { useAutoRetry } from "./player/hooks/use-auto-retry";
 import { useWakeReconnect } from "./player/hooks/use-wake-reconnect";
 import { useEngineStats } from "./player/hooks/use-engine-stats";
+import { usePublishStreamStats } from "./player/stream-stats-store";
 import { useContentAdvisory } from "./player/hooks/use-content-advisory";
 import {
   getPlaybackPosition,
@@ -149,6 +151,8 @@ import { usePlayerInteractionLock } from "./player/hooks/use-player-interaction-
 import { isNextAired } from "@/lib/cw-resurface";
 import { exitAnyFullscreen } from "@/lib/fullscreen-state";
 import { dismissChatHistory } from "@/lib/together/chat-history-dismiss";
+import { hasOneSource } from "@/lib/player/one-source";
+import { harborServer } from "@/lib/server/info";
 
 const InPlayerLayoutEditor = lazy(() => import("./settings/player-layout-panel/in-player-editor"));
 
@@ -290,6 +294,7 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
     fileIdx: src.streamRef?.fileIdx ?? null,
     active: snap.status !== "ended" && (snap.videoWidth <= 0 || isP2pEngine),
   });
+  usePublishStreamStats(engineStats);
   useEffect(() => {
     const isLive = src.isLive || !!src.meta.id?.startsWith("iptv:");
     const isHls = src.url.includes("/hlsv2/");
@@ -355,6 +360,8 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
     engineStats,
     activeUrlRef,
   });
+
+  const onlySource = hasOneSource(src.meta.id);
 
   useWakeReconnect({ bridgeRef, src, snap, activeUrlRef });
 
@@ -695,7 +702,7 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
   const endScreen = useEndScreen({
     src,
     snap,
-    enabled: !docked && !pipMode && !src.pipDocked,
+    enabled: !src.ownServer && !docked && !pipMode && !src.pipDocked,
     leadSec: settings.endScreenLeadSec,
     // In a room only the host's choice moves everyone; guests wait for it.
     countdownSec: inRoom && !isHost ? 0 : settings.endScreenCountdownSec,
@@ -854,6 +861,7 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
   const showHeaderWarning =
     src.notWebReady === true &&
     engine === "html5" &&
+    !harborServer() &&
     !settings.playerExternalMpv &&
     (snap.status === "error" || snap.status === "loading");
   const [noAudioDismissed, setNoAudioDismissed] = useState(false);
@@ -1385,20 +1393,13 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
     ab,
     frameGrab,
     onToggleAnime4k: () => {
-      if (!anime4k.available) {
-        showSyncToast("error", t("Anime4K isn't set up yet. Turn it on in Settings under Anime."));
-        return;
-      }
       const turningOn = anime4k.mode === "off";
-      anime4k.setMode(turningOn ? "auto" : "off");
+      if (turningOn) anime4k.turnOn();
+      else anime4k.setMode("off");
       flashAnime4k(turningOn);
     },
     onAnime4kOn: () => {
-      if (!anime4k.available) {
-        showSyncToast("error", t("Anime4K isn't set up yet. Turn it on in Settings under Anime."));
-        return;
-      }
-      anime4k.setMode("auto");
+      anime4k.turnOn();
       flashAnime4k(true);
     },
     onAnime4kOff: () => {
@@ -1427,7 +1428,7 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
         playing,
         title,
         subtitle,
-        artUrl,
+        src.ownServer ? null : artUrl,
         isLiveLike ? null : duration,
         isLiveLike ? null : position,
         vol,
@@ -1468,6 +1469,7 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
     src.liveProgram,
     src.meta.poster,
     src.meta.background,
+    src.ownServer,
     isLiveLike,
     hasPrevEpisodeNow,
     hasNextEpisodeNow,
@@ -1576,14 +1578,23 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
   });
 
   const cancelToPicker = useCallback(() => {
-    if (isLocalSrc || src.meta.id?.startsWith("iptv:")) {
+    if (isLocalSrc || onlySource || src.meta.id?.startsWith("iptv:")) {
       void closePlayer();
       return;
     }
     bridgeRef.current?.destroy();
     bridgeRef.current = null;
     openPicker(src.meta, src.episode, { autoPlay: false, queueItemId: src.queueItemId });
-  }, [bridgeRef, closePlayer, isLocalSrc, openPicker, src.episode, src.meta, src.queueItemId]);
+  }, [
+    bridgeRef,
+    closePlayer,
+    isLocalSrc,
+    onlySource,
+    openPicker,
+    src.episode,
+    src.meta,
+    src.queueItemId,
+  ]);
   const { variant: streamPillVariant, dismiss: dismissStreamPill } = useStreamPill({
     srcUrl: src.url,
     snap,
@@ -2081,6 +2092,9 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
           if (resuming) hideForResume();
         }}
       />
+      {src.ownServer && src.meta.poster && !docked && (
+        <AudiobookCover cover={src.meta.poster} name={src.title} />
+      )}
       {docked && (
         <SportsDockControls
           dragHandlers={dockDrag.handlers}
@@ -2161,12 +2175,21 @@ function NativePlayerView({ src }: { src: PlayerSrc }) {
       {sourceError && !docked && (
         <SourceErrorCard
           error={sourceError}
+          onlySource={onlySource}
           onChoose={() => {
             clearSourceError();
+            if (onlySource) {
+              void closePlayer();
+              return;
+            }
             openPicker(src.meta, src.episode, { autoPlay: false, queueItemId: src.queueItemId });
           }}
           onRetry={() => {
             clearSourceError();
+            if (onlySource) {
+              replacePlayerSrc({ ...src, attempt: (src.attempt ?? 0) + 1 });
+              return;
+            }
             openPicker(src.meta, src.episode, { autoPlay: true, queueItemId: src.queueItemId });
           }}
         />

@@ -1,5 +1,6 @@
 import { markPlaybackTrace } from "@/lib/perf/playback-trace";
 import { useEffect, useRef, useState } from "react";
+import { CoverImg } from "@/components/cover-img";
 import { HarborLoader } from "@/components/harbor-loader";
 import { CustomArtwork } from "@/components/custom-artwork";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
@@ -18,6 +19,9 @@ import { isBundledEngineUrl, isLocalEngineUrl } from "@/lib/stremio-server";
 import { StreamLoadingBar } from "./stream-loading-bar";
 import { useP2pPreparingStatus } from "./use-p2p-preparing-status";
 import { useMedia } from "@/components/hover-preview/scene";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { isLivePlaybackSrc } from "@/lib/player/live-src";
+import { StudioPlayerLoader } from "./studio-loader";
 
 const LOADER_BUBBLES = [8, 20, 33, 47, 60, 72, 85, 94];
 
@@ -33,6 +37,7 @@ export function CinematicPlayerLoader({
   forceShow,
   failed,
   onCancel,
+  onExit,
   engineStats,
   onShowingChange,
 }: {
@@ -41,11 +46,14 @@ export function CinematicPlayerLoader({
   forceShow?: boolean;
   failed?: boolean;
   onCancel: () => void;
+  /** Leaves the player outright (the Studio look's Cancel); defaults to onCancel. */
+  onExit?: () => void;
   engineStats?: EngineStats | null;
   onShowingChange?: (showing: boolean) => void;
 }) {
   const t = useT();
   const kid = useActiveKid();
+  const studio = useIsStudio();
   const { settings } = useSettings();
   const pinnedLogo = useTitleLogo(src.meta.id);
   const [localizedLogo, setLocalizedLogo] = useState<string | undefined>();
@@ -117,6 +125,65 @@ export function CinematicPlayerLoader({
   });
   if (!mounted) return null;
   const backdrop = src.episode?.still || src.meta.background || src.meta.poster;
+  const Backdrop = src.ownServer ? CoverImg : "img";
+  if (studio && !kid) {
+    const noPeers = isLocalEngine && prep.phase === "no-peers";
+    const peers = isLocalEngine ? prep.peers : enginePeers;
+    const speed = isLocalEngine ? prep.downloadSpeed : engineSpeed;
+    const status = !isInfoHash
+      ? isLocal
+        ? t("Loading")
+        : t("Connecting")
+      : snap.buffering
+        ? t("Buffering")
+        : isLocalEngine && peers === 0
+          ? t("Connecting to peers")
+          : t("Preparing");
+    const detail =
+      isInfoHash && (peers > 0 || speed > 0)
+        ? `${peers} ${peers === 1 ? t("peer") : t("peers")} · ${fmtSpeed(speed)}`
+        : undefined;
+    const warning =
+      isLocalEngine && prep.phase === "slow"
+        ? t("Found peers but no data yet. The torrent may be slow.")
+        : heavyForP2p
+          ? t(
+              "Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster.",
+            )
+          : undefined;
+    const ep = src.episode;
+    const studioLogo = pinnedLogo ?? localizedLogo ?? src.meta.logo ?? null;
+    return (
+      <StudioPlayerLoader
+        showing={showing}
+        backdrop={
+          backdrop ? (
+            <Backdrop
+              src={backdrop}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-[72px]"
+            />
+          ) : null
+        }
+        logo={studioLogo}
+        fallbackText={src.meta.name ?? src.title}
+        // The reference shows only the logo; the episode line helps only when the title is text.
+        episodeLine={
+          ep && !studioLogo
+            ? `S${ep.imdbSeason ?? ep.season} · E${String(ep.imdbEpisode ?? ep.episode).padStart(2, "0")}${ep.name ? ` · ${ep.name}` : ""}`
+            : undefined
+        }
+        status={status}
+        detail={noPeers ? undefined : detail}
+        warning={warning}
+        noPeers={noPeers}
+        onRetry={prep.retry}
+        onChooseSource={isLocal || isLivePlaybackSrc(src) ? undefined : onCancel}
+        onExit={onExit ?? onCancel}
+      />
+    );
+  }
   return (
     <div
       data-tauri-drag-region
@@ -126,7 +193,7 @@ export function CinematicPlayerLoader({
     >
       <Topbar connecting />
       {backdrop && (
-        <img
+        <Backdrop
           src={backdrop}
           alt=""
           aria-hidden

@@ -20,6 +20,8 @@ function load(file, mocks = {}, globals = {}) {
   );
   return exports;
 }
+// Games show only in the Mac and Windows app; these tests stand on a Mac.
+const onMac = { isMacDesktop: () => true, isWindowsDesktop: () => false };
 const nav = load("src/chrome/nav-items.tsx", {
   "@/lib/features/install": {
     useInstallFeatures: () => ({
@@ -31,6 +33,9 @@ const nav = load("src/chrome/nav-items.tsx", {
     }),
   },
   "@/lib/sports/enabled": { useSportsEnabled: () => false },
+  "@/lib/video-sites/sites": { useVideoSites: () => [] },
+  "@/lib/server/info": { pageOffOnServer: () => false },
+  "@/lib/platform": onMac,
   "./navigation-policy": load("src/chrome/navigation-policy.ts"),
   "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => false },
 });
@@ -46,6 +51,9 @@ const navWithPlugins = load("src/chrome/nav-items.tsx", {
   },
   "./navigation-policy": load("src/chrome/navigation-policy.ts"),
   "@/lib/sports/enabled": { useSportsEnabled: () => false },
+  "@/lib/video-sites/sites": { useVideoSites: () => [{}] },
+  "@/lib/server/info": { pageOffOnServer: () => false },
+  "@/lib/platform": onMac,
   "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => true },
 });
 const cfg = () => ({ order: [], hidden: [], renamed: {} });
@@ -62,10 +70,13 @@ test("navigation destinations respect the current installation's available featu
       }),
     },
     "@/lib/sports/enabled": { useSportsEnabled: () => false },
+  "@/lib/video-sites/sites": { useVideoSites: () => [{}] },
+  "@/lib/server/info": { pageOffOnServer: () => false },
+  "@/lib/platform": onMac,
     "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => true },
   });
   const available = limited.useAvailableNavItems().map((item) => item.id);
-  for (const id of ["plugins", "games", "music", "ebook", "manga"])
+  for (const id of ["plugins", "games", "music", "ebook", "manga", "video-sites"])
     assert.ok(!available.includes(id));
   assert.ok(available.includes("home"));
 });
@@ -79,6 +90,11 @@ test("the Plugins tab appears only once a plugin can stand up rows of its own", 
   assert.ok(nav.NAV_ITEMS.some((item) => item.id === "plugins"));
   assert.ok(!nav.useAvailableNavItems().some((item) => item.id === "plugins"));
   assert.ok(navWithPlugins.useAvailableNavItems().some((item) => item.id === "plugins"));
+});
+test("Video sites appears only once a site is added", () => {
+  const shown = (from) => from.useAvailableNavItems().some((item) => item.id === "video-sites");
+  assert.ok(!shown(nav));
+  assert.ok(shown(navWithPlugins));
 });
 test("hide and restore do not discard order or renamed labels", () => {
   const original = { order: ["music", "home"], hidden: [], renamed: { music: "My music" } };
@@ -188,4 +204,26 @@ test("drag cleanup, reduced motion, and RTL handling are present", () => {
   assert.match(source, /prefers-reduced-motion: reduce/);
   assert.match(source, /direction === "rtl"/);
   assert.match(source, /e.key === "ContextMenu"/);
+});
+
+test("Games show only in the Mac and Windows app", () => {
+  const on = (platform) =>
+    load("src/chrome/nav-items.tsx", {
+      "@/lib/features/install": {
+        useInstallFeatures: () => ({ plugins: true, games: true, music: true, ebook: true, manga: true }),
+      },
+      "./navigation-policy": load("src/chrome/navigation-policy.ts"),
+      "@/lib/sports/enabled": { useSportsEnabled: () => false },
+      "@/lib/video-sites/sites": { useVideoSites: () => [] },
+      "@/lib/server/info": { pageOffOnServer: () => false },
+      "@/lib/platform": { isMacDesktop: () => platform === "macos", isWindowsDesktop: () => platform === "windows" },
+      "@/lib/streams/plugins/available": { usePluginCataloguesAvailable: () => false },
+    })
+      .useAvailableNavItems()
+      .some((item) => item.id === "games");
+  assert.ok(on("macos"));
+  assert.ok(on("windows"));
+  assert.ok(!on("linux"));
+  assert.ok(!on("android"));
+  assert.ok(!on("web"));
 });

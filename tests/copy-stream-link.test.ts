@@ -27,6 +27,7 @@ function load(path: string, mocks: Record<string, unknown>, globals: Record<stri
 
 const torrent = load("src/lib/torrent/stremio-stream.ts", {
   "@/lib/stremio-server": {},
+  "@/lib/server/info": { harborServer: () => false },
   // Stream URL resolution does not need settings; the other P2P tests verify
   // that active-profile settings control torrent availability.
   "@/lib/settings/profile-store": { readActiveSettingsRaw: () => null },

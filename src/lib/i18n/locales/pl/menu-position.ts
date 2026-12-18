@@ -1,0 +1,27 @@
+// Settings → Appearance → Menu: Left or Top menu, and the collapsed menu.
+const menuPosition: Record<string, string> = {
+  Menu: "Menu",
+  "Where the main menu sits, and whether it is folded down to icons.":
+    "Gdzie jest menu główne i czy jest zwinięte do ikon.",
+  "Menu position": "Położenie menu",
+  "Put the menu down the left side, or across the top of the window.":
+    "Umieść menu po lewej stronie albo u góry okna.",
+  "Put the menu down the left side, or across the top of the screen.":
+    "Umieść menu po lewej stronie albo u góry ekranu.",
+  Left: "Po lewej",
+  Top: "U góry",
+  "Collapse menu": "Zwiń menu",
+  "Fold the menu down to icons only. Point at an icon to see its name.":
+    "Pokazuj w menu tylko ikony. Wskaż ikonę, aby zobaczyć jej nazwę.",
+  "Show only icons until you move onto the menu.":
+    "Pokazuj tylko ikony, dopóki nie przejdziesz do menu.",
+  "Use each theme's own layout": "Używaj własnego układu każdego motywu",
+  "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.": "Gdy wyłączone, każdy motyw zmienia tylko kolory nowego wyglądu Harbora i nic się nie przesuwa. Gdy włączone, motywy przywracają własne menu i strony. Harbor classic zawsze zachowuje stary wygląd.",
+  "Menu style": "Styl menu",
+  "Classic is Harbor's old full-height menu. Both have the same pages.": "Klasyczne to dawne menu Harbor na całą wysokość. Oba mają te same strony.",
+  "Classic": "Klasyczne",
+  "Floating": "Pływające",
+  "Classic menu": "Klasyczne menu",
+};
+
+export default menuPosition;

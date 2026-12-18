@@ -42,6 +42,16 @@
     } catch {}
   }
 
+  // An audiobook has no subtitle track to pick, so the tip about it stays away. Its id is the one
+  // src/lib/own-servers/audiobook-playback.ts gives it.
+  const tip = SL.siteHint;
+  const audiobook = () => (new URLSearchParams(location.search).get("m") || "").startsWith("local:own:");
+  Object.defineProperty(SL, "siteHint", {
+    configurable: true,
+    get: () => (state) => (audiobook() ? "" : tip(state)),
+    set() {},
+  });
+
   // ---------------------------------------------------------------- subtitles made from the sound
   // made.js asks an offscreen page that Chrome has. Here the Mac listens instead, at the stream
   // itself (src/lib/subling/made.ts), so the video's own sound is never tapped.

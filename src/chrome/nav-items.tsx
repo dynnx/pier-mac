@@ -1,9 +1,12 @@
+import { pageOffOnServer } from "@/lib/server/info";
+import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 import type { ReactNode } from "react";
 import { useSportsEnabled } from "@/lib/sports/enabled";
 import { usePluginCataloguesAvailable } from "@/lib/streams/plugins/available";
-import { useInstallFeatures } from "@/lib/features/install";
+import { useVideoSites } from "@/lib/video-sites/sites";
+import { useInstallFeatures, type InstallFeatures } from "@/lib/features/install";
 import { SportsNavIcon } from "@/components/icons/sports-nav-icon";
-import { BookA, Popcorn, Puzzle } from "lucide-react";
+import { BookA, Clapperboard, Popcorn, Puzzle } from "lucide-react";
 import { NavGlyph } from "@/components/icons/nav-glyph";
 import { NavLottie } from "@/components/icons/nav-lottie";
 import lotHome from "@/assets/lottie/nav/home.json";
@@ -69,6 +72,7 @@ export type NavItemId =
   | "manga"
   | "ebook"
   | "subling"
+  | "video-sites"
   | "live"
   | "sports"
   | "vod"
@@ -95,6 +99,7 @@ export type NavCustomization = {
   renamed: Record<string, string>;
 };
 
+// Default order, section by section (see NAV_SECTIONS in navigation-policy.ts).
 const NAV_ITEMS_ALL: NavItem[] = [
   {
     id: "home",
@@ -103,56 +108,6 @@ const NAV_ITEMS_ALL: NavItem[] = [
       <NavLottie data={lotHome} hovered={hovered} fallback={<HomeIcon active={active} />} />
     ),
     view: "home",
-  },
-  {
-    id: "discover",
-    label: "nav.discover",
-    render: (active) => <DiscoverIcon active={active} />,
-    view: "discover",
-    parentalKey: "discover",
-  },
-  {
-    id: "catalogs",
-    label: "nav.catalogs",
-    render: (active, hovered) => (
-      <NavLottie data={lotCatalogs} hovered={hovered} fallback={<CatalogsIcon active={active} />} />
-    ),
-    view: "catalogs",
-    parentalKey: "discover",
-  },
-  {
-    id: "plugins",
-    label: "nav.plugins",
-    render: (active) => (
-      <Puzzle size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
-    ),
-    view: "plugins",
-  },
-  {
-    id: "movies",
-    label: "nav.movies",
-    render: (active, hovered) => (
-      <NavLottie data={lotMovies} hovered={hovered} fallback={<MoviesIcon active={active} />} />
-    ),
-    view: "movies",
-    parentalKey: "movies",
-  },
-  {
-    id: "shows",
-    label: "nav.shows",
-    render: (active, hovered) => (
-      <NavLottie data={lotShows} hovered={hovered} loop fallback={<TvIcon active={active} />} />
-    ),
-    view: "shows",
-    parentalKey: "shows",
-  },
-  {
-    id: "kids",
-    label: "nav.kids",
-    render: (active) => (
-      <Popcorn size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
-    ),
-    view: "kids",
   },
   {
     id: "anime",
@@ -177,41 +132,38 @@ const NAV_ITEMS_ALL: NavItem[] = [
     parentalKey: "manga",
   },
   {
-    id: "ebook",
-    label: "nav.ebook",
-    render: (_active, hovered) => (
-      <NavLottie
-        data={lotEbook}
-        hovered={hovered}
-        fallback={<NavGlyph name="ebook" className="h-[26px] w-[26px] p-[2px]" />}
-      />
+    id: "kids",
+    label: "nav.kids",
+    render: (active) => (
+      <Popcorn size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
     ),
-    view: "ebook",
-    parentalKey: "anime",
+    view: "kids",
   },
   {
-    id: "subling",
-    label: "nav.subling",
-    render: () => <BookA className="h-[26px] w-[26px] p-[2px]" strokeWidth={1.9} />,
-    view: "subling",
-  },
-  {
-    id: "music",
-    label: "nav.music",
-    render: (_active, hovered) => (
-      <NavLottie
-        data={lotMusic}
-        hovered={hovered}
-        fallback={<NavGlyph name="music" className="h-[26px] w-[26px] p-[2px]" />}
-      />
+    id: "movies",
+    label: "nav.movies",
+    render: (active, hovered) => (
+      <NavLottie data={lotMovies} hovered={hovered} fallback={<MoviesIcon active={active} />} />
     ),
-    view: "music",
+    view: "movies",
+    parentalKey: "movies",
   },
   {
-    id: "games",
-    label: "nav.games",
-    render: (_active, hovered) => <GamesNavIcon hovered={hovered} />,
-    view: "games",
+    id: "shows",
+    label: "nav.shows",
+    render: (active, hovered) => (
+      <NavLottie data={lotShows} hovered={hovered} loop fallback={<TvIcon active={active} />} />
+    ),
+    view: "shows",
+    parentalKey: "shows",
+  },
+  {
+    id: "sports",
+    label: "nav.sports",
+    render: (active, hovered) => <SportsNavIcon active={active} hovered={hovered} />,
+    view: "sports",
+    hideKey: "sports",
+    parentalKey: "sports",
   },
   {
     id: "live",
@@ -228,14 +180,6 @@ const NAV_ITEMS_ALL: NavItem[] = [
     parentalKey: "liveTv",
   },
   {
-    id: "sports",
-    label: "nav.sports",
-    render: (active, hovered) => <SportsNavIcon active={active} hovered={hovered} />,
-    view: "sports",
-    hideKey: "sports",
-    parentalKey: "sports",
-  },
-  {
     id: "vod",
     label: "nav.playlists",
     render: (active, hovered) => (
@@ -248,17 +192,47 @@ const NAV_ITEMS_ALL: NavItem[] = [
     view: "vod",
   },
   {
-    id: "calendar",
-    label: "nav.calendar",
-    render: (active, hovered) => (
+    id: "video-sites",
+    label: "nav.videoSites",
+    render: () => <Clapperboard className="h-[26px] w-[26px] p-[2px]" strokeWidth={1.9} />,
+    view: "video-sites",
+  },
+  {
+    id: "games",
+    label: "nav.games",
+    render: (_active, hovered) => <GamesNavIcon hovered={hovered} />,
+    view: "games",
+  },
+  {
+    id: "subling",
+    label: "nav.subling",
+    render: () => <BookA className="h-[26px] w-[26px] p-[2px]" strokeWidth={1.9} />,
+    view: "subling",
+  },
+  {
+    id: "ebook",
+    label: "nav.ebook",
+    render: (_active, hovered) => (
       <NavLottie
-        data={lotCalendar}
+        data={lotEbook}
         hovered={hovered}
-        fallback={<CalendarNavIcon active={active} />}
+        fallback={<NavGlyph name="ebook" className="h-[26px] w-[26px] p-[2px]" />}
       />
     ),
-    view: "calendar",
-    parentalKey: "calendar",
+    view: "ebook",
+    parentalKey: "anime",
+  },
+  {
+    id: "music",
+    label: "nav.music",
+    render: (_active, hovered) => (
+      <NavLottie
+        data={lotMusic}
+        hovered={hovered}
+        fallback={<NavGlyph name="music" className="h-[26px] w-[26px] p-[2px]" />}
+      />
+    ),
+    view: "music",
   },
   {
     id: "library",
@@ -282,6 +256,19 @@ const NAV_ITEMS_ALL: NavItem[] = [
     view: "collections-hub",
   },
   {
+    id: "calendar",
+    label: "nav.calendar",
+    render: (active, hovered) => (
+      <NavLottie
+        data={lotCalendar}
+        hovered={hovered}
+        fallback={<CalendarNavIcon active={active} />}
+      />
+    ),
+    view: "calendar",
+    parentalKey: "calendar",
+  },
+  {
     id: "downloads",
     label: "nav.downloads",
     render: (active, hovered) => (
@@ -292,6 +279,30 @@ const NAV_ITEMS_ALL: NavItem[] = [
       />
     ),
     view: "downloads",
+  },
+  {
+    id: "catalogs",
+    label: "nav.catalogs",
+    render: (active, hovered) => (
+      <NavLottie data={lotCatalogs} hovered={hovered} fallback={<CatalogsIcon active={active} />} />
+    ),
+    view: "catalogs",
+    parentalKey: "discover",
+  },
+  {
+    id: "discover",
+    label: "nav.discover",
+    render: (active) => <DiscoverIcon active={active} />,
+    view: "discover",
+    parentalKey: "discover",
+  },
+  {
+    id: "plugins",
+    label: "nav.plugins",
+    render: (active) => (
+      <Puzzle size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
+    ),
+    view: "plugins",
   },
   {
     id: "addons",
@@ -316,18 +327,35 @@ const NAV_ITEMS_ALL: NavItem[] = [
 export const NAV_ITEMS: NavItem[] = NAV_ITEMS_ALL;
 export const GAMES_IN_NAV = true;
 
+/** Games launch and manage installed PC games, so they show only in the Mac and Windows app:
+ * not on Linux, Android or Google TV, nor in a browser (Harbor Server, web previews). */
+export function gamesRunHere(): boolean {
+  return isMacDesktop() || isWindowsDesktop();
+}
+
+/** False for sections this app was built or installed without, or that Harbor Server can't run. */
+export function isNavItemInstalled(id: NavItemId, features: InstallFeatures): boolean {
+  return (
+    !pageOffOnServer(id) &&
+    (id !== "games" || (features.games && gamesRunHere())) &&
+    (id !== "music" || features.music) &&
+    (id !== "ebook" || features.ebook) &&
+    (id !== "manga" || features.manga)
+  );
+}
+
 export function useAvailableNavItems(): NavItem[] {
   const sportsEnabled = useSportsEnabled();
   const pluginCatalogs = usePluginCataloguesAvailable();
+  const hasVideoSites = useVideoSites().length > 0;
   const features = useInstallFeatures();
   return NAV_ITEMS.filter(
     (item) =>
       (item.id !== "sports" || sportsEnabled) &&
       (item.id !== "plugins" || (pluginCatalogs && features.plugins)) &&
-      (item.id !== "games" || (GAMES_IN_NAV && features.games)) &&
-      (item.id !== "music" || features.music) &&
-      (item.id !== "ebook" || features.ebook) &&
-      (item.id !== "manga" || features.manga),
+      (item.id !== "video-sites" || (hasVideoSites && features.plugins)) &&
+      (item.id !== "games" || GAMES_IN_NAV) &&
+      isNavItemInstalled(item.id, features),
   );
 }
 

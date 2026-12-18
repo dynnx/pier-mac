@@ -33,6 +33,8 @@ import { useCastModalPlay } from "./use-cast-modal-play";
 import { useHeroLogos } from "@/components/anime-hero/use-hero-logos";
 import { useReportPlayerControlsInset } from "@/lib/player/controls-inset";
 import type { PlayerExtras } from "./transport/player-extras";
+import { useIsStudio } from "@/chrome/studio/use-studio";
+import { TransportStudio } from "./studio/transport-studio";
 
 // This is the mouse-era transport. Big Picture suppresses it outright and
 // renders views/big-picture/player instead, so nothing here scales for ten feet.
@@ -77,6 +79,7 @@ export function Transport({
   subtitle,
   resolution,
   quality,
+  releaseName,
   hoverTitle,
   hoverSub,
   hasPrevEp,
@@ -143,6 +146,7 @@ export function Transport({
   subtitle?: string;
   resolution?: string | null;
   quality?: string | null;
+  releaseName?: string | null;
   hoverTitle?: string;
   hoverSub?: string;
   hasPrevEp: boolean;
@@ -174,6 +178,8 @@ export function Transport({
   const kid = useActiveKid();
   const isStremioLayout =
     resolveChromeTheme(settings.theme, settings.playerChromeTheme) === "stremio";
+  // The Studio look brings its own bar; picking Classic or Stremio controls keeps those.
+  const isStudioLayout = useIsStudio() && settings.playerChromeTheme === "auto" && !isStremioLayout;
   const playing = snap.status === "playing";
   const showEpisodeNav = hasPrevEp || hasNextEp;
   const [audioMenuOpen, setAudioMenuOpen] = useState(false);
@@ -464,6 +470,43 @@ export function Transport({
     homeServerQualityControl,
     extras,
   };
+  const castModal = meta && !isLiveChannel && (
+    <CastModal
+      open={castModalOpen}
+      onClose={() => setCastModalOpen(false)}
+      meta={meta}
+      tmdbKey={tmdbKey ?? null}
+      onOpenDetail={(m) => {
+        setCastModalOpen(false);
+        exitPlayer();
+        openMeta(m);
+      }}
+      onPlay={(m, ep, queueItemId) => {
+        setCastModalOpen(false);
+        castModalPlay(m, ep, queueItemId);
+      }}
+      currentEpisode={season != null && episode != null ? { season, episode } : null}
+    />
+  );
+  if (isStudioLayout) {
+    return (
+      <>
+        <TransportStudio
+          ctx={ctx}
+          chromeConfig={chromeConfig}
+          visible={visible}
+          controlsRef={controlsRef}
+          showName={meta?.name}
+          isSeries={meta?.type === "series" || episode != null}
+          releaseName={releaseName}
+          quality={quality}
+          resolution={resolution}
+          onMenuOpenChange={onMenuOpenChange}
+        />
+        {castModal}
+      </>
+    );
+  }
   const fadeClassName = `transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"}`;
   const renderFadedControl = (id: PlayerControlId) => {
     const control = renderControl(id, ctx);
@@ -555,24 +598,7 @@ export function Transport({
         </div>
       </div>
 
-      {meta && !isLiveChannel && (
-        <CastModal
-          open={castModalOpen}
-          onClose={() => setCastModalOpen(false)}
-          meta={meta}
-          tmdbKey={tmdbKey ?? null}
-          onOpenDetail={(m) => {
-            setCastModalOpen(false);
-            exitPlayer();
-            openMeta(m);
-          }}
-          onPlay={(m, ep, queueItemId) => {
-            setCastModalOpen(false);
-            castModalPlay(m, ep, queueItemId);
-          }}
-          currentEpisode={season != null && episode != null ? { season, episode } : null}
-        />
-      )}
+      {castModal}
     </>
   );
 }

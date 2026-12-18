@@ -24,8 +24,13 @@ import { useViewActions } from "@/lib/view";
 import { resetPosterDock as resetPosterDockItems, updatePosterDock } from "@/lib/poster-dock";
 import { scrollDeltaToRevealCard } from "@/lib/poster-backdrop-expansion";
 import { RowCardExpansionProvider } from "@/components/row-card-expansion";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 
 const GAP = 20;
+// Beside posters of any width, a 16:9 picture as high as they are.
+const WIDE_FIRST = 8 / 3;
+/** The space between a row's cards, for a page that sets its own. */
+export const RowGapContext = createContext(GAP);
 
 function columnSpan(value?: string): number {
   const span = value?.match(/span\s+(\d+)/)?.[1];
@@ -337,6 +342,7 @@ export function Row({
   scrollAnchorKey,
   arrowsAlways = false,
   alwaysActive = false,
+  wideFirst = false,
   children,
   onEndReached,
   onViewAll,
@@ -354,6 +360,8 @@ export function Row({
   shape?: RowShape;
   alwaysActive?: boolean;
   arrowsAlways?: boolean;
+  /** The first card is a 16:9 picture as high as the posters after it. */
+  wideFirst?: boolean;
   scrollKey?: string;
   /** Resets the row to its start when the head item changes. */
   scrollAnchorKey?: string;
@@ -368,6 +376,9 @@ export function Row({
 }) {
   const { settings } = useSettings();
   const t = useT();
+  // Studio rows keep every card at its set width, so the last one peeks past the edge.
+  const studio = useIsStudio();
+  const gap = useContext(RowGapContext);
   const { rememberRowScroll, recallRowScroll } = useViewActions();
   const pageScrollRoot = useContext(ScrollRootContext);
   const lang = useUiLanguage();
@@ -377,7 +388,7 @@ export function Row({
   const effShape: RowShape = tvCards ? "landscape" : shape;
   const effMin = Math.max(72, Math.round((tvCards ? TV_CARD_MIN : min) * settings.posterScale));
   const expandingCards = effShape === "portrait" && settings.posterBackdropExpansion;
-  const dockEnabled = effShape === "portrait" && settings.posterDockMagnification;
+  const dockEnabled = effShape === "portrait" && settings.posterDockMagnification && !wideFirst;
   const posterHeightRatio = effShape === "landscape" ? 9 / 16 : effShape === "square" ? 1 : 1.5;
   const containerRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -433,7 +444,7 @@ export function Row({
       stopOnScreen();
     };
   }, [pageScrollRoot]);
-  const measuredRef = useRef({ width: 0, effMin: 0 });
+  const measuredRef = useRef({ width: 0, effMin: 0, fixed: false });
   // Width reported by the ResizeObserver for this row's container, so the measurement below does
   // not need a forced layout read.
   const observedWidthRef = useRef(0);
@@ -452,11 +463,16 @@ export function Row({
     // a width change. Re-deriving the cell width then wrote the same value and re-laid-out the
     // whole track for nothing.
     const previous = measuredRef.current;
-    if (Math.abs(available - previous.width) < 0.5 && effMin === previous.effMin) return;
-    measuredRef.current = { width: available, effMin };
-    const fits = Math.max(1, Math.floor((available + GAP) / (effMin + GAP)));
-    const raw = (available - (fits - 1) * GAP) / fits;
-    const next = (Math.ceil(raw * 64) + 1) / 64;
+    if (
+      Math.abs(available - previous.width) < 0.5 &&
+      effMin === previous.effMin &&
+      studio === previous.fixed
+    )
+      return;
+    measuredRef.current = { width: available, effMin, fixed: studio };
+    const fits = Math.max(1, Math.floor((available + gap) / (effMin + gap)));
+    const raw = (available - (fits - 1) * gap) / fits;
+    const next = studio ? effMin : (Math.ceil(raw * 64) + 1) / 64;
     batchWrite(() => {
       cellWidthRef.current = next;
       setCellWidth(next);
@@ -471,11 +487,12 @@ export function Row({
       columnRef.current = { cellWidth, px: trackColumn(trackRef.current, cellWidth) };
     const px = columnRef.current.px;
     if (px === null) return null;
-    const stride = px + GAP;
-    const left = column * stride - lastScrollPosRef.current;
-    const width = columns * stride - GAP;
+    const stride = px + gap;
+    const extra = wideFirst ? Math.round(px * WIDE_FIRST) - px : 0;
+    const left = column * stride + (column > 0 ? extra : 0) - lastScrollPosRef.current;
+    const width = columns * stride - gap + (column > 0 ? 0 : extra);
     return left < measuredRef.current.width && left + width > 0 ? width : null;
-  }, []);
+  }, [gap, wideFirst]);
   // A row the browser renders needs no preparing, and its observers can be believed.
   const isSkipped = useCallback((now = false) => {
     if (now || skippedRef.current === null)
@@ -565,7 +582,7 @@ export function Row({
     const delta = scrollDeltaToRevealCard(
       cell.getBoundingClientRect(),
       track.getBoundingClientRect(),
-      GAP,
+      gap,
     );
     if (Math.abs(delta) > 0.5) track.scrollLeft += delta;
   };
@@ -625,6 +642,7 @@ export function Row({
     trackEl,
     cellWidth,
     effMin,
+    studio,
     rtl,
     near,
     alwaysActive,
@@ -726,7 +744,7 @@ export function Row({
           return;
         }
         const pos = readPos(track);
-        const aligned = Math.max(0, Math.min(Math.round(pos / stride) * stride, max));
+        const aligned = Math.max(0, Math.min(snapRef.current(pos), max));
         const target = max - pos < stride * 0.5 ? max : aligned;
         glideTo(track, target, true);
       }, 200);
@@ -784,9 +802,8 @@ export function Row({
     cancelGlide();
     const cur = rtl ? -el.scrollLeft : el.scrollLeft;
     const max = el.scrollWidth - el.clientWidth;
-    const stride = strideRef.current;
     const raw = cur + dir * el.clientWidth;
-    const target = Math.max(0, Math.min(max, Math.round(raw / stride) * stride));
+    const target = Math.max(0, Math.min(max, snapRef.current(raw)));
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       el.scrollLeft = rtl ? -target : target;
       return;
@@ -796,8 +813,17 @@ export function Row({
   };
 
   const rafId = useRef<number | null>(null);
-  const strideRef = useRef(effMin + GAP);
-  strideRef.current = (cellWidth ?? effMin) + GAP;
+  const strideRef = useRef(effMin + gap);
+  strideRef.current = (cellWidth ?? effMin) + gap;
+  const firstWidth = wideFirst ? Math.round((cellWidth ?? effMin) * WIDE_FIRST) : null;
+  // The card edge nearest to a position. A wide first card moves every edge after it.
+  const snapRef = useRef((pos: number) => pos);
+  snapRef.current = (pos) => {
+    const stride = strideRef.current;
+    const extra = firstWidth === null ? 0 : firstWidth + gap - stride;
+    if (extra > 0 && pos < (extra + stride) / 2) return 0;
+    return extra + Math.max(extra > 0 ? 1 : 0, Math.round((pos - extra) / stride)) * stride;
+  };
 
   const dockFrameRef = useRef<number | null>(null);
   const dockPointerXRef = useRef<number | null>(null);
@@ -817,12 +843,12 @@ export function Row({
       track,
       pointerX,
       cellWidth: cellWidth ?? effMin,
-      gap: GAP,
+      gap,
       scrollPosition: rtl ? -track.scrollLeft : track.scrollLeft,
       rtl,
       transitionMs: settings.posterDockTransitionMs,
     });
-  }, [cellWidth, dockEnabled, effMin, resetPosterDock, rtl, settings.posterDockTransitionMs]);
+  }, [cellWidth, dockEnabled, effMin, gap, resetPosterDock, rtl, settings.posterDockTransitionMs]);
   const schedulePosterDock = useCallback(
     (clientX: number) => {
       dockPointerXRef.current = clientX;
@@ -967,10 +993,8 @@ export function Row({
     const projection = -((v * Math.abs(v)) / (2 * friction));
     const projectedRaw = el.scrollLeft + projection;
     const projected = rtl ? -projectedRaw : projectedRaw;
-    const stride = (cellWidth ?? effMin) + GAP;
     const max = el.scrollWidth - el.clientWidth;
-    const targetIdx = Math.round(projected / stride);
-    const target = Math.max(0, Math.min(targetIdx * stride, max));
+    const target = Math.max(0, Math.min(snapRef.current(projected), max));
     glideTo(el, target);
 
     setTimeout(() => {
@@ -994,10 +1018,11 @@ export function Row({
     <div
       ref={shellRef}
       data-row-near={near ? "" : undefined}
-      className={`harbor-row-shell flex min-w-0 flex-col gap-5 ps-[9px] ${shellRoom} ${className}`}
+      className={`harbor-row-shell flex min-w-0 flex-col gap-5 ${studio ? "" : "ps-[9px]"} ${shellRoom} ${className}`}
     >
       {hasHeader && (
         <div
+          data-row-head
           className="relative z-20 flex items-baseline justify-between gap-4 pe-1"
           onPointerEnter={() => {
             if (dockEnabled) {
@@ -1012,7 +1037,29 @@ export function Row({
             }
           }}
         >
-          {title && (
+          {title && studio && (
+            <div className="flex min-w-0 flex-1 items-baseline gap-3">
+              <h3
+                className={`truncate text-[length:var(--studio-text-section)] font-semibold leading-6 ${titleClassName}`}
+                style={
+                  settings.rowTitleScale * titleScale === 1
+                    ? undefined
+                    : {
+                        fontSize: `calc(var(--studio-text-section) * ${settings.rowTitleScale * titleScale})`,
+                      }
+                }
+              >
+                {title}
+              </h3>
+              {titleExtra}
+              {headerDescription && (
+                <div className="min-w-0 truncate text-[12.5px] leading-5 text-ink-muted">
+                  {headerDescription}
+                </div>
+              )}
+            </div>
+          )}
+          {title && !studio && (
             <div className="flex min-w-0 flex-col gap-1">
               <div className="flex min-w-0 items-center gap-2">
                 <h3
@@ -1026,12 +1073,13 @@ export function Row({
               {headerDescription}
             </div>
           )}
-          {(onViewAll || headerRight) && (
+          {(onViewAll || headerRight || studio) && (
             <div className="flex shrink-0 items-center gap-3">
               {headerRight}
               {onViewAll && (
                 <button
                   type="button"
+                  data-row-view-all
                   onClick={onViewAll}
                   className={`group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium transition-colors ${viewAllClassName}`}
                 >
@@ -1042,6 +1090,30 @@ export function Row({
                     className="dir-icon transition-transform duration-200 group-hover/va:translate-x-0.5"
                   />
                 </button>
+              )}
+              {studio && (
+                <div className="flex items-center gap-0.5" data-row-arrows data-tv-skip>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={t("common.previous")}
+                    disabled={!canPrev}
+                    onClick={() => scroll(-1)}
+                    className="grid h-7 w-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-[var(--studio-hover)] hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+                  >
+                    <ChevronLeft size={17} className="dir-icon" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={t("common.next")}
+                    disabled={!canNext}
+                    onClick={() => scroll(1)}
+                    className="grid h-7 w-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-[var(--studio-hover)] hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+                  >
+                    <ChevronRight size={17} className="dir-icon" aria-hidden />
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -1079,6 +1151,10 @@ export function Row({
                 ...(expandingCards
                   ? {}
                   : { gridAutoColumns: cellWidth != null ? `${cellWidth}px` : `${effMin}px` }),
+                ...(firstWidth === null || expandingCards
+                  ? {}
+                  : { gridTemplateColumns: `${firstWidth}px` }),
+                ...(gap === GAP ? {} : { columnGap: `${gap}px` }),
                 transform: near ? "translateZ(0)" : undefined,
                 contain: expandingCards ? "style" : "layout style",
               } as React.CSSProperties
@@ -1091,7 +1167,10 @@ export function Row({
               const spanCount = columnSpan(span);
               const column = nextColumn;
               nextColumn += spanCount;
-              const baseWidth = (cellWidth ?? effMin) * spanCount + GAP * (spanCount - 1);
+              const baseWidth =
+                i === 0 && firstWidth !== null
+                  ? firstWidth
+                  : (cellWidth ?? effMin) * spanCount + gap * (spanCount - 1);
               const expanded = expandedCard?.index === i;
               const desiredExpandedWidth =
                 expanded && expandedCard
@@ -1099,7 +1178,7 @@ export function Row({
                   : undefined;
               const viewportLimit = Math.max(
                 baseWidth,
-                (observedWidthRef.current || measuredRef.current.width || baseWidth) - GAP * 2,
+                (observedWidthRef.current || measuredRef.current.width || baseWidth) - gap * 2,
               );
               const expandedWidth =
                 desiredExpandedWidth === undefined
@@ -1115,7 +1194,7 @@ export function Row({
                   shownWidth={shownWidth}
                   isSkipped={isSkipped}
                   rowOnScreen={onScreenRef}
-                  shape={effShape}
+                  shape={i === 0 && firstWidth !== null ? "landscape" : effShape}
                   span={span}
                   expansion={
                     expandingCards
@@ -1136,8 +1215,22 @@ export function Row({
             })}
           </div>
         </RowTrackContext.Provider>
-        <EdgeArrow side="left" visible={canPrev} always={arrowsAlways} onClick={() => scroll(-1)} />
-        <EdgeArrow side="right" visible={canNext} always={arrowsAlways} onClick={() => scroll(1)} />
+        {!studio && (
+          <>
+            <EdgeArrow
+              side="left"
+              visible={canPrev}
+              always={arrowsAlways}
+              onClick={() => scroll(-1)}
+            />
+            <EdgeArrow
+              side="right"
+              visible={canNext}
+              always={arrowsAlways}
+              onClick={() => scroll(1)}
+            />
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { AuroraBokeh } from "@/components/aurora-bokeh";
 import { useEffect } from "react";
 import { useSettings } from "@/lib/settings";
-import { getThemeById } from "@/lib/theme";
+import { activePreset } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
 import { useView } from "@/lib/view";
 
@@ -10,7 +10,7 @@ export function ThemeBackdrop() {
   const { player, view } = useView();
   const preview = useThemePreview();
 
-  const preset = settings.theme.preset !== "custom" ? getThemeById(settings.theme.preset) : null;
+  const preset = activePreset(settings.theme);
   const wantsBokeh = (preview ? preview.bokeh : !!preset?.bokeh) && view !== "addons";
   const img = settings.theme.backgroundImage ?? preset?.background?.image ?? null;
 

@@ -113,6 +113,8 @@ function harness(t, options = {}) {
     "@/lib/search-context": { useSearch: () => search },
     "@/lib/settings": { useSettings: () => ({ settings, update() {} }) },
     "@/lib/view": { useView: () => ({}) },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
+    "./studio-search": { useStudioOnlineSearch: () => [false, () => {}] },
     "@/lib/i18n": { useT: () => (value) => value },
     "@/lib/profiles": {
       useProfiles: () => ({ activeProfile: { id: "default", kid: false }, profiles: [] }),

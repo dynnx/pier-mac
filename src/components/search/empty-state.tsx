@@ -26,6 +26,7 @@ const TV_GENRE_FOR_MOVIE: Record<string, number> = {
   War: 10768,
   Family: 10751,
 };
+import { useInstallFeatures } from "@/lib/features/install";
 import { useParental } from "@/lib/parental";
 import { useT } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
@@ -82,9 +83,12 @@ const MAX_PAGES = 25;
 export function EmptyState({
   onClose,
   onOpenGuide,
+  hideRecent = false,
 }: {
   onClose: () => void;
   onOpenGuide: () => void;
+  /** Leave out recent searches, for a page that shows them itself. */
+  hideRecent?: boolean;
 }) {
   const { recent, removeRecent, clearRecent, setQuery } = useSearch();
   const { setView, openMeta } = useView();
@@ -268,8 +272,11 @@ export function EmptyState({
 
   const exhausted = items.length > 0 && (!wantMovies || movieDone) && (!wantSeries || tvDone);
 
+  const features = useInstallFeatures();
   const visibleJumps = JUMP_TARGETS.filter((j) => {
     if (locked && j.parentalKey && hiddenTabs[j.parentalKey]) return false;
+    if (j.view === "music") return features.music;
+    if (j.view === "ebook") return features.ebook;
     return j.view !== "manga" || settings.mangaEnabled;
   });
   const visibleGenres = Object.keys(MOVIE_GENRES).filter((name) => {
@@ -395,7 +402,7 @@ export function EmptyState({
 
   return (
     <div className="harbor-search-cascade flex flex-col gap-10 pt-1">
-      {recent.length > 0 && (
+      {!hideRecent && recent.length > 0 && (
         <section>
           <div className="mb-3.5 flex items-center justify-between gap-3">
             <h3 className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">

@@ -31,6 +31,7 @@ import { useT } from "@/lib/i18n";
 import { setPrivateReading, usePrivateReading } from "@/lib/manga/private-reading";
 import { Poster } from "@/components/poster";
 import { mangaBackdrop } from "@/lib/manga/backdrop";
+import { ownServer } from "@/lib/own-servers/store";
 import { collectionsForTitle } from "@/lib/manga/collections";
 import {
   mangaFavoriteFailureMessage,
@@ -58,7 +59,7 @@ import {
   chapterSourceIdFromId,
 } from "@/lib/manga/chapter-identity";
 import { isCatalogueId, type SourceAnswer } from "@/lib/manga/catalogue-title";
-import { placesFor } from "@/lib/manga/reading-links";
+import { linkedListing, placesFor } from "@/lib/manga/reading-links";
 import {
   mangaReadingLanguage,
   setTitleLanguage,
@@ -83,6 +84,7 @@ import {
 } from "@/lib/manga/api";
 import { ChapterList } from "./manga-detail/chapter-list";
 import { SourcePicker } from "./manga-detail/source-picker";
+import { sourceFailureLine } from "./source-words";
 import { readingId, useSourceChoice } from "./manga-detail/use-source-choice";
 import { MangaAddToListButton } from "./manga-detail/add-to-list-button";
 import { RateButton } from "@/components/ratings/rate-button";
@@ -173,7 +175,18 @@ function MangaDetailSkeleton({ onBack }: { onBack: () => void }) {
   );
 }
 
-function MangaDetailError({ onBack, onRetry }: { onBack: () => void; onRetry: () => void }) {
+// How long the page waits for its source before it opens with the name and cover known here.
+const DETAIL_MS = 4_000;
+
+function MangaDetailError({
+  reasons,
+  onBack,
+  onRetry,
+}: {
+  reasons: string[];
+  onBack: () => void;
+  onRetry: () => void;
+}) {
   const t = useT();
   return (
     <div className="flex flex-col gap-8 pb-4">
@@ -191,11 +204,18 @@ function MangaDetailError({ onBack, onRetry }: { onBack: () => void; onRetry: ()
           <h1 className="font-display text-[26px] font-medium tracking-tight text-ink">
             {t("This title would not open")}
           </h1>
-          <p className="text-[14.5px] leading-relaxed text-ink-muted">
-            {t(
-              "The source returned a bad response for this manga. It may be temporary, or the title may have moved. Try another source, or head back and pick something else.",
-            )}
-          </p>
+          {reasons.map((reason) => (
+            <p key={reason} className="text-[15px] leading-relaxed text-ink-muted">
+              {reason}
+            </p>
+          ))}
+          {reasons.length === 0 && (
+            <p className="text-[15px] leading-relaxed text-ink-muted">
+              {t(
+                "The source returned a bad response for this manga. It may be temporary, or the title may have moved. Try another source, or head back and pick something else.",
+              )}
+            </p>
+          )}
         </div>
         <div className="mt-1 flex items-center gap-2.5">
           <button
@@ -378,8 +398,24 @@ export function MangaDetail({
     };
   }, [mangaId]);
 
+  // Where the title's own source is down, what was kept of it still opens the page and
+  // gives the other sources a name to look for.
+  const keptRef = useRef<MangaSummary | null>(null);
+  const kept =
+    places.find((entry) => entry.id === mangaId) ??
+    [...favorites.items.values()].find((entry) => entry.id === mangaId);
+  const listed = kept?.title ? null : linkedListing(mangaId);
+  const keptTitle = kept?.title || listed?.title;
+  keptRef.current = keptTitle
+    ? { id: mangaId, title: keptTitle, cover: kept?.cover ?? listed?.cover }
+    : null;
+
   useEffect(() => {
     let cancelled = false;
+    const useKept = () => {
+      if (!cancelled) setDetail((now) => now ?? keptRef.current);
+    };
+    const waited = window.setTimeout(useKept, DETAIL_MS);
     setDetail(null);
     setDetailPending(true);
     setBackdrop(null);
@@ -387,15 +423,18 @@ export function MangaDetail({
 
     mangaDetail(mangaId)
       .then((d) => {
-        if (!cancelled) setDetail(d);
+        if (d && !cancelled) setDetail(d);
+        else useKept();
       })
-      .catch(() => {})
+      .catch(useKept)
       .finally(() => {
+        window.clearTimeout(waited);
         if (!cancelled) setDetailPending(false);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(waited);
     };
   }, [mangaId, retryTick]);
 
@@ -418,6 +457,7 @@ export function MangaDetail({
       },
       {
         refresh: true,
+        title: keptRef.current?.title,
         onSource: (id, answer) => {
           if (!cancelled) setAnswers((prev) => new Map(prev).set(id, answer));
         },
@@ -433,8 +473,48 @@ export function MangaDetail({
     };
   }, [mangaId, retryTick, chapterRefreshTick]);
 
+  const asking = useRef("");
+  asking.current = `${mangaId} ${retryTick} ${chapterRefreshTick}`;
+  // Asks one source again and leaves what the others gave as it is.
+  const retrySource = (id: string) => {
+    const round = asking.current;
+    const here = () => asking.current === round;
+    const answer = (next?: SourceAnswer) =>
+      setAnswers((prev) => {
+        const answers = new Map(prev);
+        if (next) answers.set(id, next);
+        else if (answers.get(id) === "looking") answers.delete(id);
+        return answers;
+      });
+    answer("looking");
+    void streamChapters(
+      mangaId,
+      (chunk) => {
+        if (!here()) return;
+        const fresh = new Set(chunk.map((c) => c.id));
+        setChapters((prev) => [...prev.filter((c) => !fresh.has(c.id)), ...chunk]);
+      },
+      {
+        refresh: true,
+        only: id,
+        title: detail?.title ?? keptRef.current?.title,
+        onSource: (_, next) => {
+          if (here()) answer(next);
+        },
+      },
+    )
+      .catch(() => {})
+      .finally(() => {
+        if (here()) answer();
+      });
+  };
+
   useEffect(() => {
-    if (!detail?.title) return;
+    // The lookup takes the first title that looks alike, which is the wrong comic
+    // for files on a person's own server. Those keep their own cover.
+    // An id without a source in it belongs to the source being browsed.
+    const sourceId = favoriteSourceId ?? (isCatalogueId(mangaId) ? "" : activeMangaSourceId());
+    if (!detail?.title || ownServer(sourceId)) return;
     let cancelled = false;
     mangaBackdrop(detail.title).then((url) => {
       if (!cancelled) setBackdrop(url);
@@ -442,7 +522,7 @@ export function MangaDetail({
     return () => {
       cancelled = true;
     };
-  }, [detail?.title]);
+  }, [detail?.title, mangaId, favoriteSourceId]);
 
   useEffect(() => {
     if (privateReading || !detail?.title) return;
@@ -532,7 +612,17 @@ export function MangaDetail({
   const noContent = !detail && chapters.length === 0;
   if (noContent && (detailPending || chaptersPending))
     return <MangaDetailSkeleton onBack={onBack} />;
-  if (noContent) return <MangaDetailError onBack={onBack} onRetry={retry} />;
+  if (noContent)
+    return (
+      <MangaDetailError
+        reasons={choice.rows.flatMap((row) =>
+          row.state.kind === "failed" ? [sourceFailureLine(t, row.name, row.state.why)] : [],
+        )}
+        onBack={onBack}
+        onRetry={retry}
+      />
+    );
+  const unanswered = choice.rows.some((row) => row.state.kind === "failed");
 
   const enriched = enrichManga(detail, muInfo);
   const collections = collectionsForTitle(detail?.title);
@@ -582,11 +672,14 @@ export function MangaDetail({
   const pills: string[] = [];
   if (enriched.year) pills.push(enriched.year);
   if (enriched.statusLabel) pills.push(enriched.statusLabel);
-  pills.push(
-    readable.length === 1
-      ? t("{n} chapter", { n: readable.length })
-      : t("{n} chapters", { n: readable.length }),
-  );
+  // "0 chapters" would be untrue while the sources are still looking, or when none of them answered.
+  if (readable.length > 0) {
+    pills.push(
+      readable.length === 1
+        ? t("{n} chapter", { n: readable.length })
+        : t("{n} chapters", { n: readable.length }),
+    );
+  }
 
   return (
     <div className="flex flex-col gap-10 pb-4">
@@ -941,13 +1034,13 @@ export function MangaDetail({
           readElsewhere={readElsewhere}
           everyCopy={choice.rows.length > 1 && choice.source === ALL_SOURCES}
           sources={
-            choice.rows.length > 1 && (
+            (choice.rows.length > 1 || unanswered) && (
               <SourcePicker
                 rows={choice.rows}
                 selected={choice.source}
                 language={selectedLang}
                 onSelect={choice.choose}
-                onRetry={() => setChapterRefreshTick((n) => n + 1)}
+                onRetry={retrySource}
               />
             )
           }
@@ -957,6 +1050,7 @@ export function MangaDetail({
           mangaCover={detail?.cover}
           animeEndChapter={coverage?.endChapter}
           pending={chaptersPending}
+          unanswered={unanswered}
           onRefresh={() => setChapterRefreshTick((n) => n + 1)}
           scrollRoot={scrollRoot}
         />

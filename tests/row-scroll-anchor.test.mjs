@@ -47,6 +47,7 @@ test("row resets its horizontal position when its anchored head changes", async 
       observeWithin: () => () => {},
     },
     "@/lib/settings": { useSettings: () => ({ settings }) },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
     "@/lib/i18n": { useT: () => (s) => s, useUiLanguage: () => "en", isRtl: () => false },
     "@/lib/view": {
       useViewActions: () => ({

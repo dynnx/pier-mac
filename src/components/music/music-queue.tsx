@@ -1,3 +1,4 @@
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { MusicAutoplayPreview } from "./music-autoplay-preview";
 import { MusicQueueSessionActions } from "./music-queue-snapshots";
 import { ListenAlongUpNext } from "./listen-along-up-next";
@@ -81,6 +82,7 @@ function QueueTrack({
   dropTarget: boolean;
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const [actions, setActions] = useState(false);
   const [sources, setSources] = useState<MusicSourceCandidate[] | null>(null);
   const [loadingSources, setLoadingSources] = useState(false);
@@ -124,7 +126,7 @@ function QueueTrack({
             <Volume2 size={16} aria-hidden />
           ) : (
             <>
-              <span>{String(index + 1).padStart(2, "0")}</span>
+              <span>{studio ? index + 1 : String(index + 1).padStart(2, "0")}</span>
               {draggable && <GripVertical size={15} aria-hidden />}
             </>
           )}
@@ -283,6 +285,7 @@ export function MusicQueue({
 }) {
   const { followingQueue, guestQueue } = useListenTogether();
   const t = useT();
+  const studio = useIsStudio();
   const player = useMusicPlayer();
   const { shuffle } = useMusicTransport();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -423,6 +426,7 @@ export function MusicQueue({
       data-lyrics-mode={lyricsMode ?? undefined}
       role="dialog"
       aria-labelledby="music-queue-title"
+      data-studio={studio || undefined}
       className="music-queue-panel"
     >
       <header className="music-queue-header">

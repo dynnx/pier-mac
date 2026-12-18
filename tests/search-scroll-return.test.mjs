@@ -57,6 +57,8 @@ function searchHarness() {
     },
     "@/lib/view": { useView: () => ({ topPath: state.topPath }) },
     "./top-match": { TopMatch },
+    "@/chrome/studio/use-studio": { useIsStudio: () => false },
+    "./studio-search": { useStudioOnlineSearch: () => [false, () => {}] },
     "@/lib/i18n": { useT: () => (text) => text },
     "@/lib/settings": { useSettings: () => ({ settings: { aiSearchKey: "", aiGroqKey: "" } }) },
     "@/lib/profiles": { useProfiles: () => ({ activeProfile: { id: state.profile } }) },

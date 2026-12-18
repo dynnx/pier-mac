@@ -101,6 +101,7 @@ import "./games.css";
 import "./games-editorial.css";
 import "./games-loading.css";
 import "./game-explore-polish.css";
+import "./studio/games-studio.css";
 
 import { deferredGameView, GameVisited } from "./game-deferred";
 

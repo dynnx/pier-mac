@@ -12,6 +12,7 @@ import {
   roomEpisodeLabel,
   summonMeta,
 } from "@/lib/together/room-view";
+import { showCode } from "@/lib/together/simple/code";
 import { useView, type PlayEpisode } from "@/lib/view";
 import { useBpT } from "../bp-i18n";
 import { openRoomDetail, setRoomTitleOpener } from "./bp-together-open";
@@ -163,7 +164,7 @@ export function BpTogetherLayer({
       <BpTogetherPrompt
         key="rejoin"
         kicker={t("You were in a room")}
-        title={t("Rejoin {code}?", { code: rejoinOffer.room })}
+        title={t("Rejoin {code}?", { code: showCode(rejoinOffer.room) })}
         note={
           rejoinOffer.media
             ? t("You were watching {title} there.", { title: rejoinOffer.media.name })

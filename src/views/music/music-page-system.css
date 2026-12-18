@@ -21,7 +21,7 @@
   min-height: 44px;
   padding: 10px 16px;
   border-radius: var(--radius-md, 10px);
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
   color: var(--color-ink-muted);
   background: var(--color-surface);
@@ -52,13 +52,13 @@
 }
 [data-music-view] :is(.music-audio-settings, .music-speakers) button {
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view]
   .music-audio-settings
   :is(input:not([type="range"]):not([type="checkbox"]), select) {
   min-height: 46px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-detail-hero {
   gap: 32px;
@@ -71,7 +71,7 @@
 }
 [data-music-view] .music-detail-actions > button {
   min-height: 48px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   padding-inline: 18px;
 }
 [data-music-view] .music-detail-title h1 {
@@ -95,10 +95,10 @@
   gap: 20px 28px;
 }
 [data-music-view] .music-release-facts dt {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 [data-music-view] .music-release-facts dd {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   color: var(--color-ink);
   line-height: 1.6;
 }
@@ -115,25 +115,25 @@
   :is(.music-artist-read-more, .music-artist-biography-source, .music-artist-genres button) {
   min-height: 44px;
   padding-inline: 12px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 [data-music-view] .music-artist-facts {
   gap: 20px 32px;
 }
 [data-music-view] .music-artist-facts dt {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 [data-music-view] .music-artist-facts dd {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-artist-links button {
   min-height: 48px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-buy-links summary {
   width: 100%;
   min-height: 48px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -154,31 +154,31 @@
     .music-discovery-back
   ) {
   min-height: 46px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-library-search {
   min-height: 46px;
 }
 [data-music-view] .music-library-search input {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-billboard-filters :is(input, button) {
   min-height: 46px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-billboard-filters label {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 [data-music-view] .music-billboard-page li {
   min-height: 88px;
   padding-block: 14px;
 }
 [data-music-view] .music-billboard-copy > .music-artist-link {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 [data-music-view] .music-navigation [role="tab"] {
   padding-inline: 10px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 @container (max-width:620px) {
   .music-page-mast {
@@ -217,12 +217,23 @@
 }
 [data-music-view] .music-connections-page input {
   min-height: 24px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
-[data-music-view] .music-detail-page > button {
+[data-music-view] .music-detail-page > button,
+[data-music-view]
+  .music-detail-page
+  > :is(.contents, .studio-album-body)
+  > :is(.contents, .studio-album-main)
+  > button {
   min-height: 44px;
 }
-[data-music-view] .music-detail-page > div > button[aria-pressed] {
+[data-music-view] .music-detail-page > div > button[aria-pressed],
+[data-music-view]
+  .music-detail-page
+  > :is(.contents, .studio-album-body)
+  > :is(.contents, .studio-album-main)
+  > div
+  > button[aria-pressed] {
   min-height: 44px;
 }
 
@@ -237,7 +248,7 @@
   button:not(.music-collection-play):not(.music-collection-shuffle):not(.music-collection-extra) {
   min-height: 48px;
   padding-inline: 18px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
 }
 @container (max-width:620px) {
   [data-music-view] .music-detail-film {
@@ -303,7 +314,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   color: var(--color-ink-muted);
 }
 [data-music-view] .music-release-facts [data-music-stat] dd {

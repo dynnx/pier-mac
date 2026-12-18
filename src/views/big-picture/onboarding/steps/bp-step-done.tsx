@@ -56,7 +56,7 @@ export function BpStepDone() {
         {lines.map((l) => (
           <li
             key={l.key}
-            className="flex items-center gap-[clamp(11px,1.1vw,20px)] text-[clamp(12px,1.65vh,20px)] font-semibold"
+            className="flex items-center gap-[clamp(11px,1.1vw,20px)] text-[clamp(13px,1.65vh,20px)] font-semibold"
           >
             <BpTick on={l.on} />
             <span className={l.on ? "text-ink" : "text-ink-subtle"}>{l.text}</span>

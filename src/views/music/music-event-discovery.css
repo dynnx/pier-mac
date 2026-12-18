@@ -18,7 +18,7 @@
 }
 .music-events-heading p {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-events-filters {
@@ -72,7 +72,7 @@
   padding: clamp(20px, 3vw, 36px);
 }
 .music-events-caption > small {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 600;
 }
 .music-events-caption > strong {
@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-events-caption time {
   margin-inline-start: auto;
@@ -158,11 +158,11 @@
 }
 .music-events-side-copy small,
 .music-events-side-copy time {
-  font-size: 11px;
+  font-size: var(--music-type-11, 11px);
   color: var(--color-ink-muted);
 }
 .music-events-side-copy strong {
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -175,7 +175,7 @@
   justify-content: space-between;
   gap: 12px;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
 }
 .music-events footer > div {
   display: flex;
@@ -338,7 +338,7 @@
   object-fit: cover;
 }
 .music-performance-artist strong {
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   font-weight: 500;
   overflow: hidden;
   white-space: nowrap;

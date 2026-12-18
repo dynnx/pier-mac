@@ -27,7 +27,7 @@
   justify-content: center;
   gap: 8px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink);
 }
 .music-spotify-button {
@@ -84,13 +84,13 @@
   white-space: nowrap;
 }
 .music-spotify-playlist strong {
-  font-size: 14px;
+  font-size: var(--music-type-14, 14px);
   font-weight: 600;
   color: var(--color-ink);
 }
 .music-spotify-playlist small {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-spotify-cover {
@@ -118,7 +118,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
   color: var(--color-ink-muted);
 }
 .music-spotify-create {
@@ -136,11 +136,11 @@
   padding: 10px 12px;
   background: var(--color-elevated);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--music-type-13, 13px);
 }
 .music-spotify-create p {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--music-type-12, 12px);
   color: var(--color-ink-muted);
 }
 .music-spotify-tracks {

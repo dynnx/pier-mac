@@ -41,6 +41,8 @@ import { NordSidebar } from "@/chrome/nord-sidebar";
 import { ForestSidebar } from "@/chrome/forest-sidebar";
 import { RoyalTopbar } from "@/chrome/royal-topbar";
 import { SideRail } from "@/chrome/siderail";
+import { StudioRail } from "@/chrome/studio/studio-rail";
+import { AssistantHost } from "@/components/assistant/assistant-host";
 import { StremioRail } from "@/chrome/stremio-rail";
 import { TopDock } from "@/chrome/topdock";
 import { CinematicOverlay } from "@/chrome/cinematic-overlay";
@@ -134,6 +136,7 @@ import { OPEN_SUBLING_EVENT } from "@/lib/subling/pages";
 import { SublingEngine } from "@/components/subling/subling-engine";
 import { linkOnDesktop } from "@/lib/tv-link/port";
 import { PhoneLink } from "@/views/big-picture/phone/bp-phone-link";
+import { SyncHost } from "@/views/big-picture/phone/sync-host";
 import { RemoteHostMount } from "@/lib/remote/host-mount";
 import { RemoteOpenBridge } from "@/lib/remote/remote-open-bridge";
 import { PlayOnModal } from "@/components/play-on-modal";
@@ -197,7 +200,11 @@ import { SpooktoberHome } from "@/views/spooktober/spooktober-home";
 // Memoizing the view stops that from cascading into a full re-render of the home feed, which the
 // profiler measured rendering ~18 times a second while the user was on other tabs.
 const MemoSpooktoberHome = memo(SpooktoberHome);
-import { useInstallFeatures, useInstallFeaturesReady } from "@/lib/features/install";
+import {
+  getInstallFeatures,
+  useInstallFeatures,
+  useInstallFeaturesReady,
+} from "@/lib/features/install";
 import { AppLock } from "@/components/app-lock";
 import { ParentalProvider } from "@/lib/parental";
 import { TraktProvider } from "@/lib/trakt/provider";
@@ -374,6 +381,9 @@ const SportsView = lazy(() => importSports().then((m) => ({ default: m.SportsVie
 const DownloadsView = lazy(() => importDownloads().then((m) => ({ default: m.DownloadsView })));
 const MangaView = lazy(() => import("@/views/manga").then((m) => ({ default: m.MangaView })));
 const SublingView = lazy(() => import("@/views/subling").then((m) => ({ default: m.SublingView })));
+const VideoSitesView = lazy(() =>
+  import("@/views/video-sites/video-sites-view").then((m) => ({ default: m.VideoSitesView })),
+);
 const OfflineHome = lazy(() =>
   import("@/views/offline-home").then((m) => ({ default: m.OfflineHome })),
 );
@@ -635,6 +645,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                         <StremioLeachedExpungeRunner />
                                                         <NuvioSyncLoopRunner />
                                                         <RemoteHostMount />
+                                                        <SyncHost />
                                                         {linkOnDesktop() && <PhoneLink />}
                                                         <SublingEngine />
                                                         <RemoteOpenBridge />
@@ -1109,7 +1120,8 @@ function Shell({ onReady }: { onReady?: () => void }) {
     layout === "dracula" ||
     layout === "nord" ||
     layout === "forest" ||
-    layout === "stremio";
+    layout === "stremio" ||
+    layout === "studio";
   useViewPreloader(settings.tmdbKey);
 
   useEffect(() => {
@@ -1531,7 +1543,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
               return;
             }
             if (type === "ebook") {
-              openEBook(id);
+              if (getInstallFeatures().ebook) openEBook(id);
               return;
             }
             const hint = parseDeepLinkEpisode(videoId);
@@ -1544,6 +1556,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
             openList(handle, listId);
           });
           const stopOpenMusic = onDeepLinkOpenMusic((link) => {
+            if (!getInstallFeatures().music) return;
             setView("music");
             void Promise.all([
               import("@/lib/music/navigation"),
@@ -1710,6 +1723,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const mangaTop = topKind === "manga" && installFeatures.manga;
   const ebookTop = topKind === "ebook" && installFeatures.ebook;
   const sublingTop = topKind === "subling";
+  const videoSitesTop = topKind === "video-sites";
   const peopleTop = topKind === "people";
 
   const [immersive, setImmersive] = useState(false);
@@ -1847,6 +1861,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const mangaAlive = useIdleEvict(mangaTop);
   const ebookAlive = useIdleEvict(ebookTop);
   const sublingAlive = useIdleEvict(sublingTop);
+  const videoSitesAlive = useIdleEvict(videoSitesTop);
   const peopleAlive = useIdleEvict(peopleTop);
 
   const quickLibraryVisible =
@@ -1892,6 +1907,12 @@ function Shell({ onReady }: { onReady?: () => void }) {
       >
         <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
           {sidebarShown && <Sidebar />}
+          {!playerActive && !pickerTop && !immersive && !bigPicture && layout === "studio" && (
+            <StudioRail />
+          )}
+          {layout === "studio" && (
+            <AssistantHost hidden={settingsTop || playerActive || standaloneLive || pickerTop} />
+          )}
           {!settingsTop &&
             !playerActive &&
             !standaloneLive &&
@@ -2215,6 +2236,13 @@ function Shell({ onReady }: { onReady?: () => void }) {
               <div {...layerProps(sublingTop)}>
                 <Suspense fallback={null}>
                   <SublingView active={sublingTop} />
+                </Suspense>
+              </div>
+            )}
+            {videoSitesAlive && (
+              <div {...layerProps(videoSitesTop)}>
+                <Suspense fallback={null}>
+                  <VideoSitesView active={videoSitesTop} />
                 </Suspense>
               </div>
             )}

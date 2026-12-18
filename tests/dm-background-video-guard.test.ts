@@ -19,6 +19,7 @@ const SRC = new URL("../src/", import.meta.url);
 // Players: Messages makes room while one of them plays.
 const PLAYERS = new Set([
   "lib/player/html5/bridge.ts",
+  "lib/server/video.ts",
   "lib/music/video-host.ts",
   "lib/social/bbcode.ts",
   "views/pip.tsx",

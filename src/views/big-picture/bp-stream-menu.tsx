@@ -4,6 +4,7 @@ import { AddonLogo } from "@/components/addon-logo";
 import { SFX } from "@/lib/sfx";
 import { pushBpBack } from "./bp-back";
 import { useBpT } from "./bp-i18n";
+import { BpsButton, BpsDialog, BpsMenuItem, useBpStudio } from "./studio";
 import { currentBpFocus, setBpFocus } from "./use-bp-focus";
 
 const LIFT = { "--bp-focus-lift-wide": "1.012" } as CSSProperties;
@@ -16,19 +17,52 @@ export type BpMenuOption = {
   logo?: string | null;
 };
 
-export function BpStreamMenu({
-  title,
-  options,
-  value,
-  onPick,
-  onClose,
-}: {
+type MenuProps = {
   title: string;
   options: BpMenuOption[];
   value: string;
   onPick: (id: string) => void;
   onClose: () => void;
-}) {
+};
+
+export function BpStreamMenu(props: MenuProps) {
+  return useBpStudio() ? <StudioMenu {...props} /> : <ClassicMenu {...props} />;
+}
+
+function StudioMenu({ title, options, value, onPick, onClose }: MenuProps) {
+  const t = useBpT();
+  return (
+    <BpsDialog
+      title={title}
+      onClose={onClose}
+      width="560px"
+      actions={<BpsButton onSelect={onClose}>{t("Close")}</BpsButton>}
+    >
+      {options.map((o) => (
+        <BpsMenuItem
+          key={o.id}
+          icon={
+            o.addonId ? (
+              <AddonLogo
+                addonId={o.addonId}
+                addonName={o.label}
+                manifestLogo={o.logo ?? null}
+                size="md"
+              />
+            ) : undefined
+          }
+          label={o.label}
+          hint={o.count}
+          picked={o.id === value}
+          autofocus={o.id === value}
+          onSelect={() => onPick(o.id)}
+        />
+      ))}
+    </BpsDialog>
+  );
+}
+
+function ClassicMenu({ title, options, value, onPick, onClose }: MenuProps) {
   const t = useBpT();
   const seedRef = useRef<HTMLButtonElement | null>(null);
   const selectedAt = Math.max(
@@ -100,7 +134,7 @@ export function BpStreamMenu({
                 )}
                 <span className="line-clamp-1 flex-1">{o.label}</span>
                 {o.count != null && (
-                  <span className="shrink-0 text-[clamp(12px,1.6vh,19px)] font-semibold text-ink-subtle">
+                  <span className="shrink-0 text-[clamp(13px,1.6vh,19px)] font-semibold text-ink-subtle">
                     {o.count}
                   </span>
                 )}

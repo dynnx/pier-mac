@@ -6,9 +6,13 @@ import type {
   SearchAllOpts,
 } from "@/lib/manga/types";
 import { aggregateSubProviders } from "@/lib/manga/sources";
+import type { SourceAnswer } from "@/lib/manga/catalogue-title";
+import { failureOf, untilSlow } from "@/lib/manga/source-failure";
 
 const SEP = "::";
 const SOURCE_TIMEOUT = 10000;
+// The other sources are asked by name; the title's own source gets this long to say it.
+const OWN_NAME_MS = 4_000;
 
 const EMPTY_PROVIDER: MangaProvider = {
   id: "",
@@ -112,7 +116,11 @@ export async function streamAggregateChapters(
   ownHintId?: string,
   opts?: {
     refresh?: boolean;
-    onSource?: (sourceId: string, answer: "found" | "missing" | "failed") => void;
+    onSource?: (sourceId: string, answer: SourceAnswer) => void;
+    /** The title's name as it is known here, for when its own source can't say. */
+    title?: string;
+    /** Asks this one source again and leaves the others alone. */
+    only?: string;
   },
 ): Promise<void> {
   const tell = (source: string, chapters: MangaChapter[]) =>
@@ -124,38 +132,51 @@ export async function streamAggregateChapters(
     sepIdx !== -1 ? id.slice(0, sepIdx) : hintReal ? (ownHintId as string) : (subs[0]?.id ?? "");
   const orig = sepIdx !== -1 ? id.slice(sepIdx + SEP.length) : id;
   const ownP = subById(source);
-  const ownChaptersP = ownP
-    .chapters(orig, opts)
-    .then((cs) => {
-      tell(ownP.id, cs);
-      return labelChapters(cs, ownP);
-    })
-    .catch(() => {
-      opts?.onSource?.(ownP.id, "failed");
-      return [] as MangaChapter[];
-    });
-  const detail = await ownP.detail(orig).catch(() => null);
-  const title = detail?.title;
+  const only = opts?.only;
+  const askOwn = async () => {
+    try {
+      const chapters = labelChapters(await ownP.chapters(orig, opts), ownP);
+      if (chapters.length) onChunk(chapters);
+      tell(ownP.id, chapters);
+    } catch (error) {
+      opts?.onSource?.(ownP.id, failureOf(error));
+    }
+  };
+  const own =
+    !only || only === ownP.id
+      ? untilSlow(askOwn(), () => opts?.onSource?.(ownP.id, "slow"))
+      : undefined;
+  if (only === ownP.id) return own;
+  const named = ownP.detail(orig).then(
+    (detail) => detail?.title || opts?.title,
+    () => opts?.title,
+  );
+  // A source that is down must not keep the others from being asked.
+  const title = opts?.title
+    ? await Promise.race([
+        named,
+        new Promise<string>((resolve) => setTimeout(() => resolve(opts.title!), OWN_NAME_MS)),
+      ])
+    : await named;
   // Alternate chapters are background discovery, not a request to verify other sources.
-  const others = title ? aggregateSubProviders(true).filter((p) => p.id !== ownP.id) : [];
+  const others = title
+    ? aggregateSubProviders(!only).filter((p) => p.id !== ownP.id && (!only || p.id === only))
+    : [];
   await Promise.all([
-    ownChaptersP.then((chs) => {
-      if (chs.length) onChunk(chs);
-    }),
-    ...others.map((p) =>
-      withTimeout(
-        (async () => {
+    own,
+    ...others.map((p) => {
+      const ask = async () => {
+        try {
           const hit = pickSameTitle(await p.search(title as string, 0), title as string);
           const labeled = hit ? labelChapters(await p.chapters(hit.id, opts), p) : [];
           if (labeled.length) onChunk(labeled);
           tell(p.id, labeled);
-          return true;
-        })(),
-        false,
-      ).then((answered) => {
-        if (!answered) opts?.onSource?.(p.id, "failed");
-      }),
-    ),
+        } catch (error) {
+          opts?.onSource?.(p.id, failureOf(error));
+        }
+      };
+      return untilSlow(ask(), () => opts?.onSource?.(p.id, "slow"), SOURCE_TIMEOUT);
+    }),
   ]);
 }
 

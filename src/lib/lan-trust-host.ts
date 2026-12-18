@@ -1,5 +1,7 @@
 // Host side of Harbor-to-Harbor trust: which computers may drive this Harbor with Play on.
 
+import { sha256Hex } from "@/lib/digest";
+
 export const HOST_TRUST_KEY = "harbor.lan.hosttrust.v1";
 
 export const PLAY_ON_ACTIONS = ["playMeta", "queueMeta", "setConfig", "setTheme"] as const;
@@ -50,8 +52,7 @@ function cleanPeer(row: unknown): TrustedPeer | null {
 }
 
 export async function hashToken(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return sha256Hex(token);
 }
 
 export function sameSecret(a: string, b: string): boolean {

@@ -234,9 +234,9 @@ export function MusicSearchPanel({
       aria-label={variant === "search" ? t("music.searchResults") : query}
       className="music-search-page flex flex-col gap-6"
     >
-      <div className="flex items-end justify-between gap-4 border-b border-edge-soft pb-4">
+      <div className="music-search-head flex items-end justify-between gap-4 border-b border-edge-soft pb-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
+          <p className="music-search-kind text-[10px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
             {variant === "genre"
               ? t("music.genre.eyebrow")
               : variant === "label"
@@ -277,7 +277,10 @@ export function MusicSearchPanel({
         </div>
       </div>
       {variant === "label" && labelId && <MusicLabelHeader labelId={labelId} name={query} />}
-      <div className="flex flex-wrap gap-2" aria-label={t("music.searchResults")}>
+      <div
+        className="music-search-filters flex flex-wrap gap-2"
+        aria-label={t("music.searchResults")}
+      >
         {[
           ["all", "music.filter.all", total, Search],
           ["artists", "music.search.artists", artists.length, UserRound],
@@ -439,15 +442,20 @@ export function MusicSearchPanel({
                           <Play size={24} fill="currentColor" className="text-white" />
                         </span>
                         {track.durationLabel && (
-                          <small className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-white">
+                          <small className="music-search-video-length absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-white">
                             {track.durationLabel}
                           </small>
                         )}
                       </span>
-                      <strong className="mt-2 block truncate text-sm text-ink" title={track.title}>
+                      <strong
+                        className="music-search-video-title mt-2 block truncate text-sm text-ink"
+                        title={track.title}
+                      >
                         {track.title}
                       </strong>
-                      <span className="block truncate text-xs text-ink-muted">{track.artist}</span>
+                      <span className="music-search-video-artist block truncate text-xs text-ink-muted">
+                        {track.artist}
+                      </span>
                     </button>
                   );
                 })}

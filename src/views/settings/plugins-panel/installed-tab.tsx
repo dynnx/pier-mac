@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Loader2, Puzzle, RefreshCw } from "../icons";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 import { useT } from "@/lib/i18n";
 import {
   pluginKinds,
@@ -45,6 +46,7 @@ function groupByRepo(): Group[] {
 export function InstalledTab({ onAddRepository }: { onAddRepository: () => void }) {
   const t = useT();
   const { settings, update } = useSettings();
+  const studio = useIsStudio();
   usePluginKindsVersion();
   const groups = groupByRepo();
   const waitSeconds = Math.max(8, Math.min(120, settings.addonTimeoutSec ?? 30));
@@ -76,9 +78,14 @@ export function InstalledTab({ onAddRepository }: { onAddRepository: () => void 
     <>
       <Section
         title={t("Use plugins")}
-        subtitle={t(
-          "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.",
-        )}
+        subtitle={
+          // Studio says the same under the page's title.
+          studio
+            ? undefined
+            : t(
+                "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.",
+              )
+        }
         newId="plugins:use-plugins"
       >
         <ToggleRow

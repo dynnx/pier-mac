@@ -21,6 +21,7 @@ import { useSettings } from "@/lib/settings";
 import { useLocalBackCapability } from "@/lib/use-local-back-capability";
 import { useView } from "@/lib/view";
 import { useDownloadActions } from "./downloads/download-actions";
+import { useIsStudio } from "@/chrome/studio/use-studio";
 
 /** Home and Manga without a connection: everything saved on this device, in one place. */
 export function OfflineHome({
@@ -37,6 +38,7 @@ export function OfflineHome({
   onReady?: () => void;
 }) {
   const t = useT();
+  const studio = useIsStudio();
   const { settings } = useSettings();
   const { openManga, setView } = useView();
   const { play } = useDownloadActions();
@@ -130,9 +132,19 @@ export function OfflineHome({
   return (
     <main
       ref={rootRef}
-      className="flex-1 overflow-y-auto overflow-x-hidden bg-canvas px-12 pb-16 pt-28"
+      className={
+        studio
+          ? "flex-1 overflow-y-auto overflow-x-hidden bg-canvas px-8 pb-16 pt-20"
+          : "flex-1 overflow-y-auto overflow-x-hidden bg-canvas px-12 pb-16 pt-28"
+      }
     >
-      <header className="mb-9 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl border border-edge-soft bg-elevated/40 px-6 py-5">
+      <header
+        className={
+          studio
+            ? "mb-11 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[var(--studio-radius-lg)] bg-elevated px-6 py-5"
+            : "mb-9 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl border border-edge-soft bg-elevated/40 px-6 py-5"
+        }
+      >
         <WifiOff size={22} strokeWidth={1.9} className="shrink-0 text-ink-subtle" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h1 className="text-[18px] font-semibold tracking-tight text-ink">
@@ -174,15 +186,25 @@ export function OfflineHome({
           onOpen={(partId) => void open(opened, partId)}
         />
       ) : (
-        <div className="flex flex-col gap-10">
+        <div className={studio ? "flex flex-col gap-[60px]" : "flex flex-col gap-10"}>
           {shelves.map(
             ({ kind, title, titles }) =>
               titles.length > 0 && (
                 <section key={kind} className="flex flex-col gap-4">
-                  <h2 className="text-[22px] font-medium tracking-tight text-ink">{title}</h2>
+                  <h2
+                    className={
+                      studio
+                        ? "text-[length:var(--studio-text-section)] font-semibold leading-6 text-ink"
+                        : "text-[22px] font-medium tracking-tight text-ink"
+                    }
+                  >
+                    {title}
+                  </h2>
                   <div
-                    className="grid gap-x-4 gap-y-7"
-                    style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}
+                    className={studio ? "grid gap-x-5 gap-y-7" : "grid gap-x-4 gap-y-7"}
+                    style={{
+                      gridTemplateColumns: `repeat(auto-fill, minmax(${studio ? 180 : 150}px, 1fr))`,
+                    }}
                   >
                     {titles.map((one) => (
                       <SavedCard

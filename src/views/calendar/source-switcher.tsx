@@ -76,6 +76,25 @@ const OPTIONS: Option[] = [
   },
 ];
 
+/** The sources this profile can pick, in display order (shared by both looks). */
+export function useSourceOptions({
+  traktConnected,
+  simklConnected,
+  gamesAllowed = true,
+}: {
+  traktConnected: boolean;
+  simklConnected: boolean;
+  gamesAllowed?: boolean;
+}): Option[] {
+  return OPTIONS.filter(
+    (o) =>
+      (o.id !== "games" || gamesAllowed) &&
+      (o.id !== "trakt" || traktConnected) &&
+      (o.id !== "simkl" || simklConnected) &&
+      (o.id !== "simkl-anticipated" || simklConnected),
+  );
+}
+
 export function SourceSwitcher({
   value,
   onChange,
@@ -90,13 +109,7 @@ export function SourceSwitcher({
   gamesAllowed?: boolean;
 }) {
   const t = useT();
-  const visible = OPTIONS.filter(
-    (o) =>
-      (o.id !== "games" || gamesAllowed) &&
-      (o.id !== "trakt" || traktConnected) &&
-      (o.id !== "simkl" || simklConnected) &&
-      (o.id !== "simkl-anticipated" || simklConnected),
-  );
+  const visible = useSourceOptions({ traktConnected, simklConnected, gamesAllowed });
   return (
     <div className="flex items-center gap-1 rounded-full border border-edge-soft bg-elevated/30 p-1">
       {visible.map((opt) => {

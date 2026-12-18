@@ -62,7 +62,7 @@ export function BpStepLanguage() {
                 data-bp-chip
                 aria-pressed={selected}
                 onClick={() => pick(lang.code)}
-                className={`group flex w-full items-center gap-[clamp(13px,1.3vw,24px)] rounded-[var(--bp-r-md)] border px-[clamp(16px,1.5vw,30px)] py-[clamp(12px,1.6vh,22px)] text-start transition-colors duration-[var(--bp-dur-fast)] ${
+                className={`group flex w-full items-center gap-[clamp(13px,1.3vw,24px)] rounded-[var(--bp-r-md)] border [[data-bp-studio]_&]:border-transparent px-[clamp(16px,1.5vw,30px)] py-[clamp(12px,1.6vh,22px)] text-start transition-colors duration-[var(--bp-dur-fast)] ${
                   selected
                     ? "border-transparent bg-[var(--bp-glass)]"
                     : "border-[var(--bp-edge)] bg-[var(--bp-panel)]"
@@ -102,12 +102,12 @@ export function BpStepLanguage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="text-[clamp(12px,1.6vh,18px)] font-bold">
+                    <span className="text-[clamp(13px,1.6vh,18px)] font-bold">
                       {lang.code.toUpperCase()}
                     </span>
                   )}
                   {selected && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-[var(--bp-void)]/65">
+                    <span className="absolute inset-0 flex items-center justify-center bg-[var(--bp-void)]/65 [[data-bp-studio]_&]:!text-[color:#fff]">
                       <Check size={23} strokeWidth={3} />
                     </span>
                   )}
@@ -116,13 +116,13 @@ export function BpStepLanguage() {
                   <span
                     lang={lang.code}
                     dir={lang.rtl ? "rtl" : "ltr"}
-                    className={`truncate text-[clamp(16px,2.4vh,30px)] font-semibold leading-tight ${
+                    className={`truncate [[data-bp-studio]_&]:max-w-full [[data-bp-studio]_&]:self-start text-[clamp(16px,2.4vh,30px)] font-semibold leading-tight ${
                       lang.rtl ? "font-arabic" : ""
                     }`}
                   >
                     {lang.nativeLabel}
                   </span>
-                  <span className="truncate text-[clamp(12px,1.65vh,19px)] font-medium opacity-65">
+                  <span className="truncate text-[clamp(13px,1.65vh,19px)] font-medium opacity-65">
                     {t(lang.label)}
                   </span>
                 </span>

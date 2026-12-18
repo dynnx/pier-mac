@@ -15,7 +15,8 @@ export type EBookReaderPrefs = {
   fontSize: number;
   lineHeight: number;
   width: number;
-  background: "dark" | "dim" | "light";
+  /** "sepia" and "system" come from the Studio reader's Theme row. */
+  background: "dark" | "dim" | "light" | "sepia" | "system";
   brightness: number;
   focusMode: boolean;
   mouseLineTrack: boolean;
@@ -24,6 +25,9 @@ export type EBookReaderPrefs = {
   font: "literary" | "arabic" | "classic";
   customFontId?: string;
   narrationVoice: string;
+  /** Studio reader: justified paragraphs and hyphenation in scroll mode. */
+  justify?: boolean;
+  hyphenate?: boolean;
 };
 
 export type EBookBookmark = {
@@ -101,6 +105,9 @@ export function loadEBookReaderPrefs(): EBookReaderPrefs {
     const value = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS) || "{}") };
     if (["alloy", "nova", "shimmer", "onyx", "echo", "fable"].includes(value.narrationVoice)) {
       value.narrationVoice = DEFAULTS.narrationVoice;
+    }
+    if (!["dark", "dim", "light", "sepia", "system"].includes(value.background)) {
+      value.background = DEFAULTS.background;
     }
     return value;
   } catch {
@@ -220,6 +227,32 @@ export function saveEBookResume(
   persistCritical(resumeKey(profile, bookId), JSON.stringify(value));
   window.dispatchEvent(new CustomEvent("harbor:ebook-resume", { detail: bookId }));
   return value;
+}
+
+export type EBookResumeEntry = { bookId: string; resume: EBookResume };
+
+/** Every resume this profile has stored, oldest first. Used by profile sync. */
+export function listEBookResumes(profile: string): EBookResumeEntry[] {
+  const prefix = `harbor.ebook.resume.v1.${safe(profile)}.`;
+  const out: EBookResumeEntry[] = [];
+  for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+    const key = localStorage.key(index);
+    if (!key || !key.startsWith(prefix)) continue;
+    try {
+      const resume = JSON.parse(localStorage.getItem(key) || "null") as EBookResume | null;
+      if (resume?.chapterId && typeof resume.updatedAt === "number")
+        out.push({ bookId: decodeURIComponent(key.slice(prefix.length)), resume });
+    } catch {
+      // A corrupt entry is skipped; the reader rewrites it on next open.
+    }
+  }
+  return out.sort((a, b) => a.resume.updatedAt - b.resume.updatedAt);
+}
+
+/** Writes one resume from profile sync and lets the Continue Reading rail hear about it. */
+export function applyEBookResume(profile: string, entry: EBookResumeEntry): void {
+  persistCritical(resumeKey(profile, entry.bookId), JSON.stringify(entry.resume));
+  window.dispatchEvent(new CustomEvent("harbor:ebook-resume", { detail: entry.bookId }));
 }
 
 export function savedEBookChapters(profile: string, bookId: string): EBookChapter[] {

@@ -110,9 +110,12 @@ export function moveShownRow(
   const moved = moveRow(shown, rows, key, delta);
   if (moved === shown) return saved;
   const neighbour = moved.order[moved.order.indexOf(key) - delta];
-  const leading = shown.order.filter(
-    (k) => !saved.order.includes(k) && k !== key && k !== neighbour,
+  // Only the run still at the very top stays unsaved: it leads again on its own, and a row
+  // the move left further down would jump back above the moved one.
+  const top = moved.order.findIndex(
+    (k) => saved.order.includes(k) || k === key || k === neighbour,
   );
+  const leading = saved.order.length > 0 ? moved.order.slice(0, top) : [];
   return { ...saved, order: moved.order.filter((k) => !leading.includes(k)) };
 }
 

@@ -71,6 +71,8 @@ const coverage: Record<string, string> = {
   "chrome.lockedShort": "{label} · zablokowane",
   "chrome.harborHome": "Strona główna Harbor",
   "chrome.sectionLibrary": "Biblioteka",
+  "chrome.sectionWatch": "Oglądaj",
+  "chrome.sectionExplore": "Przeglądaj",
   "profile.whoWatching": "Kto ogląda?",
   "profile.editThis": "Edytuj ten profil",
   "profile.new": "Nowy profil",

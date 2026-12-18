@@ -4,7 +4,8 @@ import { useSyncExternalStore } from "react";
 export type InstallFeatureKey = "plugins" | "games" | "music" | "ebook" | "manga";
 export type InstallFeatures = Record<InstallFeatureKey, boolean>;
 
-const ALL_ON: InstallFeatures = {
+/** The desktop app ships with Music and eBooks; both still wait for the app to say otherwise. */
+const DEFAULTS: InstallFeatures = {
   plugins: true,
   games: true,
   music: true,
@@ -12,19 +13,26 @@ const ALL_ON: InstallFeatures = {
   manga: true,
 };
 
-let snapshot: InstallFeatures = ALL_ON;
+let snapshot: InstallFeatures = DEFAULTS;
+// Before the first read, a server page already knows its answer.
+const initial = (): InstallFeatures => (onServer() ? ON_SERVER : DEFAULTS);
 let loading: Promise<void> | null = null;
 let ready = false;
 const listeners = new Set<() => void>();
 
+/** Harbor Server is a browser: Games and Music need the installed app. boot.ts sets the global. */
+const onServer = () => typeof window !== "undefined" && window.__HARBOR_SERVER__ != null;
+const ON_SERVER: InstallFeatures = { ...DEFAULTS, games: false, music: false };
+
 export async function readInstallFeatures(): Promise<InstallFeatures> {
+  if (onServer()) return ON_SERVER;
   const value = await invoke<Partial<InstallFeatures>>("install_features");
-  return { ...ALL_ON, ...value };
+  return { ...DEFAULTS, ...value };
 }
 
 export function getInstallFeatures(): InstallFeatures {
   loadInstallFeatures();
-  return snapshot;
+  return ready ? snapshot : initial();
 }
 
 function publish(next: InstallFeatures) {
@@ -34,14 +42,14 @@ function publish(next: InstallFeatures) {
 }
 
 /** One read per session. Native availability combines compiled components and the install
- * marker; older builds and web previews retain their existing all-enabled fallback. */
+ * marker; older builds and web previews use the defaults above. */
 export function loadInstallFeatures(): Promise<void> {
   if (loading) return loading;
   loading = readInstallFeatures()
     .then(publish)
     .catch(() => {
       loading = null; // web preview or an older build: let the next mount try again
-      if (!ready) publish(ALL_ON);
+      if (!ready) publish(initial());
     });
   return loading;
 }
@@ -57,8 +65,8 @@ function subscribe(listener: () => void) {
 export function useInstallFeatures(): InstallFeatures {
   return useSyncExternalStore(
     subscribe,
-    () => snapshot,
-    () => ALL_ON,
+    () => (ready ? snapshot : initial()),
+    () => DEFAULTS,
   );
 }
 
