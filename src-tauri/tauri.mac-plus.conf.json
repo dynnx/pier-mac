@@ -1,7 +1,7 @@
 {
   "productName": "Harbor Plus",
   "mainBinaryName": "harbor",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "identifier": "io.github.dynnx.harborplus",
   "build": {
     "beforeBuildCommand": "pnpm build"
