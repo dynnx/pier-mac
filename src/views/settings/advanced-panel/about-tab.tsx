@@ -4,6 +4,7 @@ import { useOnboarding } from "@/lib/onboarding";
 import { Check, RotateCw } from "../icons";
 import { useEffect, useState } from "react";
 import { IS_BETA_BUILD } from "@/lib/build-info";
+import { PLUS_VERSION } from "@/lib/updater/plus-build";
 import { useT } from "@/lib/i18n";
 import { readBetaReturnContext } from "@/lib/updater/beta-return";
 import { ROW_DESC, Section } from "../shared";
@@ -46,7 +47,7 @@ function AboutRow() {
         value={
           experimental
             ? `${experimental.experimentalVersion} (${t("Experimental")})`
-            : `${__APP_VERSION__}${IS_BETA_BUILD ? ` (${t("Beta")})` : ""}`
+            : PLUS_VERSION || `${__APP_VERSION__}${IS_BETA_BUILD ? ` (${t("Beta")})` : ""}`
         }
       />
       <InfoLine label={t("Build")} value={isTauri ? t("Desktop (Tauri 2 / WebView2)") : t("Web")} />
