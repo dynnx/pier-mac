@@ -1,4 +1,5 @@
 import type { ServerImages } from "./image";
+import type { PageRemote } from "./phone-remote";
 
 /** One call for an add-on. The server only lets it reach public addresses, at every redirect. */
 export type AddonRequest = {
@@ -35,6 +36,8 @@ export type HarborServer = {
   images?: ServerImages;
   /** How everything an add-on asks for leaves this page. */
   addonFetch?: AddonFetch;
+  /** Carries an iPhone's remote between this page and the server. */
+  remote?: PageRemote;
 };
 
 declare global {
@@ -74,7 +77,7 @@ export function serverHasAudioChoice(snap: { audioTracks: unknown[] }): boolean 
 
 /**
  * Settings that need the installed app: saving files, the mpv player and its shaders, torrents,
- * casting and remotes. Named as "section" or "section.tab"; "anime" is the anime picture quality.
+ * casting, and the remotes this app serves itself. Named as "section" or "section.tab"; "anime" is the anime picture quality.
  */
 const NEEDS_THE_APP = new Set([
   "downloads",
@@ -82,7 +85,9 @@ const NEEDS_THE_APP = new Set([
   "shaders",
   "anime",
   "p2p",
-  "remotes",
+  "remotes#Pier on other devices",
+  "remotes#Phone remote",
+  "remotes#Manga reader remote",
   "tv",
   "player.engine",
   "storage.video",

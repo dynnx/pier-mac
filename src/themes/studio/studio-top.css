@@ -1,0 +1,484 @@
+/*
+ * Studio's menu at the top (chrome/studio/studio-top-nav.tsx). `data-studio-top` on the root holds
+ * the chosen look from the first paint on, so pages never start beside a menu that is not there.
+ * Kids keep the sidebar and none of this.
+ */
+
+/* ───────────────────────── Room on the page ───────────────────────── */
+
+:root[data-theme-layout="studio"][data-studio-top]:not([data-kid-menu]) {
+  --studio-rail-w: 0px;
+  --studio-dock-h: 0px;
+  --studio-page-x: 32px;
+  --studio-bar-h: 56px;
+  --studio-page-top: 72px;
+  --studio-arrows-x: 12px;
+}
+
+/* The fill behind a scrolled page ends in a soft shade, not in an edge. */
+:root[data-studio-top] [data-studio-topbar]:not([data-studio-topbar=""]) [data-studio-topbar-fill] {
+  bottom: -20px;
+  background: linear-gradient(
+    var(--color-canvas) 45%,
+    color-mix(in srgb, var(--color-canvas) 78%, transparent) 70%,
+    transparent
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Search opens under the bar. */
+:root[data-theme-layout="studio"][data-studio-top]:not([data-kid-menu])
+  [data-search-overlay="true"] {
+  --studio-page-top: 20px;
+  top: var(--studio-bar-h);
+}
+
+/* What the menu at the left opens beside itself comes from the other side here, under its button. */
+:root[data-theme-layout="studio"][data-studio-top]:not([data-kid-menu]):not(
+    [data-chrome-hidden="true"]
+  )
+  [data-together-shell] {
+  top: var(--studio-bar-h);
+  bottom: auto;
+  inset-inline: auto 12px;
+}
+:root[data-theme-layout="studio"][data-studio-top]:not([data-kid-menu]) .studio-notify-drawer {
+  inset-inline: auto 0 !important;
+  border-inline: 1px solid var(--color-edge);
+  border-inline-end: 0;
+  animation-name: studio-drawer-in-end;
+}
+
+/* ───────────────────────── The bar ───────────────────────── */
+
+[data-studio-topbar]:not([data-studio-topbar=""]) > .relative {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+}
+[data-studio-topbar]:not([data-studio-topbar=""]) [data-topbar-start] {
+  justify-self: start;
+}
+[data-studio-topbar]:not([data-studio-topbar=""]) [data-topbar-end] {
+  justify-self: end;
+}
+[data-studio-topbar][data-studio-topbar="words"][data-tv-top-chrome] > .relative,
+[data-studio-topbar][data-studio-topbar="one"][data-tv-top-chrome] > .relative {
+  display: flex;
+}
+[data-studio-topbar="words"] [data-topbar-end],
+[data-studio-topbar="one"] [data-topbar-end] {
+  margin-inline-start: auto;
+}
+/* Search and the profile close the bar, after the live indicators. */
+[data-studio-topbar="words"] [data-studio-topnav="end"] {
+  order: 1;
+  margin-inline: -10px 8px;
+}
+
+[data-studio-topnav] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+[data-studio-topnav-ruler] {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: flex;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.studio-top-item {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 38px;
+  padding-inline: 13px;
+  border-radius: 9999px;
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--studio-dur-fast) ease;
+}
+.studio-top-item:focus-visible {
+  outline: none;
+}
+.studio-top-item[data-current] {
+  color: var(--color-ink);
+}
+/* The pill behind the button that is pointed at. */
+.studio-top-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--studio-primary-bg);
+  opacity: 0;
+  transition: opacity var(--studio-dur-fast) ease;
+}
+.studio-top-icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+}
+.studio-top-name {
+  overflow: hidden;
+}
+
+/* "Pointed at" is the pointer, else the keyboard, else the button whose list is open. While a list
+   is open the other buttons keep still, so the list stays under its own. */
+[data-studio-topnav] .studio-top-item:hover,
+[data-studio-topnav]:not(:hover) .studio-top-item:focus-visible,
+[data-studio-topnav] .studio-top-item[aria-expanded="true"] {
+  color: var(--studio-primary-ink);
+}
+[data-studio-topnav] .studio-top-item:hover::before,
+[data-studio-topnav]:not(:hover) .studio-top-item:focus-visible::before,
+[data-studio-topnav] .studio-top-item[aria-expanded="true"]::before {
+  opacity: 1;
+}
+
+/* The profile picture. Its button comes from the account menu. */
+[data-top-profile] .studio-top-item > span:first-child {
+  flex-shrink: 0;
+  margin-inline: -3px;
+  width: 26px;
+  height: 26px;
+}
+[data-top-profile] .studio-top-item > span:first-child > :first-child {
+  width: 26px;
+  height: 26px;
+}
+[data-top-profile] .studio-top-item > span:nth-child(2) {
+  flex: none;
+  max-width: 150px;
+  color: inherit;
+  font-size: 14px;
+}
+
+/* ───────────────────────── Icons ───────────────────────── */
+
+[data-studio-topnav="icons"] .studio-top-name,
+[data-studio-topnav="icons"] [data-top-profile] .studio-top-item > span:nth-child(2) {
+  width: 0;
+  opacity: 0;
+  text-align: center;
+  /* The wait is for a pointer that only crosses the bar. A name closes after the same wait, so the
+     next one grows exactly as it shrinks and the pointer stays on its button. */
+  transition:
+    width 0.24s var(--studio-ease) 0.05s,
+    margin 0.24s var(--studio-ease) 0.05s,
+    opacity 0.14s ease 0.05s;
+}
+[data-studio-topnav="icons"]
+  .studio-top-item:is(:hover, [aria-expanded="true"])
+  > span:nth-child(2),
+[data-studio-topnav="icons"]:not(:hover) .studio-top-item:focus-visible > span:nth-child(2) {
+  width: var(--w, auto);
+  margin-inline-start: 8px;
+  opacity: 1;
+}
+[data-studio-topnav="icons"][data-open]
+  .studio-top-item:hover:not([aria-expanded="true"])
+  > span:nth-child(2) {
+  width: 0;
+  margin-inline-start: 0;
+  opacity: 0;
+}
+/* A dot under the room on screen. */
+[data-studio-topnav="icons"] .studio-top-item::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  inset-inline-start: 50%;
+  width: 4px;
+  height: 4px;
+  margin-inline-start: -2px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  opacity: 0;
+  transition: opacity var(--studio-dur-fast) ease;
+}
+[data-studio-topnav="icons"] .studio-top-item[data-current]::after {
+  opacity: 1;
+}
+[data-studio-topnav="icons"]
+  .studio-top-item[data-current]:is(:hover, [aria-expanded="true"])::after,
+[data-studio-topnav="icons"]:not(:hover) .studio-top-item[data-current]:focus-visible::after {
+  opacity: 0;
+}
+
+/* ───────────────────────── Apple ───────────────────────── */
+
+[data-studio-topnav="apple"] {
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--studio-panel-bg);
+  -webkit-backdrop-filter: blur(34px) saturate(1.7);
+  backdrop-filter: blur(34px) saturate(1.7);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+[data-studio-topnav="apple"] .studio-top-item,
+[data-studio-topnav-ruler][data-look="apple"] .studio-top-item {
+  height: 34px;
+  font-weight: 500;
+}
+[data-studio-topnav="apple"] .studio-top-item::before {
+  inset: 0;
+}
+[data-studio-topnav="apple"]
+  .studio-top-item[data-current]:not(:hover, :focus-visible, [aria-expanded="true"])::before {
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  opacity: 1;
+}
+:is([data-studio-topnav="apple"], [data-studio-topnav="end"])
+  [data-top-profile]
+  .studio-top-item
+  > span:nth-child(2) {
+  display: none;
+}
+:root[data-in-browser] [data-studio-topnav="apple"] {
+  background: linear-gradient(var(--studio-panel-bg), var(--studio-panel-bg)), var(--color-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-studio-topnav="apple"] {
+    background: var(--color-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+[data-studio-topnav="apple"][data-tight] .studio-top-item[data-plain] {
+  padding-inline: 9px;
+}
+
+/* ───────────────────────── Words ───────────────────────── */
+
+[data-studio-topnav="words"] {
+  margin-inline-start: 12px;
+}
+:is([data-studio-topnav="words"], [data-studio-topnav-ruler][data-look="words"]) .studio-top-item {
+  padding-inline: 11px;
+  font-size: 15px;
+}
+[data-studio-topnav="words"] .studio-top-item {
+  color: color-mix(in srgb, var(--color-ink) 78%, transparent);
+  font-weight: 500;
+}
+[data-studio-topnav="words"][data-tight] .studio-top-item {
+  padding-inline: 7px;
+}
+[data-studio-topnav="words"][data-tight] .studio-top-item::before {
+  inset-inline: 7px;
+}
+/* The bold name already has its room, so nothing moves when another one becomes bold. */
+[data-studio-topnav="words"] .studio-top-name {
+  width: var(--w);
+  text-align: center;
+}
+[data-studio-topnav="words"] .studio-top-item[data-current] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+:is([data-studio-topnav="words"], [data-studio-topnav="end"]) .studio-top-item::before {
+  inset: auto 11px 3px;
+  height: 2px;
+  background: var(--color-ink);
+}
+:is([data-studio-topnav="words"], [data-studio-topnav="end"])
+  .studio-top-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--color-ink);
+}
+[data-studio-topnav="end"] .studio-top-item {
+  padding-inline: 9px;
+}
+[data-studio-topnav="end"] .studio-top-item::before {
+  inset-inline: 8px;
+  bottom: -2px;
+}
+
+/* ───────────────────────── One word ───────────────────────── */
+
+[data-studio-topnav="one"] {
+  margin-inline-start: 12px;
+}
+.studio-top-one {
+  display: flex;
+  max-width: 320px;
+  height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.studio-top-one svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition:
+    opacity var(--studio-dur-fast) ease,
+    rotate var(--studio-dur-base) var(--studio-ease);
+}
+.studio-top-one:is(:hover, [aria-expanded="true"]) svg {
+  opacity: 1;
+}
+.studio-top-one[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.studio-top-one:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-ink) 60%, transparent);
+  outline-offset: -2px;
+}
+
+/* ───────────────────────── Slide ───────────────────────── */
+
+/* The whole strip answers to the pointer, so pointing anywhere at the bar shows every name. */
+.studio-top-slide {
+  position: relative;
+  height: var(--studio-bar-h);
+}
+/* The names fade out before the arrows at both ends. */
+.studio-top-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 36px,
+    #000 84px calc(100% - 84px),
+    transparent calc(100% - 36px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 36px,
+    #000 84px calc(100% - 84px),
+    transparent calc(100% - 36px)
+  );
+}
+.studio-top-track {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+}
+.studio-top-track[data-ready] {
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.studio-top-stop {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--studio-dur-base) ease;
+}
+.studio-top-stop[data-near] {
+  opacity: var(--far);
+}
+.studio-top-slide:is(:hover, [data-held]) .studio-top-stop {
+  opacity: var(--far);
+}
+[data-studio-topnav="slide"] .studio-top-item {
+  height: 100%;
+  padding-inline: 16px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+[data-studio-topnav="slide"] .studio-top-item[data-current] {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-studio-topnav="slide"] .studio-top-item::before {
+  inset: auto 16px 12px;
+  height: 2px;
+  background: var(--color-ink);
+}
+[data-studio-topnav="slide"] .studio-top-item:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--color-ink);
+}
+.studio-top-stop:has(:hover, :focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
+}
+.studio-top-step {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  width: 40px;
+  place-items: center;
+  color: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.studio-top-step[data-side="start"] {
+  inset-inline-start: 0;
+}
+.studio-top-step[data-side="end"] {
+  inset-inline-end: 0;
+}
+.studio-top-slide:hover .studio-top-step {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+/* ───────────────────────── The lists under it ───────────────────────── */
+
+[data-rail-flyout][data-below] {
+  min-width: 210px;
+  max-height: calc(100vh - 72px);
+  border-radius: 16px;
+}
+[data-rail-flyout][data-below] button {
+  height: 36px;
+  font-size: 14.5px;
+}
+[data-rail-flyout][data-below] button:is(:hover, :focus-visible) {
+  background: var(--studio-primary-bg);
+  color: var(--studio-primary-ink);
+}
+[data-rail-flyout][data-below] button:is(:hover, :focus-visible) * {
+  color: inherit;
+}
+[data-rail-flyout][data-below]:hover button:focus-visible:not(:hover) {
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+[data-studio-topnav-arrange] {
+  position: fixed;
+  top: calc(var(--studio-bar-h) + 6px);
+  inset-inline: 0;
+  z-index: 1;
+  width: 300px;
+  max-height: calc(100vh - var(--studio-bar-h) - 22px);
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-studio-topnav] *,
+  [data-studio-topnav] *::before,
+  [data-studio-topnav] *::after,
+  .studio-top-track[data-ready] {
+    transition: none !important;
+  }
+}

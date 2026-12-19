@@ -42,6 +42,7 @@ import { noteSubtitleOrigin } from "@/lib/subtitles/subtitle-memory";
 import { mountCustomPip } from "./pip";
 import { finishPlaybackTrace, markPlaybackTrace } from "@/lib/perf/playback-trace";
 import { isPlayerInteractionLocked } from "@/lib/player/interaction-lock";
+import { waitsForClick } from "@/lib/server/click-to-start";
 import {
   SubtitleSelectionCoordinator,
   type SubtitleSelectionOrigin,
@@ -994,7 +995,8 @@ export function createHtml5Bridge(): PlayerBridge {
       v.muted = false;
       try {
         await v.play();
-      } catch {
+      } catch (error) {
+        if (waitsForClick(error, v)) return;
         v.muted = true;
         try {
           await v.play();

@@ -58,7 +58,9 @@ async function start(): Promise<void> {
 
   const socket = new ServerSocket(page, state.ticket);
   socket.onChange = (change) => store.remote(change);
+  socket.onSubling = () => window.dispatchEvent(new Event("harbor:server-subling"));
   socket.onHello = async (rev) => {
+    socket.onSubling();
     if (rev <= store.rev) return;
     const now = await callServer<State>("/api/state").catch(() => null);
     if (now) store.refill(now.rev, now.items);
@@ -67,6 +69,7 @@ async function start(): Promise<void> {
   const native = window.fetch.bind(window);
   window.fetch = serverFetch(native, socket);
   window.__HARBOR_SERVER__.addonFetch = addonFetch(socket);
+  window.__HARBOR_SERVER__.remote = socket.remote;
   window.__HARBOR_SERVER__.images = serverImages(window.fetch.bind(window), addonFetch(socket));
   const { sendToGitHubWith } = await import("@/lib/cloud/send");
   sendToGitHubWith(serverFetch(native, socket, true));

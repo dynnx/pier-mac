@@ -464,6 +464,8 @@ export async function dispatchRemoteCommand(command: RemoteCommand): Promise<voi
     case "openService":
     case "goView": {
       if (typeof window === "undefined") return;
+      // An open search would lie over what was asked for.
+      window.dispatchEvent(new Event("harbor:close-search"));
       window.dispatchEvent(new CustomEvent("harbor:remote-open", { detail: command }));
       return;
     }

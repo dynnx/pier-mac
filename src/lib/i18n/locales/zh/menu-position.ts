@@ -21,6 +21,12 @@ const menuPosition: Record<string, string> = {
   "Classic": "经典",
   "Floating": "悬浮",
   "Classic menu": "经典菜单",
+  "Top bar style": "顶栏样式",
+  Icons: "图标",
+  Apple: "Apple",
+  Words: "文字",
+  "One word": "单个词",
+  Slide: "滑动",
 };
 
 export default menuPosition;

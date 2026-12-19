@@ -13,6 +13,10 @@
   };
   if (kind === "engine") return;
 
+  // A browser has no clipboard on a page opened over plain http. Harbor has its own way there.
+  const clipboard = !navigator.clipboard && g.parent.navigator.clipboard;
+  if (clipboard) Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true });
+
   // Links to the web open in the browser, never inside Harbor.
   const web = (url) => /^https?:/.test(url) && new URL(url).host !== location.host;
   document.addEventListener(
@@ -52,6 +56,19 @@
     return false;
   };
   if (kind !== "page") return;
+
+  // On the server version, keys are kept there with the words: the settings say so.
+  if (g.parent.__HARBOR_SERVER__ && location.pathname.includes("/options/")) {
+    const tell = () => {
+      const texts = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const { data } = texts.currentNode;
+        const right = data.replace("stays in this browser", "stays on your Pier server");
+        if (right !== data) texts.currentNode.data = right;
+      }
+    };
+    new MutationObserver(tell).observe(document, { childList: true, subtree: true });
+  }
 
   // Harbor's theme: its colours under Subling's names, light or dark to match.
   const root = document.documentElement;

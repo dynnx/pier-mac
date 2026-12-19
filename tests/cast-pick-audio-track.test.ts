@@ -23,6 +23,8 @@ function pick(audioTracks: object[], mpvOrdinal: number | null, resolvedUrl = SO
     "@/lib/cast/cast-source": castSource,
     "@/lib/debrid/registry": {},
     "@/lib/i18n": { t: (key: string) => key },
+    "@/lib/server/info": { harborServer: () => null },
+    "@/lib/server/use-cast-cues": { useServerCastCues: () => undefined },
     "@/lib/player/mpv-properties": {
       readMpvEmbeddedAudioOrdinal: async () => {
         asked += 1;

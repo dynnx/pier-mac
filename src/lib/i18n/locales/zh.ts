@@ -1,5 +1,6 @@
 import readerTools from "./zh/reader-tools";
 import seekSteps from "./zh/seek-steps";
+import browserRemote from "./zh/browser-remote";
 import episodeHeatmap from "./zh/episode-heatmap";
 import reviews from "./zh/reviews";
 import playOrders from "./zh/play-orders";
@@ -384,6 +385,7 @@ const zh: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...seekSteps,
+  ...browserRemote,
   "Refract sync": "Refract 同步",
   "Sync watched history and Pier watchlist changes with Refract.":
     "将观看记录和 Pier 待看列表的变更同步到 Refract。",

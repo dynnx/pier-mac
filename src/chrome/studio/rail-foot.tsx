@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Lock } from "lucide-react";
 import { AccountMenu } from "@/chrome/account-menu/account-menu";
 import { TogetherButton } from "@/chrome/topbar";
@@ -48,30 +48,11 @@ export function RailFoot({
   const open = useRailOpen();
   const { settings } = useSettings();
   const shown = (id: RailButtonId) => !settings.studioRailHidden.includes(id);
-  const kid = useActiveKid();
-  const { openPicker } = useProfiles();
-  const { snapshot, modalOwner, openModal } = useTogether();
-  const inRoom = snapshot.state === "joined";
-  // The room's button owns its panel, so it has to be on the rail for as long as that is open.
-  const [askedTogether, setAskedTogether] = useState(false);
-  useEffect(() => {
-    if (modalOwner === "auto") setAskedTogether(true);
-    else if (modalOwner === null) setAskedTogether(false);
-  }, [modalOwner]);
-  const together = !live && (inRoom || askedTogether || modalOwner === "auto");
-  const bigPicture = shouldOfferBigPicture({
-    kidProfileActive: kid !== null,
-    buttonEnabled: settings.bigPictureButton,
-    suppressedByChrome: false,
-  });
+  const { together, inRoom } = useRoomButton(live);
 
   const profile = useRef<HTMLDivElement>(null);
   const openAccount = useRef<() => void>(() => {});
   const [customizing, setCustomizing] = useState(false);
-  const then = (action: () => void) => () => {
-    onClose();
-    action();
-  };
   const profileClass = `studio-rail-item flex shrink-0 items-center rounded-full aria-expanded:bg-[var(--studio-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/60 ${
     open ? "h-[46px] w-full gap-2.5 px-1.5 hover:bg-[var(--studio-hover)]" : "h-11 w-11 justify-center"
   }`;
@@ -129,47 +110,16 @@ export function RailFoot({
         )}
       </div>
       {flyout && (
-        <RailFlyout
-          anchor={flyout.anchor}
-          focusFirst={flyout.keyboard}
-          label={t("Account")}
+        <AccountList
+          flyout={flyout}
+          locked={locked}
+          live={live}
+          settingsEntry={settingsEntry}
+          openAccount={openAccount}
+          onCustomize={() => setCustomizing(true)}
           onClose={onClose}
-        >
-          {settingsEntry && (
-            <FlyoutRow
-              label={t(settingsEntry.item.label)}
-              hint={settingsEntry.gated && <Lock size={12} aria-hidden />}
-              onSelect={() => go(settingsEntry.item.view, settingsEntry.gated)}
-            />
-          )}
-          {!locked && (
-            <FlyoutRow
-              label={t("profile.switch")}
-              // A kid profile asks for the parent's PIN, which its own list takes care of.
-              onSelect={then(() => (kid ? openAccount.current() : openPicker({ kind: "list" })))}
-            />
-          )}
-          {!locked && !kid && (
-            <FlyoutRow label={t("Account")} onSelect={then(() => openAccount.current())} />
-          )}
-          {!live && shown("together") && (
-            <FlyoutRow
-              label={t("Watch Together")}
-              // "auto" is taken over by the room's button, which shows up with it.
-              onSelect={then(() => openModal("auto"))}
-            />
-          )}
-          {bigPicture && (
-            <FlyoutRow
-              label={t("Big Picture")}
-              onSelect={then(() => {
-                SFX.open();
-                enterBigPicture();
-              })}
-            />
-          )}
-          <FlyoutRow label={t("Customize menu")} onSelect={then(() => setCustomizing(true))} />
-        </RailFlyout>
+          go={go}
+        />
       )}
       <RailCustomize
         anchorRef={profile}
@@ -179,5 +129,103 @@ export function RailFoot({
         hasAssistant={hasAssistant}
       />
     </div>
+  );
+}
+
+/**
+ * The button of a Watch Together room. It owns the room's panel, so it stays on screen for as long
+ * as that is open.
+ */
+export function useRoomButton(live: boolean): { together: boolean; inRoom: boolean } {
+  const { snapshot, modalOwner } = useTogether();
+  const inRoom = snapshot.state === "joined";
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (modalOwner === "auto") setAsked(true);
+    else if (modalOwner === null) setAsked(false);
+  }, [modalOwner]);
+  return { together: !live && (inRoom || asked || modalOwner === "auto"), inRoom };
+}
+
+/** The list under the profile picture: everything that is not a page. */
+export function AccountList({
+  flyout,
+  locked,
+  live,
+  settingsEntry,
+  openAccount,
+  onCustomize,
+  onClose,
+  go,
+  below,
+}: {
+  flyout: Pick<OpenFlyout, "anchor" | "keyboard">;
+  locked: boolean;
+  live: boolean;
+  settingsEntry?: { item: { view: View; label: string }; gated: boolean };
+  openAccount: RefObject<() => void>;
+  onCustomize: () => void;
+  onClose: () => void;
+  go: (view: View, gated?: boolean) => void;
+  below?: boolean;
+}) {
+  const t = useT();
+  const { settings } = useSettings();
+  const shown = (id: RailButtonId) => !settings.studioRailHidden.includes(id);
+  const kid = useActiveKid();
+  const { openPicker } = useProfiles();
+  const { openModal } = useTogether();
+  const bigPicture = shouldOfferBigPicture({
+    kidProfileActive: kid !== null,
+    buttonEnabled: settings.bigPictureButton,
+    suppressedByChrome: false,
+  });
+  const then = (action: () => void) => () => {
+    onClose();
+    action();
+  };
+  return (
+    <RailFlyout
+      anchor={flyout.anchor}
+      focusFirst={flyout.keyboard}
+      label={t("Account")}
+      onClose={onClose}
+      below={below}
+    >
+      {settingsEntry && (
+        <FlyoutRow
+          label={t(settingsEntry.item.label)}
+          hint={settingsEntry.gated && <Lock size={12} aria-hidden />}
+          onSelect={() => go(settingsEntry.item.view, settingsEntry.gated)}
+        />
+      )}
+      {!locked && (
+        <FlyoutRow
+          label={t("profile.switch")}
+          // A kid profile asks for the parent's PIN, which its own list takes care of.
+          onSelect={then(() => (kid ? openAccount.current() : openPicker({ kind: "list" })))}
+        />
+      )}
+      {!locked && !kid && (
+        <FlyoutRow label={t("Account")} onSelect={then(() => openAccount.current())} />
+      )}
+      {!live && shown("together") && (
+        <FlyoutRow
+          label={t("Watch Together")}
+          // "auto" is taken over by the room's button, which shows up with it.
+          onSelect={then(() => openModal("auto"))}
+        />
+      )}
+      {bigPicture && (
+        <FlyoutRow
+          label={t("Big Picture")}
+          onSelect={then(() => {
+            SFX.open();
+            enterBigPicture();
+          })}
+        />
+      )}
+      <FlyoutRow label={t("Customize menu")} onSelect={then(onCustomize)} />
+    </RailFlyout>
   );
 }

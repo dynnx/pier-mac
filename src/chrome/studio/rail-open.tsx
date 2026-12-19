@@ -8,6 +8,7 @@ import {
 import { Tooltip } from "@/components/studio/tooltip";
 import { harborServer } from "@/lib/server/info";
 import { useSettings } from "@/lib/settings";
+import { studioTopStyle, type StudioTopStyle } from "@/lib/theme";
 
 /** True inside the floating panel, where every button is a row with its name. Aero has a dock. */
 const RailOpenContext = createContext(false);
@@ -20,6 +21,12 @@ export function useRailOpen(): boolean {
 /** Aero turns the rail into a dock along the bottom, which has no wide form. */
 export function studioRailCanOpen(preset: string): boolean {
   return preset !== "studio-aero";
+}
+
+/** The bar Studio draws at the top, or null while its menu is at the left. */
+export function useStudioTop(): StudioTopStyle | null {
+  const { settings } = useSettings();
+  return studioTopStyle(settings.theme, "studio");
 }
 
 export type StudioMenuStyle = "classic" | "floating";
@@ -130,9 +137,10 @@ export function RailTip({
 }) {
   const open = useRailOpen();
   const { settings } = useSettings();
+  const top = useStudioTop();
   return (
     <Tooltip
-      side={studioRailCanOpen(settings.theme.preset) ? "right" : "top"}
+      side={top ? "bottom" : studioRailCanOpen(settings.theme.preset) ? "right" : "top"}
       label={label}
       shortcut={shortcut}
       disabled={disabled || open}

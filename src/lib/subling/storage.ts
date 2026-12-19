@@ -17,16 +17,16 @@ const SAVE_AFTER_MS = 700;
  * the JSON text its own code wrote. Same file format as Subling's Mac app.
  */
 export class SublingStorage {
-  private areas: Record<StorageArea, Values> = {
+  protected areas: Record<StorageArea, Values> = {
     local: new Map(),
     sync: new Map(),
     session: new Map(),
   };
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  private loadedOnce: Promise<void> | null = null;
-  private canSave = false;
+  protected timer: ReturnType<typeof setTimeout> | null = null;
+  protected loadedOnce: Promise<void> | null = null;
+  protected canSave = false;
 
-  private onChange: OnChange;
+  protected onChange: OnChange;
   private io: StorageFile;
 
   constructor(onChange: OnChange, io: StorageFile = { load: loadStorage, save: saveStorage }) {
@@ -86,7 +86,7 @@ export class SublingStorage {
     this.changed(area, changes);
   }
 
-  private changed(area: StorageArea, changes: StorageChanges): void {
+  protected changed(area: StorageArea, changes: StorageChanges): void {
     if (Object.keys(changes).length === 0) return;
     if (area !== "session") {
       if (this.timer) clearTimeout(this.timer);

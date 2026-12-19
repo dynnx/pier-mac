@@ -4,9 +4,9 @@ import { osClass } from "@/lib/platform";
 /**
  * Studio has no title bar: pages run up to the window's top edge. This strip along the top still
  * moves the window wherever nothing can be clicked, whatever layer the pointer is on. Tall enough
- * for the menu panel's first line.
+ * for the menu panel's first line, and for the bar when the menu sits at the top.
  */
-const STRIP = 52;
+const STRIP = 56;
 const CONTROL =
   'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="slider"], [role="separator"], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"]), [data-tauri-drag-region="false"]';
 /** Taller than any button. A poster or a banner that reaches into the strip does not block it. */

@@ -4857,6 +4857,21 @@ const uiFallback: Record<string, string> = {
     "Beta gets test builds first, plus every public release.",
   "Public gets finished releases only.": "Public gets finished releases only.",
   "Pier {version}": "Pier {version}",
+  "Carry on here": "Carry on here",
+  "Add a screen": "Add a screen",
+  "TV address, like 192.168.1.20": "TV address, like 192.168.1.20",
+  "The address is in the TV's network settings.": "The address is in the TV's network settings.",
+  "Added by address: {name}": "Added by address: {name}",
+  "Searching is turned off on this server. Add a screen by its address below.":
+    "Searching is turned off on this server. Add a screen by its address below.",
+  "No screens found. Pier Server runs in Docker, which often can't search your Wi-Fi. Add the TV by its address below.":
+    "No screens found. Pier Server runs in Docker, which often can't search your Wi-Fi. Add the TV by its address below.",
+  "No screens found. Turn the TV on and check it is on the same network as Pier Server, or add it by its address below.":
+    "No screens found. Turn the TV on and check it is on the same network as Pier Server, or add it by its address below.",
+  "The TV plays without subtitles: that subtitle could not be read.":
+    "The TV plays without subtitles: that subtitle could not be read.",
+  "This kind of TV can't show the subtitles inside a file. Add a subtitle from a site instead.":
+    "This kind of TV can't show the subtitles inside a file. Add a subtitle from a site instead.",
 };
 
 export default uiFallback;

@@ -3,6 +3,7 @@ import { AlertTriangle, RotateCw } from "./icons";
 import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { linkOnServer } from "@/lib/tv-link/port";
 import { WEB_PORT, webUiUrl } from "@/lib/remote/protocol";
 import { useWebRemoteKey } from "@/lib/remote/use-web-remote-key";
 import { ROW_ACTION, ROW_DESC } from "./kit";
@@ -61,6 +62,7 @@ export function RemotesPanel() {
     };
   }, [enabled, retry]);
 
+  if (linkOnServer()) return <IphoneSection />;
   if (!isTauri) {
     return (
       <Section title={t("Pier on other devices")}>

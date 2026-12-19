@@ -113,6 +113,8 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
       backgroundDim: 0,
       fontPair: draft.fontPair,
       customFontId: draft.customFontId,
+      menuPosition: liveThemeRef.current.menuPosition,
+      topBarStyle: liveThemeRef.current.topBarStyle,
     });
     const root = document.documentElement;
     root.dataset.themeLayout = draft.layout;

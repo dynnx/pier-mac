@@ -43,6 +43,7 @@ export function RailFlyout({
   label,
   focusFirst,
   onClose,
+  below = false,
   children,
 }: {
   anchor: HTMLElement;
@@ -50,6 +51,8 @@ export function RailFlyout({
   /** Opened from the keyboard: the first line takes the focus. */
   focusFirst: boolean;
   onClose: () => void;
+  /** Opens under a button of the bar at the top instead. */
+  below?: boolean;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -69,12 +72,22 @@ export function RailFlyout({
       Math.max(GAP, Math.min(value, room - size - GAP));
     const dock = rail.width > rail.height;
     const rtl = document.documentElement.dir === "rtl";
+    if (below) {
+      const middle = button.left + (button.width - width) / 2;
+      // A button that holds only a name starts the list where the name starts.
+      const start = rtl ? button.right - width : button.left;
+      setPlace({
+        left: within(anchor.dataset.list === "start" ? start : middle, width, window.innerWidth),
+        top: Math.max(button.bottom, button.top + 38) + GAP,
+      });
+      return;
+    }
     const beside = rtl ? rail.left - GAP - width : rail.right + GAP;
     setPlace({
       left: within(dock ? button.left : beside, width, window.innerWidth),
       top: within(dock ? rail.top - GAP - height : button.top - GAP, height, window.innerHeight),
     });
-  }, [anchor]);
+  }, [anchor, below]);
 
   useEffect(() => {
     if (place && focusFirst) panel.current?.querySelector("button")?.focus();
@@ -126,6 +139,7 @@ export function RailFlyout({
       role="menu"
       aria-label={label}
       data-rail-flyout
+      data-below={below || undefined}
       className={`studio-anim-pop fixed z-[290] flex max-h-[calc(100vh-16px)] min-w-[200px] max-w-[280px] flex-col overflow-y-auto p-2 ${surfaceClass}`}
       style={{
         left: place?.left ?? 0,

@@ -3,6 +3,7 @@
 // always present: the parts that change chrome are gated behind `[data-theme-layout="studio"]`,
 // and the `--studio-*` tokens on :root are safe for any theme to read.
 import "./studio.css";
+import "./studio-top.css";
 import "./studio-type.css";
 import { t } from "@/lib/i18n";
 import type { ThemePreset, ThemePresetId } from "@/lib/theme";

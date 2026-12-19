@@ -7,6 +7,7 @@ import { MacDots } from "@/chrome/hybrid-title-bar";
 import { RecordingPill } from "@/chrome/recording-pill";
 import { SleepTimerButton } from "@/chrome/sleep-timer-button";
 import { WindowControlButton as Control, WindowControlGlyph } from "@/chrome/window-control-button";
+import { useBigPicture } from "@/lib/big-picture";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { useT } from "@/lib/i18n";
 import { usePlaylists } from "@/lib/iptv/playlists-store";
@@ -16,6 +17,8 @@ import { useSettings } from "@/lib/settings";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { useView } from "@/lib/view";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
+import { useStudioTop } from "./rail-open";
+import { StudioTopNav, StudioTopTools } from "./studio-top-nav";
 import { useTopStripDrag } from "./top-strip-drag";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -26,7 +29,7 @@ const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in windo
  * under it; once they do, a soft canvas fill fades in so the arrows stay readable.
  */
 export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
-  const { canGoBack, goBack, canGoForward, goForward, view, setView, topKind } = useView();
+  const { canGoBack, goBack, canGoForward, goForward, view, setView, topKind, player } = useView();
   const { settings } = useSettings();
   const { setOpen: setSearchOpen } = useSearchActions();
   const liveHasSources = usePlaylists().length > 0;
@@ -39,6 +42,11 @@ export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
   const onLiveRoot = topKind === "live" && liveHasSources;
   // Live TV keeps the rail in the Studio look, so its root no longer hides it.
   const railHidden = connecting || inSettings || topKind === "picker";
+  const look = useStudioTop();
+  // The menu itself, when it sits at the top instead of in the rail.
+  const playing = !!player && !player.sportsDocked && !player.pipDocked;
+  const bigPicture = useBigPicture().active;
+  const top = connecting || topKind === "picker" || playing || bigPicture ? null : look;
   const customChrome = IS_TAURI && !settings.useNativeTitleBar;
   const hybridBar = customChrome && settings.hybridTitleBar && !fullscreen;
   const mac = osClass() === "macos";
@@ -123,7 +131,8 @@ export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
         </div>
       )}
       <header
-        data-studio-topbar
+        data-studio-topbar={top ?? ""}
+        data-tv-top-chrome={top ? "" : undefined}
         className={`pointer-events-none fixed inset-x-0 ${hybridBar ? "top-9" : "top-0"} ${
           connecting ? "z-[130]" : "z-[55]"
         } h-[var(--studio-bar-h)]`}
@@ -135,7 +144,11 @@ export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
           className="pointer-events-none absolute inset-0 bg-canvas/90 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-out"
         />
         <div {...drag} className="relative flex h-full items-center justify-between gap-3">
-          <div {...drag} className="pointer-events-auto flex h-full min-w-0 items-center">
+          <div
+            {...drag}
+            data-topbar-start
+            className="pointer-events-auto flex h-full min-w-0 items-center"
+          >
             {showArrows && (
               <div
                 className={`flex items-center gap-0.5 ${
@@ -172,8 +185,16 @@ export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
             )}
           </div>
           {/* Pages can dock a compact toolbar here once they scroll (e.g. the library filters). */}
-          <div data-studio-topbar-slot className="flex h-full min-w-0 flex-1 items-center" />
-          <div {...drag} className="pointer-events-auto flex h-full items-center gap-1.5 pe-3">
+          {top ? (
+            <StudioTopNav look={top} />
+          ) : (
+            <div data-studio-topbar-slot className="flex h-full min-w-0 flex-1 items-center" />
+          )}
+          <div
+            {...drag}
+            data-topbar-end
+            className="pointer-events-auto flex h-full items-center gap-1.5 pe-3"
+          >
             {!inSettings && !connecting && (
               <div className="hidden items-center gap-1.5 min-[900px]:flex">
                 <RecordingPill />
@@ -182,6 +203,7 @@ export function StudioTopbar({ connecting = false }: { connecting?: boolean }) {
                 <BookmarksButton />
               </div>
             )}
+            {top && <StudioTopTools />}
             {showWinControls && (
               <div className="ms-1 flex shrink-0 items-center gap-2">
                 <Control label={t("chrome.minimize")} onClick={minimize}>

@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import { CastHarbors } from "@/components/player/cast-harbors";
 import { CastMenu } from "@/components/player/cast-menu";
+import { CastServerScreens } from "@/components/player/cast-server-screens";
 import { CastSystemPickers } from "@/components/player/cast-system";
 import { castMenuNote, castNetworkScan, harborsNote, type CastEnv } from "@/lib/cast/system-cast";
 import { isAndroid, isMacDesktop, isWeb } from "@/lib/platform";
@@ -8,6 +9,7 @@ import { linkAvailable } from "@/lib/tv-link/port";
 import type { PlayerBridge, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { useT } from "@/lib/i18n";
+import { harborServer } from "@/lib/server/info";
 import type { PlayerSrc } from "@/lib/view";
 import { CastErrorModal } from "./cast-error-modal";
 import { CastSessionBar, SpeakerAudioBar } from "./cast-session-bar";
@@ -43,7 +45,8 @@ export function CastLayer({
     if (!chromeVisible && cast.audioRouting && cast.castMenuOpen) cast.closeCastMenu();
   }, [chromeVisible, cast.audioRouting, cast.castMenuOpen, cast.closeCastMenu]);
   const videoCast = cast.castDevice && !cast.audioRouting ? cast.castDevice : null;
-  const env: CastEnv = { web: isWeb(), android: isAndroid(), macos: isMacDesktop() };
+  const server = harborServer() !== null;
+  const env: CastEnv = { web: isWeb(), android: isAndroid(), macos: isMacDesktop(), server };
   const mediaElement = () => bridgeRef.current?.mediaElement?.() ?? null;
   const notes = cast.castMenuOpen
     ? [castMenuNote(env, mediaElement() !== null), harborsNote(env, linkAvailable())]
@@ -57,6 +60,11 @@ export function CastLayer({
         onPick={cast.onPickDevice}
         networkScan={castNetworkScan(env)}
         notes={notes}
+        screens={
+          server
+            ? (state) => <CastServerScreens {...state} />
+            : undefined
+        }
         system={<CastSystemPickers video={mediaElement} onPicked={cast.closeCastMenu} />}
         hasActiveSub={hasActiveSub}
         burnSubsOnTv={cast.burnSubsOnTv}
@@ -124,6 +132,15 @@ export function CastLayer({
               return cast.stopCast();
             }}
             onSeek={cast.seekCast}
+            onCarryOn={
+              server
+                ? () =>
+                    void cast
+                      .stopCast()
+                      .then(() => bridgeRef.current?.play())
+                      .catch(() => {})
+                : undefined
+            }
             transcoding={cast.castTranscoding}
             stats={cast.castStats}
             summary={cast.castSummary}

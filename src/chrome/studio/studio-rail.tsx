@@ -58,7 +58,7 @@ import { RailTitles } from "./rail-titles";
 
 const RECENT_LIMIT = 2;
 
-type NavEntry = ReturnType<typeof useSidebarNavigation>["entries"][number];
+export type NavEntry = ReturnType<typeof useSidebarNavigation>["entries"][number];
 const GROUP_BUTTONS: Record<RailGroupId, { label: string; icon: LucideIcon }> = {
   library: { label: "chrome.sectionLibrary", icon: LibraryBig },
   more: { label: "common.more", icon: Ellipsis },
@@ -583,7 +583,7 @@ function GlidingMark() {
 }
 
 /** The full menu in its sections, shown while the owner moves or hides pages. */
-function EveryPage({
+export function EveryPage({
   entries,
   page,
 }: {
@@ -696,7 +696,7 @@ function RailSeparator() {
 }
 
 /** A count at the end of a line of text. */
-function RowCount({ count }: { count: number }) {
+export function RowCount({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span className="shrink-0 text-[12px] tabular-nums text-ink-subtle">
@@ -723,7 +723,7 @@ function RailBadge({ count }: { count: number }) {
  */
 type PageLook = "icon" | "word" | "row" | "arrange";
 
-function RailNavItem({
+export function RailNavItem({
   id,
   view,
   label,

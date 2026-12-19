@@ -21,6 +21,12 @@ const menuPosition: Record<string, string> = {
   "Classic": "Clássico",
   "Floating": "Flutuante",
   "Classic menu": "Menu clássico",
+  "Top bar style": "Estilo da barra superior",
+  Icons: "Ícones",
+  Apple: "Apple",
+  Words: "Palavras",
+  "One word": "Uma palavra",
+  Slide: "Deslizante",
 };
 
 export default menuPosition;

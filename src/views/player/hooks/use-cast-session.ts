@@ -57,6 +57,7 @@ type LoadParams = {
   /** What the player knows of the source's picture; an unknown size is probed natively. */
   sourceWidth?: number;
   sourceHeight?: number;
+  live?: boolean;
 };
 
 /** Receiver trouble the session bar offers a fix for. */
@@ -298,6 +299,10 @@ export function useCastSession(
         setPendingCastDevice(null);
         setCastSummary(res.info?.summary ?? null);
         lastLoadRef.current = { device, params, stream: res.info?.stream ?? "direct" };
+        if (res.info?.note) {
+          setCastError(res.info.note);
+          setTimeout(() => setCastError(null), 8000);
+        }
       } else {
         setPendingCastDevice(null);
         try {

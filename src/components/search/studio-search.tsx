@@ -203,7 +203,7 @@ export function StudioSearchView({
     if (closing) return;
     const onDown = (e: PointerEvent) => {
       const target = e.target instanceof Element ? e.target : null;
-      if (!target?.closest("[data-studio-rail]")) return;
+      if (!target?.closest("[data-studio-rail], [data-studio-topnav]")) return;
       if (target.closest("[data-harbor-search]")) return;
       dismiss.current();
     };

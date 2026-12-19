@@ -623,8 +623,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   // A phone's remote asks for it (lib/remote/session.ts).
   useEffect(() => {
     const onAsk = () => setOpen(true);
+    const onLeave = () => setOpen(false);
     window.addEventListener("harbor:open-search", onAsk);
-    return () => window.removeEventListener("harbor:open-search", onAsk);
+    window.addEventListener("harbor:close-search", onLeave);
+    return () => {
+      window.removeEventListener("harbor:open-search", onAsk);
+      window.removeEventListener("harbor:close-search", onLeave);
+    };
   }, []);
 
   const setQuery = useCallback((q: string) => setQueryState(q), []);

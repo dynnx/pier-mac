@@ -13,7 +13,7 @@ const CLOSING_LIMIT = 60_000;
 
 /** These say which device this is, or only save a download, so each browser keeps its own. */
 const OWN =
-  /^harbor\.(together\.clientId|listen-together\.clientId|theme-client-id|tvlink\.(identity\.v1|id)$|nuvio\.sync_client_id|lan\.hosttrust|startup|plex-auth\.device|retro\.active-session)|^harbor\.(?!nuvio)[\w.-]*cache/i;
+  /^harbor\.(together\.clientId|listen-together\.clientId|theme-client-id|tvlink\.(identity\.v1|id|on)$|nuvio\.sync_client_id|lan\.hosttrust|startup|plex-auth\.device|retro\.active-session)|^harbor\.(?!nuvio)[\w.-]*cache/i;
 /** The app keeps these in memory and writes them whole, so an old copy can come back later. */
 const HELD = /^harbor\.(settings|secrets)/;
 const PROFILES = "harbor.profiles.v1";

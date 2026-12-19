@@ -4,6 +4,7 @@ import { discoverCastDevices, type CastDeviceInfo } from "@/lib/cast";
 import { updateCastPreferences, useCastPreferences } from "@/lib/cast/cast-preferences";
 import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
+import type { CastScreensState } from "./cast-server-screens";
 import { CastSettingsPanel, type CastSettingsPanelProps } from "./cast-settings-panel";
 import { noteOverlayDismiss } from "@/lib/player/overlay-dismiss";
 
@@ -25,6 +26,7 @@ export function CastMenu({
   system,
   networkScan = true,
   notes = [],
+  screens,
 }: {
   open: boolean;
   anchor: { right: number; bottom: number } | null;
@@ -48,6 +50,8 @@ export function CastMenu({
   networkScan?: boolean;
   /** What the menu cannot reach from here, and what to use instead (translation keys). */
   notes?: (string | null)[];
+  /** The server version: adds screens by address, and converts by itself, so it has no settings. */
+  screens?: (state: CastScreensState) => ReactNode;
 }) {
   const t = useT();
   const dir = isRtl(useUiLanguage()) ? "rtl" : "ltr";
@@ -59,7 +63,7 @@ export function CastMenu({
   // The settings and burn-in only shape what Harbor's own casting sends.
   const panel = networkScan ? settingsPanel : undefined;
   const hasActiveSub = networkScan && subShowing;
-  const expanded = Boolean(panel) && prefs.panelOpen;
+  const expanded = Boolean(panel) && !screens && prefs.panelOpen;
 
   // The menu opens on the device list and the settings unfold only when asked for, either here or
   // with the session bar's settings button. Done before paint so the panel never flashes.
@@ -147,8 +151,20 @@ export function CastMenu({
         expanded ? "w-[760px] max-w-[calc(100vw-32px)]" : "w-[340px] max-w-[calc(100vw-32px)]"
       }`}
       style={{
-        right: anchor ? Math.max(16, window.innerWidth - anchor.right) : 24,
+        // The list is 340 wide; on a phone held upright it must not run off the left edge.
+        right: anchor
+          ? Math.max(
+              16,
+              Math.min(
+                window.innerWidth - anchor.right,
+                screens ? window.innerWidth - 356 : Infinity,
+              ),
+            )
+          : 24,
         bottom: anchor ? window.innerHeight - anchor.bottom + 82 : 150,
+        // A phone on its side is short: keep the top of the list on the screen.
+        maxHeight:
+          screens && anchor ? `${Math.max(160, anchor.bottom - 94)}px` : undefined,
       }}
     >
       <div className="mb-2 flex items-center justify-between">
@@ -233,7 +249,7 @@ export function CastMenu({
               </option>
             ))}
             {panel.subtitleFileName && <option value="file">{panel.subtitleFileName}</option>}
-            <option value="add-file">{t("Add subtitle file…")}</option>
+            {!screens && <option value="add-file">{t("Add subtitle file…")}</option>}
           </select>
         </div>
       ) : (
@@ -305,7 +321,7 @@ export function CastMenu({
             </div>
           ))}
         </div>
-      ) : devices.length === 0 ? (
+      ) : devices.length === 0 && screens ? null : devices.length === 0 ? (
         <div className="flex flex-col gap-2 px-1 py-3">
           <p className="text-[12.5px] text-ink-muted">
             {t(
@@ -370,6 +386,11 @@ export function CastMenu({
           </button>
         </div>
       )}
+      {screens?.({
+        found: devices.length,
+        loading,
+        rescan: () => setScanCount((c) => c + 1),
+      })}
       {notes.map(
         (note) =>
           note && (
@@ -382,7 +403,7 @@ export function CastMenu({
             </p>
           ),
       )}
-      {panel && (
+      {panel && !screens && (
         <div className="mt-2 border-t border-edge-soft pt-2">
           <button
             type="button"

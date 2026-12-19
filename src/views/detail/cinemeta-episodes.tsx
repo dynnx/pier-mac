@@ -20,7 +20,7 @@ import {
   subscribeManualWatched,
 } from "@/lib/manual-watched";
 import { isNuvioProviderActive } from "@/lib/active-profile-id";
-import { Poster } from "@/components/poster";
+import { EpisodePoster } from "@/components/episode-poster";
 import { useSettings } from "@/lib/settings";
 import {
   episodeSpoilerMasks,
@@ -586,7 +586,9 @@ export function CinemetaEpisodeRow({
       >
         <div className="relative w-[200px] shrink-0 overflow-hidden rounded-lg">
           <div className={spoiler.thumb ? SPOILER_THUMB_CLASS : undefined}>
-            <Poster
+            <EpisodePoster
+              about={{ imdb: reviewsImdbId ?? meta.id, season, episode: epNumber, aired }}
+              backdrop={meta.background}
               src={ep.thumbnail}
               seed={ep.id ?? `${meta.id}-${ep.season}-${epNumber}`}
               ratio="landscape"

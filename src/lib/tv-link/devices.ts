@@ -75,6 +75,22 @@ function save(next: LinkDevice[]): void {
   emit();
 }
 
+/** Another page changed the list that is kept. */
+export function reloadLinkDevices(): void {
+  list = null;
+  emit();
+}
+
+/** Pier Server keeps who is paired. What was chosen here about each phone stays. */
+export function takeLinkDevices(theirs: unknown[]): void {
+  const held = linkDevices();
+  const next = theirs.flatMap(clean).map((device) => {
+    const same = held.find((d) => d.id === device.id && d.tokenHash === device.tokenHash);
+    return same ? { ...same, ...device } : device;
+  });
+  if (JSON.stringify(next) !== JSON.stringify(held)) save(next);
+}
+
 /** Pairs a phone (again) and returns its new token. Only a digest of it is kept. */
 export async function addLinkDevice(
   id: string,

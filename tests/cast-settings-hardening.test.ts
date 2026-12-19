@@ -264,6 +264,9 @@ test("a cast load tells the native side what the player knows of the picture", a
   const exports: { castLoad?: (opts: Record<string, unknown>) => Promise<{ ok: boolean }> } = {};
   new Function("require", "exports", "window", compiled)(
     (id: string) => {
+      // Only Pier Server casts another way, and this is the installed app.
+      if (id === "@/lib/server/info") return { harborServer: () => null };
+      if (id === "@/lib/server/cast") return {};
       assert.equal(id, "@tauri-apps/api/core");
       return { invoke };
     },

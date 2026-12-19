@@ -73,3 +73,11 @@ test("closing Chrome's picker is not an error", () => {
   assert.ok(remotePromptProblem(new DOMException("x", "InvalidStateError")));
   assert.ok(remotePromptProblem("odd"));
 });
+
+test("with Pier Server behind the page, the server's own casting is there in any browser", () => {
+  const server: CastEnv = { ...web, server: true };
+  assert.equal(castNetworkScan(server), true);
+  assert.equal(castMenuNote(server, true), null);
+  assert.equal(harborsNote(server, false), null);
+  assert.equal(castButtonState({ airplay: false, chromecast: false }, server).enabled, true);
+});

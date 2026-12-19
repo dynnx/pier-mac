@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { xtreamConnections } from "@/lib/iptv/xtream";
 import { getPlaybackBuffered, getPlaybackPosition } from "@/lib/player/playback-clock";
+import { harborServer } from "@/lib/server/info";
 import { embeddedSubIndex, getCuesAnySource, resolveReadableUrl } from "@/lib/subtitles/extract";
 import { fetchAndParse, type SubCue } from "@/lib/subtitles/parser";
 import { toSrt } from "@/lib/subtitles/serialize";
@@ -31,6 +32,7 @@ export type LinkInput = {
 const TICK_MS = 250;
 const STATUS_EVERY = 2;
 const LOOK_AHEAD_SEC = 480;
+const SERVER_ASK_MS = 5000;
 const SEEK_SETTLED_SEC = 1.5;
 /** A frame this close to now comes from the screen, without opening the stream again. */
 const ON_SCREEN_SEC = 0.6;
@@ -297,10 +299,18 @@ export class SublingPlayerLink implements PlayerPort {
     ).catch(() => []);
     if (this.sentTracks !== key) return;
     this.aheadUntil = { ...this.aheadUntil, busy: false };
+    if (harborServer()) this.askAgainSoon();
     for (const line of lines) {
       const at = { start: line.start + snap.subDelaySec, end: line.end + snap.subDelaySec };
       this.send({ t: "sub", media: this.input().mediaId, text: line.text, ...at });
     }
+  }
+
+  /** The server only knows the lines of the part it has made ready, which grows as it plays. */
+  private askAgainSoon(): void {
+    const { aheadUntil } = this;
+    aheadUntil.busy = true;
+    setTimeout(() => Object.assign(aheadUntil, { key: "", busy: false }), SERVER_ASK_MS);
   }
 
   /** Harbor's bars: the top one measured from the picture, the bottom one from the window. */

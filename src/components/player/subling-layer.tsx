@@ -12,6 +12,7 @@ import {
 } from "@/lib/subling/host";
 import { SublingPlayerLink, type LinkInput } from "@/lib/subling/player-link";
 import { setSublingLineShown, startSublingEngine } from "@/lib/subling/state";
+import { touchInFrame, touchOnPlayer } from "@/lib/subling/touch";
 import type { PlayerSrc } from "@/lib/view";
 
 const TOP_BAR_PX = 76;
@@ -51,6 +52,7 @@ export function SublingLayer(props: Props) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState(false);
   const openRef = useRef(false);
+  const panelRef = useRef(false);
   const controlsInset = usePlayerControlsInset();
 
   // A card that closes gives the keyboard back.
@@ -101,6 +103,7 @@ export function SublingLayer(props: Props) {
       setOpen(status.open);
       setPanel(status.panel);
       openRef.current = status.open;
+      panelRef.current = status.panel;
     };
     const link = new SublingPlayerLink(page, input, box, onStatus, () => chromeRef.current());
     linkRef.current = link;
@@ -122,9 +125,19 @@ export function SublingLayer(props: Props) {
     chromeRef.current();
   }, [showChrome, controlsInset]);
 
+  // A finger has no place until it touches, so its taps are handed over one by one.
+  const touchRef = useRef({
+    frame: () => frameRef.current,
+    hit: (x: number, y: number) => linkRef.current?.pointer(x, y, true) ?? false,
+    take: setOver,
+    stays: () => openRef.current || panelRef.current,
+  });
+  useEffect(() => touchOnPlayer(touchRef.current), []);
+
   // The pointer over Harbor: ask Subling whether something of its own is there.
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       const rect = frameRef.current?.getBoundingClientRect();
       if (!rect) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -169,10 +182,14 @@ export function SublingLayer(props: Props) {
   const onLoad = () => {
     const page = frameRef.current?.contentWindow as (SublingWindow & typeof globalThis) | null;
     if (!page) return;
+    touchInFrame(page, touchRef.current);
     page.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
       setOver(linkRef.current?.pointer(event.clientX, event.clientY, true) ?? false);
     });
-    page.document.documentElement.addEventListener("pointerleave", () => setOver(false));
+    page.document.documentElement.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "touch") setOver(false);
+    });
     page.addEventListener("pointerup", () => {
       setTimeout(() => {
         // The keyboard is Harbor's again, unless a card or a text field uses it.

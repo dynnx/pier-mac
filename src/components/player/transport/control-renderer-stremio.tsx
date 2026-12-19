@@ -29,7 +29,7 @@ import {
 import type { DownloadStatus } from "@/views/player/hooks/use-video-download";
 import { useT } from "@/lib/i18n";
 import { SubtitleMenu } from "../subtitle-menu";
-import { harborServer, serverHasAudioChoice } from "@/lib/server/info";
+import { serverHasAudioChoice } from "@/lib/server/info";
 import { AudioMenu } from "../audio-menu";
 import { DownloadButton } from "./download-button";
 import { Tooltip } from "./tooltip";
@@ -497,7 +497,6 @@ export function RenderedStremioControl({
       if (ctx.engine === "html5") return null;
       return <RtxVsrToggleStremioBtn meta={ctx.meta} />;
     case "cast":
-      if (harborServer()) return null;
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;
     case "subtitle-menu":
       if (ctx.isLiveChannel && ctx.snap.subtitleTracks.length === 0) return null;

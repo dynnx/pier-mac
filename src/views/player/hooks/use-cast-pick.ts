@@ -24,6 +24,8 @@ import { t } from "@/lib/i18n";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { readMpvEmbeddedAudioOrdinal } from "@/lib/player/mpv-properties";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
+import { useServerCastCues } from "@/lib/server/use-cast-cues";
+import { harborServer } from "@/lib/server/info";
 import type { Settings } from "@/lib/settings";
 import type { PlayerSrc } from "@/lib/view";
 import { resolveCompatibleCastUrl } from "../cast-resolve";
@@ -50,6 +52,9 @@ function buildCastSub(tracks: TrackInfo[], chosen?: TrackInfo): CastSubInfo | nu
   const selected = chosen ?? tracks.find((t) => t.selected);
   if (!selected) return null;
   if (selected.external) {
+    if (harborServer() && selected.url) {
+      return { kind: "external", url: selected.url, name: selected.label, off: false };
+    }
     if (!selected.externalFilename) return null;
     return {
       kind: "external",
@@ -191,6 +196,7 @@ export function useCastPick(params: {
     pickCastDevice,
     setCastErrorInfo,
   } = params;
+  useServerCastCues(bridgeRef, snapRef);
   const [castIncompatError, setCastIncompatError] = useState<string | null>(null);
   const [castTranscoding, setCastTranscoding] = useState(false);
   // Whether the TV plays a compatible alternative instead of the player's file.
@@ -328,7 +334,9 @@ export function useCastPick(params: {
         ? ((await readMpvEmbeddedAudioOrdinal()) ?? undefined)
         : media.audioTrackOrdinal;
       const burnSub = media.subtitle;
-      const forceTranscode = castNeedsConversion(resolved.kind, isLiveIptv, media, picture);
+      const forceTranscode =
+        harborServer() === null &&
+        castNeedsConversion(resolved.kind, isLiveIptv, media, picture);
       // Any conversion (burning in subtitles, audio work, or one Harbor starts itself) keeps to
       // the receiver's resolution and bit rate, and changes no codec it plays; live TV gets the
       // safe 1080p H.264 profile.
@@ -344,7 +352,8 @@ export function useCastPick(params: {
             ? "application/x-mpegURL"
             : guessContentType(resolved.url, src.streamRef?.title ?? src.title),
           startTimeSec: isLiveIptv ? 0 : getPlaybackPosition(),
-          headers: isLiveIptv ? { "user-agent": "VLC/3.0.20 LibVLC/3.0.20" } : undefined,
+          live: isLiveIptv || src.isLive === true,
+          headers: harborServer() ? src.headers : isLiveIptv ? { "user-agent": "VLC/3.0.20 LibVLC/3.0.20" } : undefined,
           transcode: forceTranscode,
           profile,
           subtitle: burnSub,

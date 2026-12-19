@@ -50,6 +50,7 @@ import { publishAutoSync } from "@/components/player/autosync/autosync-store";
 import { useVideoDownload } from "./use-video-download";
 import { useWebviewMemory } from "./use-webview-memory";
 import { useCaptionsPopoutOpen } from "@/lib/player/captions-popout-state";
+import { harborServer } from "@/lib/server/info";
 import { useSublingLineShown } from "@/lib/subling/state";
 import { sdhSafeForLanguage } from "@/lib/subtitles/sdh-filter";
 
@@ -450,6 +451,7 @@ export function usePlayerMedia(params: {
     resolvedImdbId,
     resolvedImdbVerified,
     liveScrobble,
+    castActiveRef: harborServer() ? castActiveRef : undefined,
   });
   useStremioSync({
     src,

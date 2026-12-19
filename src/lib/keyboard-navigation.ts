@@ -497,6 +497,12 @@ export function getNavCandidates(root: ParentNode = document): HTMLElement[] {
   );
 }
 
+/** The room on screen, on Studio's bar at the top. Reaching the bar lands there. */
+function currentTopItem(): HTMLElement | null {
+  const item = document.querySelector<HTMLElement>("[data-studio-topnav] [data-current]");
+  return item && isVisible(item) ? item : null;
+}
+
 export function getNavFocusTarget(root: ParentNode = document): HTMLElement | null {
   const navItems = getNavCandidates(root);
 
@@ -510,6 +516,9 @@ export function getNavFocusTarget(root: ParentNode = document): HTMLElement | nu
     null;
 
   if (activeNav) return activeNav;
+
+  const currentRoom = currentTopItem();
+  if (currentRoom) return currentRoom;
 
   const topChrome = Array.from(
     document.querySelectorAll<HTMLElement>(
@@ -1073,7 +1082,7 @@ export function moveFocus(dir: Dir, wrap: boolean = true): void {
     if (dir === "up") {
       const topItems = getFocusable(root).filter(isInTopChrome);
       if (topItems.length > 0) {
-        const target = findClosestByX(active, topItems) ?? topItems[0];
+        const target = currentTopItem() ?? findClosestByX(active, topItems) ?? topItems[0];
         if (target) {
           SFX.navigate(dir, getSoundType(target));
           focusElement(target, "none");
@@ -1086,6 +1095,7 @@ export function moveFocus(dir: Dir, wrap: boolean = true): void {
 
   if (zone === "chrome" && (dir === "left" || dir === "right")) {
     const sorted = [...all].sort((a, b) => getRect(a).cx - getRect(b).cx);
+    if (active.closest("[data-studio-topbar]")) wrap = false;
     if (sorted.length > 0) {
       const activeRect = getRect(active);
       let next: HTMLElement | null = null;
@@ -1126,7 +1136,10 @@ export function moveFocus(dir: Dir, wrap: boolean = true): void {
     }
     const topItems = getFocusable(root).filter(isInTopChrome);
     const target =
-      findBest(active, topItems, "up") ?? findClosestByX(active, topItems) ?? topItems[0];
+      currentTopItem() ??
+      findBest(active, topItems, "up") ??
+      findClosestByX(active, topItems) ??
+      topItems[0];
     if (target) {
       SFX.navigate(dir, getSoundType(target));
       focusElement(target, "none");

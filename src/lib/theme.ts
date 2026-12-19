@@ -14,6 +14,7 @@ import stremioPreview from "@/assets/theme-previews/stremio.png";
 import velvetPreview from "@/assets/theme-previews/velvet.png";
 import { getCustomThemes } from "./custom-themes";
 import { t } from "./i18n";
+import { harborServer } from "./server/info";
 import { MIDNIGHT_PRESET } from "@/themes/midnight/midnight-preset";
 import { STUDIO_PRESET } from "@/themes/studio/studio-preset";
 import { STUDIO_VARIANTS } from "@/themes/studio-variants/studio-variants";
@@ -2013,11 +2014,42 @@ export type ThemeSettings = {
   customColors: CustomColors | null;
   /** Settings → Appearance → Menu. Unset follows the theme's own menu (the left sidebar for the default theme). */
   menuPosition?: MenuPosition;
+  /** Settings → Appearance → Menu. How Studio's menu looks at the top. Unset is "icons". */
+  topBarStyle?: TopBarStyle;
   /** Settings → Appearance → Menu. On, a theme brings its own layout; unset, it recolours Studio. */
   ownLayouts?: boolean;
 };
 
 export type MenuPosition = "left" | "top";
+
+/** "full" is the older top menu, a layout of its own. The others are Studio's own bar. */
+export const TOP_BAR_STYLES = ["icons", "apple", "words", "one", "slide", "full"] as const;
+export type TopBarStyle = (typeof TOP_BAR_STYLES)[number];
+export type StudioTopStyle = Exclude<TopBarStyle, "full">;
+
+export function topBarStyleOf(theme: { topBarStyle?: unknown }): TopBarStyle {
+  return TOP_BAR_STYLES.find((style) => style === theme.topBarStyle) ?? "icons";
+}
+
+/**
+ * Where Studio's menu sits. Until the owner picks a side it is the top in the app, and the left on
+ * Pier Server and under Aero, which has a dock of its own. The default is never written down.
+ */
+export function studioMenuPosition(theme: ThemeSettings): MenuPosition {
+  if (theme.menuPosition) return theme.menuPosition;
+  const preset: string = theme.preset;
+  return harborServer() || preset === "studio-aero" ? "left" : "top";
+}
+
+/** The bar Studio draws at the top, or null when its menu is at the left or is another layout. */
+export function studioTopStyle(
+  theme: ThemeSettings,
+  layout: ThemeLayout = activeLayout(theme),
+): StudioTopStyle | null {
+  if (layout !== "studio" || studioMenuPosition(theme) !== "top") return null;
+  const style = topBarStyleOf(theme);
+  return style === "full" ? null : style;
+}
 
 // Theme layouts whose main menu already sits down the left side, or across the top.
 const LEFT_MENU_LAYOUTS: ReadonlySet<ThemeLayout> = new Set([
@@ -2099,7 +2131,12 @@ export function activePreset(theme: ThemeSettings): ThemePreset | null {
 export function activeLayout(theme: ThemeSettings): ThemeLayout {
   const preset = activePreset(theme);
   const fallback = preset || theme.ownLayouts ? "sidebar" : "studio";
-  return withMenuPosition(preset?.layout ?? fallback, theme.menuPosition);
+  const own = preset?.layout ?? fallback;
+  if (own === "studio") {
+    const full = studioMenuPosition(theme) === "top" && topBarStyleOf(theme) === "full";
+    return full ? "topdock" : "studio";
+  }
+  return withMenuPosition(own, theme.menuPosition);
 }
 
 export const DEFAULT_CUSTOM_COLORS: CustomColors = {
@@ -2219,6 +2256,13 @@ export function isLightColor(value: string | undefined): boolean {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.55;
 }
 
+/** Studio leaves room for its bar at the top (studio-top.css), from the first paint on. */
+function setStudioTop(style: string | null | undefined): void {
+  const root = document.documentElement;
+  if (style) root.dataset.studioTop = style;
+  else delete root.dataset.studioTop;
+}
+
 /** `colors` stand in for the theme's own for a while; its layout, fonts and the rest stay. */
 export function applyTheme(theme: ThemeSettings, colors?: Record<string, string>): void {
   const root = document.documentElement;
@@ -2245,6 +2289,7 @@ export function applyTheme(theme: ThemeSettings, colors?: Record<string, string>
   const cardStyle: ThemeCardStyle = preset?.cardStyle ?? "flat";
   const buttonStyle: ThemeButtonStyle = preset?.buttonStyle ?? "flat";
   root.dataset.themeLayout = layout;
+  setStudioTop(studioTopStyle(theme, layout));
   // Studio's variants share its layout; their extra rules key off the preset id.
   root.dataset.themePreset = theme.preset;
   root.dataset.themeCard = cardStyle;
@@ -2274,7 +2319,7 @@ export function activeBokeh(theme: ThemeSettings): boolean {
 
 export function applyCustomColorsPreview(c: CustomColors, fontPair: FontPairId): void {
   const root = document.documentElement;
-  const { themeLayout } = root.dataset;
+  const { themeLayout, studioTop } = root.dataset;
   applyTheme({
     preset: "custom",
     customColors: c,
@@ -2284,4 +2329,5 @@ export function applyCustomColorsPreview(c: CustomColors, fontPair: FontPairId):
   });
   // Only the colours are being tried out: the page underneath keeps the layout it is drawn in.
   if (themeLayout) root.dataset.themeLayout = themeLayout;
+  setStudioTop(studioTop);
 }

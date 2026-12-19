@@ -2,6 +2,7 @@ import {
   DEFAULT_THEME,
   FONT_PAIRS,
   isKnownPreset,
+  TOP_BAR_STYLES,
   type CustomColors,
   type ThemeSettings,
 } from "@/lib/theme";
@@ -166,6 +167,9 @@ export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSetti
     customFontId: typeof t.customFontId === "string" ? t.customFontId : null,
     ...(t.menuPosition === "left" || t.menuPosition === "top"
       ? { menuPosition: t.menuPosition }
+      : {}),
+    ...(t.topBarStyle && TOP_BAR_STYLES.includes(t.topBarStyle)
+      ? { topBarStyle: t.topBarStyle }
       : {}),
     ...(t.ownLayouts === true ? { ownLayouts: true } : {}),
   };

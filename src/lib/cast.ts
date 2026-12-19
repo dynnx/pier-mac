@@ -1,5 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { CastLoadArgs } from "@/lib/generated/cast-ipc";
+import {
+  serverCastDevices,
+  serverCastLoad,
+  serverCastPause,
+  serverCastPlay,
+  serverCastSeek,
+  serverCastStatus,
+  serverCastStop,
+  serverCastVolume,
+} from "@/lib/server/cast";
+import { harborServer } from "@/lib/server/info";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -100,6 +111,8 @@ export type CastLoadInfo = {
   /** "hls", "ts", "direct" or "audio". */
   stream: string;
   summary: CastPlanSummary | null;
+  /** Something the viewer should know about this cast (server version only). */
+  note?: string;
 };
 
 export type CastSubStyle = {
@@ -119,9 +132,17 @@ export type CastSubInfo = {
   src_index?: number;
   format?: "srt" | "ass" | "ssa" | "vtt";
   off: boolean;
+  /** What the TV calls it (server version only). */
+  name?: string;
 };
 
 export async function discoverCastDevices(): Promise<CastDeviceInfo[]> {
+  if (harborServer()) {
+    return serverCastDevices().catch((e) => {
+      console.warn("[cast] discover failed", e);
+      return [];
+    });
+  }
   if (!isTauri) return [];
   try {
     return await invoke<CastDeviceInfo[]>("cast_discover");
@@ -160,7 +181,16 @@ export async function castLoad(opts: {
    */
   sourceWidth?: number;
   sourceHeight?: number;
+  /** Live TV, which the server version hands on differently. */
+  live?: boolean;
 }): Promise<{ ok: boolean; error: string | null; info?: CastLoadInfo | null }> {
+  if (harborServer()) {
+    try {
+      return { ok: true, error: null, info: await serverCastLoad(opts) };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  }
   if (!isTauri) return { ok: false, error: "Casting requires the desktop build." };
   try {
     const args: CastLoadArgs = {
@@ -260,6 +290,7 @@ export type CastVolume = { supported: boolean; level: number; muted: boolean };
 
 /** Reads, and optionally changes, the receiver's own volume (0–100). */
 export async function castVolume(level?: number, muted?: boolean): Promise<CastVolume> {
+  if (harborServer()) return serverCastVolume(level, muted);
   if (!isTauri) return { supported: false, level: 0, muted: false };
   return await invoke<CastVolume>("cast_volume", {
     level: level == null ? null : Math.round(Math.min(100, Math.max(0, level))),
@@ -277,26 +308,31 @@ export async function castCapabilities(): Promise<CastCapabilities | null> {
 }
 
 export async function castPlay(): Promise<void> {
+  if (harborServer()) return serverCastPlay();
   if (!isTauri) return;
   await invoke("cast_play");
 }
 
 export async function castPause(): Promise<void> {
+  if (harborServer()) return serverCastPause();
   if (!isTauri) return;
   await invoke("cast_pause");
 }
 
 export async function castSeek(sec: number): Promise<void> {
+  if (harborServer()) return serverCastSeek(sec);
   if (!isTauri) return;
   await invoke("cast_seek", { sec });
 }
 
 export async function castStop(): Promise<void> {
+  if (harborServer()) return serverCastStop();
   if (!isTauri) return;
   await invoke("cast_stop");
 }
 
 export async function castStatus(): Promise<CastStatus | null> {
+  if (harborServer()) return serverCastStatus();
   if (!isTauri) return null;
   return (await invoke<CastStatus | null>("cast_status")) ?? null;
 }

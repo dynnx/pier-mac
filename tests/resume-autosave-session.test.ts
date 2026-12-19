@@ -460,3 +460,17 @@ test("Refract starts a new viewing on episode changes and a fresh player mount",
   assert.equal(reopened.refractWatches[0][0].episode, 1);
   reopened.unmount();
 });
+
+test("the place is kept while a TV plays and the player here is paused", () => {
+  const h = resumeAutosaveHarness();
+  const p = { ...playbackParams(), castActiveRef: { current: true } };
+  h.render(p);
+  h.render({ ...p, snap: { ...p.snap, status: "paused", positionSec: 600, durationSec: 3600 } });
+  h.clock(900);
+  h.tick();
+  assert.equal(h.writes.at(-1)?.[1], 900000);
+  p.castActiveRef.current = false;
+  h.clock(1000);
+  h.tick();
+  assert.equal(h.writes.at(-1)?.[1], 900000);
+});

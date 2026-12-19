@@ -21,6 +21,12 @@ const menuPosition: Record<string, string> = {
   "Classic": "Klasik",
   "Floating": "Mengambang",
   "Classic menu": "Menu klasik",
+  "Top bar style": "Gaya bilah atas",
+  Icons: "Ikon",
+  Apple: "Apple",
+  Words: "Kata",
+  "One word": "Satu kata",
+  Slide: "Geser",
 };
 
 export default menuPosition;

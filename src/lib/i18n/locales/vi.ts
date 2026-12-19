@@ -1,5 +1,6 @@
 import readerTools from "./vi/reader-tools";
 import seekSteps from "./vi/seek-steps";
+import browserRemote from "./vi/browser-remote";
 import episodeHeatmap from "./vi/episode-heatmap";
 import reviews from "./vi/reviews";
 import playOrders from "./vi/play-orders";
@@ -431,6 +432,7 @@ const vi: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...seekSteps,
+  ...browserRemote,
   "Refract sync": "Đồng bộ Refract",
   "Sync watched history and Pier watchlist changes with Refract.":
     "Đồng bộ lịch sử xem và các thay đổi trong danh sách muốn xem của Pier với Refract.",

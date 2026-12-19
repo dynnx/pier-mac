@@ -1,6 +1,7 @@
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { isMacDesktop } from "@/lib/platform";
+import { harborServer } from "@/lib/server/info";
 import { Section, ToggleRow } from "../shared";
 import { LanguagesPicker } from "../streaming-panel";
 import { DualSubtitleSection } from "./dual-subtitle-section";
@@ -42,7 +43,7 @@ export function SubtitlesLanguageTab() {
           value={settings.sublingKeysFirst}
           onChange={(sublingKeysFirst) => update({ sublingKeysFirst })}
         />
-        {isMacDesktop() && (
+        {isMacDesktop() && !harborServer() && (
           <ToggleRow
             label={t("Offer subtitles made from the sound")}
             sub={t(

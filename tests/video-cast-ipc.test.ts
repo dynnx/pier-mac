@@ -12,6 +12,9 @@ function fixture(fail = false) {
   const module = { exports: {} };
   new Function("require", "module", "exports", "window", outputText)(
     (name: string) => {
+      // Only Pier Server casts another way, and this is the installed app.
+      if (name === "@/lib/server/info") return { harborServer: () => null };
+      if (name === "@/lib/server/cast") return {};
       assert.equal(name, "@tauri-apps/api/core");
       return {
         invoke: async (command: string, args: any) => {

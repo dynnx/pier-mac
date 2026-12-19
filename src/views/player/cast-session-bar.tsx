@@ -231,6 +231,7 @@ export function CastSessionBar({
   applying,
   onRestart,
   onOpenSettings,
+  onCarryOn,
 }: {
   device: CastDeviceInfo;
   playing: boolean;
@@ -246,6 +247,8 @@ export function CastSessionBar({
   applying?: boolean;
   onRestart?: () => void;
   onOpenSettings?: () => void;
+  /** Stops the TV and plays on in this player from the same spot. */
+  onCarryOn?: () => void;
 }) {
   const t = useT();
   const converting = summary
@@ -264,8 +267,8 @@ export function CastSessionBar({
         ? t("Direct")
         : null;
   return (
-    <div className="pointer-events-auto absolute left-1/2 top-6 z-30 flex -translate-x-1/2 flex-col items-center gap-2">
-      <div className="flex animate-[cast-bar-in_360ms_var(--ease-out)_both] items-center gap-3 rounded-full border border-edge bg-elevated/95 px-4 py-2.5 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md">
+    <div className="pointer-events-none absolute inset-x-2 top-6 z-30 flex flex-col items-center gap-2 max-sm:top-14 [&>*]:pointer-events-auto">
+      <div className="flex animate-[cast-bar-in_360ms_var(--ease-out)_both] items-center gap-3 rounded-full border border-edge bg-elevated/95 px-4 py-2.5 max-sm:flex-wrap max-sm:justify-center max-sm:gap-y-2 max-sm:rounded-2xl shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md">
         <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-accent/20 text-accent">
           {playing && !trouble ? (
             <span
@@ -316,7 +319,7 @@ export function CastSessionBar({
               : ""}
           </span>
         )}
-        <div className="ms-2 flex items-center gap-1.5">
+        <div className="ms-2 flex items-center gap-1.5 max-sm:ms-0 max-sm:flex-wrap max-sm:justify-center">
           <button
             onClick={() => void onTogglePlay()}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas/60 text-ink transition-[background-color,transform] duration-150 hover:bg-canvas/85 active:scale-90"
@@ -370,6 +373,15 @@ export function CastSessionBar({
               className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas/60 text-ink transition-colors hover:bg-canvas/85"
             >
               <Settings2 size={14} />
+            </button>
+          )}
+          {onCarryOn && (
+            <button
+              type="button"
+              onClick={onCarryOn}
+              className="whitespace-nowrap rounded-full bg-canvas/60 px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-canvas/85"
+            >
+              {t("Carry on here")}
             </button>
           )}
           <button

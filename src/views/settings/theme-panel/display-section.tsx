@@ -36,7 +36,14 @@ import { useInstallFeatures } from "@/lib/features/install";
 import { quickLibraryAvailable } from "@/lib/features/quick-library";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
-import { activeLayout, menuPositionOf, type MenuPosition } from "@/lib/theme";
+import {
+  activeLayout,
+  menuPositionOf,
+  studioTopStyle,
+  topBarStyleOf,
+  type MenuPosition,
+  type TopBarStyle,
+} from "@/lib/theme";
 import { ROW_ACTION, SettingGroup, SettingRow, Nested } from "../kit";
 import { previewScreensaver } from "@/lib/screensaver/media";
 import { PosterCardSection } from "./display/poster-card-section";
@@ -434,14 +441,28 @@ export { Nested } from "../kit";
 
 // Left or Top menu, and the collapsed (icons only) menu. Unset follows the theme's own menu,
 // which is the left sidebar for the default theme.
+const TOP_BAR_OPTIONS: [TopBarStyle, string][] = [
+  ["icons", "Icons"],
+  ["apple", "Apple"],
+  ["words", "Words"],
+  ["one", "One word"],
+  ["slide", "Slide"],
+  ["full", "Full"],
+];
+
 function MenuSection() {
   const t = useT();
   const { settings, update } = useSettings();
   const layout = activeLayout(settings.theme);
-  const position = menuPositionOf(layout);
+  // Studio's own top bar is part of its layout, so the layout alone does not tell.
+  const ownBar = studioTopStyle(settings.theme, layout);
+  const position = ownBar ? "top" : menuPositionOf(layout);
+  // The style only has effect where Studio is what the menu sits on.
+  const hasBarStyles =
+    position === "top" && activeLayout({ ...settings.theme, menuPosition: "left" }) === "studio";
   // Studio hides its panel completely, so it remembers its own choice.
-  const studio = layout === "studio";
-  const canCollapse = !studio || studioRailCanOpen(settings.theme.preset);
+  const studio = layout === "studio" && !ownBar;
+  const canCollapse = !ownBar && (!studio || studioRailCanOpen(settings.theme.preset));
   return (
     <Section
       title={t("Menu")}
@@ -469,6 +490,19 @@ function MenuSection() {
             onChange={(menuPosition) => update({ theme: { ...settings.theme, menuPosition } })}
           />
         </SettingRow>
+        {hasBarStyles && (
+          <SettingRow
+            wide
+            icon={<PanelTop size={18} strokeWidth={2} />}
+            label={t("Top bar style")}
+          >
+            <Segmented<TopBarStyle>
+              value={topBarStyleOf(settings.theme)}
+              options={TOP_BAR_OPTIONS.map(([value, label]) => ({ value, label: t(label) }))}
+              onChange={(topBarStyle) => update({ theme: { ...settings.theme, topBarStyle } })}
+            />
+          </SettingRow>
+        )}
         {studio && canCollapse && (
           <SettingRow
             wide

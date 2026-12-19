@@ -1,6 +1,7 @@
 // The app's calls to other sites go through the server over one connection: the browser's own
 // rules about other sites don't apply there, and neither does its limit of six calls at once.
 import { type AddonFetch, callServer, toSignIn } from "./info";
+import type { PageRemote } from "./phone-remote";
 import type { Change } from "./storage";
 
 type Job = {
@@ -26,6 +27,16 @@ export class ServerSocket {
   private ticket: string;
   onHello: (rev: number) => void = () => {};
   onChange: (change: Change) => void = () => {};
+  /** The iPhone remote; see phone-remote.ts. */
+  remote: PageRemote = {
+    send: (message) => {
+      if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(message));
+    },
+    hear: () => {},
+  };
+
+  /** Subling's words changed in another page (subling-storage.ts asks what). */
+  onSubling: () => void = () => {};
 
   constructor(page: string, ticket: string) {
     this.page = page;
@@ -95,8 +106,13 @@ export class ServerSocket {
       return;
     }
     const message = JSON.parse(data);
-    if (message.t === "hello") return this.onHello(message.rev);
+    if (message.t === "hello") {
+      this.remote.hear({ t: "remote-hello" });
+      return this.onHello(message.rev);
+    }
+    if (message.t.startsWith("remote")) return this.remote.hear(message);
     if (message.t === "change") return this.onChange(message);
+    if (message.t === "subling") return this.onSubling();
     const job = this.jobs.get(message.id);
     if (!job) return;
     if (message.t === "head") job.head?.(message);

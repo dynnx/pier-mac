@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ArrowLeft, ChevronUp } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { harborServer } from "@/lib/server/info";
 import { usePlaybackPositionGated } from "@/lib/player/playback-clock";
 import {
   controlsInSlot,
@@ -55,6 +56,9 @@ const PLACED = new Set<PlayerControlId>([
 ]);
 /** Tray controls that stay out even when the tray is closed. */
 const PINNED = new Set<PlayerControlId>(["subling"]);
+/** In the browser version Cast stays out too. */
+const isPinned = (id: PlayerControlId) =>
+  PINNED.has(id) || (id === "cast" && harborServer() !== null);
 const ALL_SLOTS = [
   "top-left",
   "seek-leading",
@@ -183,8 +187,8 @@ export function TransportStudio({
   const topRight = controlsInSlot(chromeConfig, "top-right").filter(
     (i) => i.id !== "back" && i.id !== "title-info",
   );
-  const shownTray = tray ? trayIds : trayIds.filter((id) => PINNED.has(id));
-  const hasHidden = trayIds.some((id) => !PINNED.has(id));
+  const shownTray = tray ? trayIds : trayIds.filter(isPinned);
+  const hasHidden = trayIds.some((id) => !isPinned(id));
 
   const small =
     showName && isSeries && showName !== ctx.title ? showName : undefined;

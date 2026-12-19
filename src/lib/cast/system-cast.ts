@@ -13,6 +13,8 @@ export type CastEnv = {
   /** Harbor on Google TV: Tauri, but cast.rs, dlna.rs and roku.rs are desktop-only. */
   android: boolean;
   macos: boolean;
+  /** Pier Server is behind this page: it finds the TVs and talks to them itself. */
+  server?: boolean;
 };
 
 type RemotePlayback = {
@@ -45,11 +47,12 @@ export function systemPickers(video: PickerVideo | null | undefined): {
 
 /** Harbor's own device scan (Chromecast, DLNA, Roku, AirPlay 1) runs in the desktop backend only. */
 export function castNetworkScan(env: CastEnv): boolean {
-  return !env.web && !env.android;
+  return env.server === true || (!env.web && !env.android);
 }
 
 /** Said in the cast menu where the device scan cannot run, or where it misses devices. */
 export function castMenuNote(env: CastEnv, hasVideoElement: boolean): string | null {
+  if (env.server) return null;
   if (env.web) {
     return "A browser can't scan for Roku or DLNA TVs. Use AirPlay in Safari or Google Cast in Chrome, or the Pier app on a computer for every kind of TV.";
   }
@@ -64,7 +67,7 @@ export function castMenuNote(env: CastEnv, hasVideoElement: boolean): string | n
 
 /** Whether another Harbor can be found from here, and if not, what to say instead. */
 export function harborsNote(env: CastEnv, linkAvailable: boolean): string | null {
-  if (linkAvailable) return null;
+  if (linkAvailable || env.server) return null;
   if (env.web) {
     return "A browser can't look for other Pier apps on your Wi-Fi. To play on an Apple TV or Google TV Pier, send it from the Pier app on your iPhone or computer.";
   }
@@ -88,7 +91,7 @@ export function castButtonState(
   caps: Pick<PlayerCapabilities, "airplay" | "chromecast" | "external">,
   env: CastEnv,
 ): { enabled: boolean; reason: string } {
-  if (caps.airplay || caps.chromecast) return { enabled: true, reason: "Cast to a device" };
+  if (env.server || caps.airplay || caps.chromecast) return { enabled: true, reason: "Cast to a device" };
   if (env.android) {
     return {
       enabled: false,

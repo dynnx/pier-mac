@@ -3,6 +3,7 @@ import { NavGlyph } from "@/components/icons/nav-glyph";
 import { useEffect, useState, type ReactNode } from "react";
 import type { PlayerControlId } from "@/lib/player-chrome";
 import { t as translate } from "@/lib/i18n";
+import { harborServer } from "@/lib/server/info";
 import type { ControlContext } from "./control-renderer";
 import type { StremioRenderCtx } from "./control-renderer-stremio";
 import { BigButton } from "./big-button";
@@ -211,7 +212,7 @@ export function renderCustomIconControl(
       );
     }
     case "cast": {
-      if (ctx.tight) return null;
+      if (ctx.tight && !harborServer()) return null;
       return (
         <BigButton
           onClick={ctx.onCast}

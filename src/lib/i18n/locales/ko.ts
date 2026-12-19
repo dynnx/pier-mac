@@ -1,5 +1,6 @@
 import readerTools from "./ko/reader-tools";
 import seekSteps from "./ko/seek-steps";
+import browserRemote from "./ko/browser-remote";
 import episodeHeatmap from "./ko/episode-heatmap";
 import reviews from "./ko/reviews";
 import playOrders from "./ko/play-orders";
@@ -390,6 +391,7 @@ const ko: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...seekSteps,
+  ...browserRemote,
   "Refract sync": "Refract 동기화",
   "Sync watched history and Pier watchlist changes with Refract.":
     "시청 기록과 Pier 시청 목록의 변경 사항을 Refract와 동기화합니다.",

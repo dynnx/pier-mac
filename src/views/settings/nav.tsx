@@ -11632,6 +11632,21 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Top bar style",
+    section: "theme",
+    tab: "interface",
+    anchorTitle: "Menu",
+    keywords: [
+      "top bar style",
+      "menu icons",
+      "apple tabs",
+      "one word menu",
+      "sliding menu",
+      "full top menu",
+      "top menu look",
+    ],
+  },
+  {
     label: "Menu style",
     section: "theme",
     tab: "interface",
@@ -11734,6 +11749,7 @@ export function useNavSearch(trimmed: string) {
       (o) =>
         !offOnServer(o.section) &&
         !offOnServer(`${o.section}.${o.tab}`) &&
+        !offOnServer(`${o.section}#${o.anchorTitle}`) &&
         (o.feature !== "games" || gamesEnabled) &&
         (o.feature !== "library" || libraryEnabled) &&
         (o.feature !== "music" || features.music) &&

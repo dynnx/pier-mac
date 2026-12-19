@@ -68,7 +68,7 @@ import { notifyTrackerStatusChanged } from "@/lib/tracker-status-events";
 import { useOverlayPinned } from "@/lib/overlay-pin";
 import { isMobileWeb, isRemoteRoute } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
-import { activeLayout } from "@/lib/theme";
+import { activeLayout, studioTopStyle } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
 import { DevErrorTrigger } from "@/components/dev-error-trigger";
 import { ErrorView } from "@/components/error-view";
@@ -134,7 +134,8 @@ import { GameSourceAlertsRunner } from "@/lib/games/source-alerts-runner";
 import { MangaTrackingRunner } from "@/lib/manga-tracking";
 import { OPEN_SUBLING_EVENT } from "@/lib/subling/pages";
 import { SublingEngine } from "@/components/subling/subling-engine";
-import { linkOnDesktop } from "@/lib/tv-link/port";
+import { linkOnDesktop, linkOnServer } from "@/lib/tv-link/port";
+import { ClickToStart } from "@/components/click-to-start";
 import { PhoneLink } from "@/views/big-picture/phone/bp-phone-link";
 import { SyncHost } from "@/views/big-picture/phone/sync-host";
 import { RemoteHostMount } from "@/lib/remote/host-mount";
@@ -646,7 +647,8 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                         <NuvioSyncLoopRunner />
                                                         <RemoteHostMount />
                                                         <SyncHost />
-                                                        {linkOnDesktop() && <PhoneLink />}
+                                                        {(linkOnDesktop() || linkOnServer()) && <PhoneLink />}
+                                                        {linkOnServer() && <ClickToStart />}
                                                         <SublingEngine />
                                                         <RemoteOpenBridge />
                                                       </AfterFirstPaint>
@@ -1115,6 +1117,12 @@ function Shell({ onReady }: { onReady?: () => void }) {
     [preview, settings.theme],
   );
   const layout = kid ? "sidebar" : baseLayout;
+  // Studio's menu at the top is part of its title bar (studio-topbar.tsx).
+  const studioTop = layout === "studio" ? studioTopStyle(settings.theme, layout) : null;
+  useLayoutEffect(() => {
+    // Kids keep the sidebar, so their pages leave no room for the bar (studio-top.css).
+    document.documentElement.toggleAttribute("data-kid-menu", !!kid);
+  }, [kid]);
   const themeHasTopbar =
     layout === "sidebar" ||
     layout === "dracula" ||
@@ -1907,9 +1915,12 @@ function Shell({ onReady }: { onReady?: () => void }) {
       >
         <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
           {sidebarShown && <Sidebar />}
-          {!playerActive && !pickerTop && !immersive && !bigPicture && layout === "studio" && (
-            <StudioRail />
-          )}
+          {!playerActive &&
+            !pickerTop &&
+            !immersive &&
+            !bigPicture &&
+            layout === "studio" &&
+            !studioTop && <StudioRail />}
           {layout === "studio" && (
             <AssistantHost hidden={settingsTop || playerActive || standaloneLive || pickerTop} />
           )}

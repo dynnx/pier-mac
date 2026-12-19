@@ -1,6 +1,9 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { isMobileDevice } from "@/lib/platform";
+import { askServerHarbor, serverHarbors } from "@/lib/server/cast";
+import { harborServer } from "@/lib/server/info";
+import { startOnServer, type ServerLinkOptions } from "@/lib/server/phone-remote";
 import type { LinkAnswer, LinkRequest } from "./types";
 
 type Port = {
@@ -50,6 +53,11 @@ export function linkAvailable(): boolean {
   return port() !== null || linkOnDesktop();
 }
 
+/** A page of Pier Server, which takes an iPhone's calls for it. It can't reach out itself. */
+export function linkOnServer(): boolean {
+  return harborServer()?.remote !== undefined;
+}
+
 /** Something only the Android side can do: press a key or change the volume. */
 export function tellDevice(
   message: { c: "key"; key: string } | { c: "volume"; step: number },
@@ -89,8 +97,7 @@ type LinkOptions = {
   id: string;
   port: number;
   onPort: (port: number) => void;
-  route: (request: LinkRequest) => Promise<LinkAnswer>;
-};
+} & ServerLinkOptions;
 
 /** Every start and stop waits for the one before it, so a quick off and on ends up on. */
 let queue: Promise<unknown> = Promise.resolve();
@@ -138,6 +145,16 @@ function startOnDesktop(options: LinkOptions): () => void {
 
 export function startLink(options: LinkOptions): () => void {
   if (linkOnDesktop()) return startOnDesktop(options);
+  if (linkOnServer()) {
+    const stop = startOnServer(options, (place) => {
+      name = place.name;
+      setStatus("on");
+    });
+    return () => {
+      stop();
+      setStatus("off");
+    };
+  }
   const native = port();
   if (!native) return () => {};
   const say = (message: Record<string, unknown>) => native.postMessage(JSON.stringify(message));
@@ -204,6 +221,7 @@ function askNative<T extends Reply["t"]>(
 
 /** The Harbors that can be found on the Wi-Fi now, and what they call this one. */
 export async function findHarbors(): Promise<{ name: string; harbors: unknown }> {
+  if (harborServer()) return serverHarbors();
   if (linkOnDesktop()) return invoke("harbor_link_find", { ms: FIND_MS });
   return askNative("found", { c: "find", ms: FIND_MS }, FIND_MS + 4000);
 }
@@ -214,9 +232,11 @@ export async function findHarbors(): Promise<{ name: string; harbors: unknown }>
  */
 export async function askHarbor(to: HarborAddress, ask: HarborAsk): Promise<LinkAnswer> {
   const message = { host: to.host, port: to.port, ...ask, ms: ASK_MS };
-  const given = linkOnDesktop()
-    ? await invoke<{ status: number; body: string }>("harbor_link_ask", message)
-    : await askNative("answered", { c: "ask", ...message }, ASK_MS + 4000);
+  const given = harborServer()
+    ? await askServerHarbor({ host: to.host, port: to.port, ...ask })
+    : linkOnDesktop()
+      ? await invoke<{ status: number; body: string }>("harbor_link_ask", message)
+      : await askNative("answered", { c: "ask", ...message }, ASK_MS + 4000);
   if (given.status === 0) throw new Error("No answer.");
   let body: unknown = null;
   try {

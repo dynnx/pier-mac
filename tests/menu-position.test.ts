@@ -11,9 +11,9 @@ import {
 } from "../src/lib/theme.ts";
 import { parseStoredSettings, sanitizeTheme } from "../src/lib/settings/load.ts";
 
-test("the default theme keeps a left menu (the Studio rail)", () => {
+test("the default theme is Studio, and its rail still counts as a left menu", () => {
   assert.equal(activeLayout(DEFAULT_THEME), "studio");
-  assert.equal(menuPositionOf(activeLayout(DEFAULT_THEME)), "left");
+  assert.equal(menuPositionOf("studio"), "left");
 });
 
 test("Top swaps a left menu for the top dock, Left swaps a top menu for the sidebar", () => {
@@ -25,7 +25,11 @@ test("Top swaps a left menu for the top dock, Left swaps a top menu for the side
   assert.equal(withMenuPosition("midnight", "left"), "sidebar");
   assert.equal(withMenuPosition("nord", "left"), "nord");
   assert.equal(withMenuPosition("topdock", undefined), "topdock");
-  assert.equal(activeLayout({ ...DEFAULT_THEME, menuPosition: "top" }), "topdock");
+  assert.equal(activeLayout({ ...DEFAULT_THEME, menuPosition: "top" }), "studio");
+  assert.equal(
+    activeLayout({ ...DEFAULT_THEME, menuPosition: "top", topBarStyle: "full" }),
+    "topdock",
+  );
 });
 
 test("the saved menu choice survives loading, and junk is dropped", () => {

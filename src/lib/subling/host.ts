@@ -1,4 +1,6 @@
 import { alertDialog, confirmDialog } from "@/lib/dialog";
+import { harborServer } from "@/lib/server/info";
+import { ServerSublingStorage } from "@/lib/server/subling-storage";
 import { openUrl } from "@/lib/window";
 import { abortFetch, detectLanguage, macEars, sublingFetch, type FetchRequest } from "./native";
 import { openSublingPage } from "./pages";
@@ -72,9 +74,11 @@ let port: PlayerPort | null = null;
 let engineReady: () => void;
 let engine = new Promise<void>((resolve) => (engineReady = resolve));
 
-const storage = new SublingStorage((area, changes) => {
+const tellFrames = (area: StorageArea, changes: StorageChanges) => {
   for (const [frame] of live()) frame.__slShim?.changed(area, changes);
-});
+};
+const onServer = harborServer() ? new ServerSublingStorage(tellFrames) : null;
+const storage = onServer ?? new SublingStorage(tellFrames);
 
 function* live(kind?: FrameKind): Generator<[SublingWindow, FrameKind]> {
   for (const entry of frames) {
@@ -251,12 +255,24 @@ export function installSublingHost(): void {
   if (installed) return;
   installed = true;
   Object.defineProperty(window, "__sublingHost", { value: bridge });
-  window.addEventListener("pagehide", () => void storage.flush());
+  if (onServer) followServer(onServer);
+  else window.addEventListener("pagehide", () => void storage.flush());
   new MutationObserver(() => {
     for (const [page] of live("page")) page.__slTheme?.();
   }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["style", "data-theme-mode", "class"],
+  });
+}
+
+/** The server version: words changed elsewhere come in, and each profile has its own. */
+function followServer(saved: ServerSublingStorage): void {
+  window.addEventListener("pagehide", () => saved.leave());
+  window.addEventListener("harbor:server-subling", () => void saved.news());
+  window.addEventListener("harbor:active-profile-changed", async () => {
+    if (!(await saved.profileChanged().catch(() => false))) return;
+    engineClosed();
+    for (const [frame] of live()) frame.location.reload();
   });
 }
 

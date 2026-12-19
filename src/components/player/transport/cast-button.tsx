@@ -3,6 +3,7 @@ import type { PlayerCapabilities } from "@/lib/player/bridge";
 import { castButtonState } from "@/lib/cast/system-cast";
 import { isAndroid, isMacDesktop, isWeb } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
+import { harborServer } from "@/lib/server/info";
 import { BigButton } from "./big-button";
 import { withHotkey } from "./hotkey-label";
 
@@ -18,6 +19,7 @@ export function CastButton({
     web: isWeb(),
     android: isAndroid(),
     macos: isMacDesktop(),
+    server: harborServer() !== null,
   });
   return (
     <BigButton

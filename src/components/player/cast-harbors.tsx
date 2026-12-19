@@ -2,6 +2,7 @@ import { ChevronLeft, Laptop, Loader2, RefreshCw, Smartphone, Tv } from "lucide-
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { harborPlay, harborSender, type HarborKind } from "@/lib/tv-link/harbors";
+import { harborServer } from "@/lib/server/info";
 import { linkAvailable } from "@/lib/tv-link/port";
 import {
   HARBOR_KINDS,
@@ -18,7 +19,8 @@ const ICONS: Record<HarborKind, typeof Tv> = {
 
 /** "Play on another Harbor", above the cast devices. */
 export function CastHarbors(props: SendToHarborOptions) {
-  const usable = linkAvailable() && harborPlay(props.src, 0) !== null;
+  const usable =
+    (linkAvailable() || harborServer() !== null) && harborPlay(props.src, 0) !== null;
   return usable ? <HarborList {...props} /> : null;
 }
 

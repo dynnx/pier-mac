@@ -8,15 +8,18 @@ import {
   subscribeLinkDevices,
   updateLinkDevice,
 } from "@/lib/tv-link/devices";
-import { linkName, linkStatus, subscribeLinkStatus } from "@/lib/tv-link/port";
+import { linkName, linkOnServer, linkStatus, subscribeLinkStatus } from "@/lib/tv-link/port";
+import { forgetOnServer } from "@/lib/server/phone-remote";
 import { setThemeFollows, subscribeThemeFollows, themeFollows } from "@/lib/tv-link/theme-host";
 import { ROW_DESC } from "../kit";
 import { Section, ToggleRow } from "../shared";
 import { SButton } from "../ui";
+import { ServerAddress } from "./server-iphone";
 
 /** Harbor's iPhone app as this computer's remote, and the iPhones that may use it. */
 export function IphoneSection() {
   const t = useT();
+  const browser = linkOnServer();
   const devices = useSyncExternalStore(subscribeLinkDevices, linkDevices, linkDevices);
   const enabled = useSyncExternalStore(subscribeLinkDevices, linkEnabled, linkEnabled);
   const follows = useSyncExternalStore(subscribeThemeFollows, themeFollows, themeFollows);
@@ -25,17 +28,22 @@ export function IphoneSection() {
   return (
     <Section
       title={t("Pier on iPhone")}
-      subtitle={t(
+      subtitle={browser ? t("Control this page from the Pier iPhone app: play, pause, send titles, and keep manga in step.") : t(
         "Control this computer from the Pier iPhone app: play, pause, send titles, and keep manga in step. Other Pier apps at home can play things here too.",
       )}
     >
       <ToggleRow
-        label={t("Let iPhones and other Pier apps find this computer")}
+        label={
+          browser
+            ? t("Use an iPhone as the remote")
+            : t("Let iPhones and other Pier apps find this computer")
+        }
         sub={t("Only on your own Wi-Fi, and only after typing the code this computer shows once.")}
         value={enabled}
         onChange={setLinkEnabled}
       />
-      {enabled && status !== "off" && (
+      {browser && enabled && <ServerAddress />}
+      {!browser && enabled && status !== "off" && (
         <p role="status" className={`max-w-[70ch] ${ROW_DESC}`}>
           {status === "failed"
             ? t(
@@ -57,7 +65,10 @@ export function IphoneSection() {
                   {t("Paired {date}", { date: new Date(device.pairedAt).toLocaleDateString() })}
                 </p>
               </div>
-                <SButton variant="danger" onClick={() => forgetLinkDevice(device.id)}>
+                <SButton variant="danger" onClick={() => {
+                    if (browser) forgetOnServer(device.id);
+                    forgetLinkDevice(device.id);
+                  }}>
                   {t("Forget")}
                 </SButton>
               </div>

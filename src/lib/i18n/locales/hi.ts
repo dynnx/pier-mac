@@ -1,5 +1,6 @@
 import readerTools from "./hi/reader-tools";
 import seekSteps from "./hi/seek-steps";
+import browserRemote from "./hi/browser-remote";
 import episodeHeatmap from "./hi/episode-heatmap";
 import reviews from "./hi/reviews";
 import playOrders from "./hi/play-orders";
@@ -377,6 +378,7 @@ const hi: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...seekSteps,
+  ...browserRemote,
   "Refract sync": "Refract सिंक",
   "Sync watched history and Pier watchlist changes with Refract.":
     "देखने के इतिहास और Pier की वॉचलिस्ट में किए गए बदलावों को Refract के साथ सिंक करें।",

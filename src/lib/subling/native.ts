@@ -1,8 +1,11 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { harborServer } from "@/lib/server/info";
+import { serverSubling } from "@/lib/server/subling";
 import type { Ears, EarsCheck, EarsEvent } from "./made";
 
 /** What Subling asks of the Mac (src-tauri/src/subling.rs). In a plain browser, for development,
- * its data sits in localStorage and there are no pictures or sound. */
+ * its data sits in localStorage and there are no pictures or sound. In the server version,
+ * lib/server/subling.ts does these. */
 
 export type FetchRequest = {
   id: string;
@@ -40,6 +43,7 @@ export async function saveStorage(content: string): Promise<void> {
 }
 
 export async function sublingFetch(request: FetchRequest): Promise<FetchReply> {
+  if (harborServer()) return await serverSubling.fetch(request);
   if (!isTauri()) throw new Error("Only in the app");
   const { id, url, method, headers, body, redirect } = request;
   return await invoke<FetchReply>("subling_fetch", {
@@ -48,15 +52,18 @@ export async function sublingFetch(request: FetchRequest): Promise<FetchReply> {
 }
 
 export function abortFetch(id: string): void {
-  if (isTauri()) void invoke("subling_fetch_abort", { id }).catch(() => {});
+  if (harborServer()) serverSubling.abort(id);
+  else if (isTauri()) void invoke("subling_fetch_abort", { id }).catch(() => {});
 }
 
 export async function detectLanguage(text: string): Promise<unknown> {
+  if (harborServer()) return serverSubling.detect(text);
   if (!isTauri()) return { isReliable: false, languages: [] };
   return await invoke("subling_detect_language", { text });
 }
 
 export async function cutFrame(media: MediaSource, time: number, maxW: number): Promise<string> {
+  if (harborServer()) return await serverSubling.frame(media, time, maxW);
   return await invoke<string>("subling_frame", {
     source: media.url,
     headers: media.headers ?? null,
@@ -71,6 +78,7 @@ export async function cutAudio(
   end: number,
   audioIndex: number,
 ): Promise<string> {
+  if (harborServer()) return await serverSubling.audio(media, start, end, audioIndex);
   return await invoke<string>("subling_audio", {
     source: media.url,
     headers: media.headers ?? null,
@@ -89,6 +97,7 @@ export async function embeddedLines(
   from: number,
   length: number,
 ): Promise<EmbeddedCue[]> {
+  if (harborServer()) return await serverSubling.lines(media, streamIndex, from, length);
   return await invoke<EmbeddedCue[]>("subling_embedded_lines", {
     source: media.url,
     headers: media.headers ?? null,

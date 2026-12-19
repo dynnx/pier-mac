@@ -45,7 +45,15 @@ import {
 } from "@/lib/tv-link/manga";
 import { LinkMonitor } from "@/lib/tv-link/monitor";
 import { LinkPairing, type LinkCode } from "@/lib/tv-link/pairing";
-import { linkAvailable, linkName, linkOnDesktop, startLink, tellDevice } from "@/lib/tv-link/port";
+import {
+  linkAvailable,
+  linkName,
+  linkOnDesktop,
+  linkOnServer,
+  startLink,
+  tellDevice,
+} from "@/lib/tv-link/port";
+import { steadySleep } from "@/lib/server/phone-remote";
 import { desktopControl, openListing } from "@/lib/tv-link/desktop";
 import { createLinkRouter, type LinkGate, type LinkOpen } from "@/lib/tv-link/router";
 import { linkIdentity } from "@/lib/tv-link/vault";
@@ -158,14 +166,17 @@ function useMangaShelf() {
 export function PhoneLink() {
   const enabled = useSyncExternalStore(subscribeLinkDevices, linkEnabled, linkEnabled);
   const sync = useSharedLinkSync();
-  return linkAvailable() && enabled && sync ? <BpPhoneLinkHost sync={sync} /> : null;
+  return (linkAvailable() || linkOnServer()) && enabled && sync ? <BpPhoneLinkHost sync={sync} /> : null;
 }
 
 function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
   const t = useBpT();
   const studio = useBpStudio();
   const { activeId, activeProfile, pickerOpen } = useProfiles();
-  const { exitPlayer, openManga: showManga } = useView();
+  const { exitPlayer: leavePlayer, exitPlayback, openManga: showManga } = useView();
+  // In a browser the source list would start the same video again, so stopping
+  // closes it too, as the player's own Back button does.
+  const exitPlayer = linkOnServer() ? exitPlayback : leavePlayer;
   const { settings, update } = useSettings();
   const shelf = useMangaShelf();
   const [code, setCode] = useState<LinkCode | null>(null);
@@ -184,8 +195,10 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
 
   useEffect(() => {
     let opening = 0;
-    const desktop = linkOnDesktop();
-    const place = desktop ? "Mac" : "TV";
+    const browser = linkOnServer();
+    const desktop = linkOnDesktop() || browser;
+    const place = browser ? "computer" : desktop ? "Mac" : "TV";
+    const clock = browser ? steadySleep() : null;
     const nothingStarted = `Nothing started on the ${place}. Pick a source there.`;
     void loadInstalledPlugins().catch(() => {});
 
@@ -195,13 +208,16 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
       skip: () => activeSegment(readSkipSegments(), getPlaybackPosition()),
       stop: () => live.current.exitPlayer(),
       typing: readTyping,
-      kind: desktop ? "mac" : "googletv",
+      kind: browser ? "browser" : desktop ? "mac" : "googletv",
     });
+    const showCode = (next: LinkCode | null) => {
+      if (next) SFX.open();
+      setCode(next);
+    };
+    const paired = (name: string) =>
+      setNotice(live.current.t("{name} can now control Pier", { name }));
     const pairing = new LinkPairing({
-      show: (next) => {
-        if (next) SFX.open();
-        setCode(next);
-      },
+      show: showCode,
       add: (id, name, key) => {
         const { gate, activeId } = live.current;
         return addLinkDevice(id, name, {
@@ -210,7 +226,7 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
         });
       },
       key: async () => (await linkIdentity()).publicKey,
-      paired: (name) => setNotice(live.current.t("{name} can now control Pier", { name })),
+      paired,
     });
 
     /** Waits for what the phone sent to be on screen; `ready` says when it is. */
@@ -336,6 +352,7 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
     const router = createLinkRouter({
       info: () => ({ id: linkId(), name: linkName() }),
       place,
+      ...(clock ? { sleep: clock.sleep } : {}),
       pairing,
       device: findLinkDevice,
       monitor,
@@ -351,6 +368,9 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
       port: linkPort(),
       onPort: setLinkPort,
       route: router.route,
+      // Pier Server makes and checks the code itself.
+      onCode: showCode,
+      onPaired: paired,
     });
     return () => {
       window.removeEventListener(BP_NOTHING_TO_PLAY, nothing);
@@ -358,6 +378,7 @@ function BpPhoneLinkHost({ sync }: { sync: LinkSync }) {
       router.stop();
       pairing.end();
       stop();
+      clock?.stop();
     };
   }, [shelf, sync]);
 

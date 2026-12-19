@@ -11,6 +11,7 @@ import { isFfmpegPresent, type CastDeviceInfo, type TranscodeProfile } from "@/l
 import { useDebridClients } from "@/lib/debrid/registry";
 import { peekPickerCache } from "@/lib/picker-cache";
 import { registerStreamProxy } from "@/lib/stream-proxy";
+import { harborServer } from "@/lib/server/info";
 import { resolveStream } from "@/lib/streams/resolve";
 import type { ScoredStream } from "@/lib/streams/types";
 import type { PlayerSrc } from "@/lib/view";
@@ -85,6 +86,10 @@ export async function resolveCompatibleCastUrl(
 ): Promise<CastResolution> {
   const caps = getDeviceCaps(device);
   const augmented = castStreamFor(src, liveDims);
+  // The server looks at the file itself and converts what the receiver can't play.
+  if (harborServer()) {
+    return { kind: "compat", url: src.url, caps, profile: keepCodecsProfile(augmented, caps) };
+  }
   const currentCompat = checkStreamCompat(augmented, caps);
   if (currentCompat.ok) {
     if (urlNeedsRemuxForCast(src.url, device.kind)) {

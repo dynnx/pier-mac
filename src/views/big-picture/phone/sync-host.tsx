@@ -4,7 +4,7 @@ import { cloudState, subscribeCloud } from "@/lib/cloud/session";
 import { canReachGitHub } from "@/lib/cloud/send";
 import { useProfiles } from "@/lib/profiles";
 import { linkEnabled, subscribeLinkDevices } from "@/lib/tv-link/devices";
-import { linkAvailable } from "@/lib/tv-link/port";
+import { linkAvailable, linkOnServer } from "@/lib/tv-link/port";
 import { useLinkSync, type LinkSync } from "./use-link-sync";
 
 let shared: LinkSync | null = null;
@@ -38,7 +38,7 @@ export function SyncHost() {
   const login = useSyncExternalStore(subscribeCloud, signedInto, signedInto);
   const linked = useSyncExternalStore(subscribeLinkDevices, linkEnabled, linkEnabled);
   const cloud = login !== null && canReachGitHub();
-  return cloud || (linkAvailable() && linked) ? <OpenSyncHost login={cloud ? login : null} /> : null;
+  return cloud || ((linkAvailable() || linkOnServer()) && linked) ? <OpenSyncHost login={cloud ? login : null} /> : null;
 }
 
 function OpenSyncHost({ login }: { login: string | null }) {

@@ -700,7 +700,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "cast": {
-      if (ctx.tight || harborServer()) return null;
+      if (ctx.tight && !harborServer()) return null;
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;
     }
     case "fullscreen": {

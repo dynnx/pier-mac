@@ -40,7 +40,7 @@
 [data-games-library]:not([data-games-navigation])
   [data-harbor-native-backdrop]
   > aside:not([data-music-dock], [data-studio-rail]),
-[data-games-library]:not([data-games-navigation]) [data-tv-top-chrome],
+[data-games-library]:not([data-games-navigation]) [data-tv-top-chrome]:not([data-studio-topbar]),
 [data-games-library]:not([data-games-navigation]) .harbor-minui-shell {
   visibility: hidden;
   opacity: 0;
@@ -206,13 +206,13 @@
     > aside:not([data-music-dock], [data-studio-rail]) {
     translate: 12px 0;
   }
-  [data-games-library] [data-tv-top-chrome] {
+  [data-games-library] [data-tv-top-chrome]:not([data-studio-topbar]) {
     transition:
       opacity 180ms ease-out,
       translate 220ms var(--ease-out),
       visibility 0s linear;
   }
-  [data-games-library]:not([data-games-navigation]) [data-tv-top-chrome] {
+  [data-games-library]:not([data-games-navigation]) [data-tv-top-chrome]:not([data-studio-topbar]) {
     translate: 0 -6px;
     transition-delay: 0s, 0s, 220ms;
   }
@@ -243,7 +243,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-games-library] :is(.games-library-sidebar, [data-tv-top-chrome], .harbor-minui-shell),
+  [data-games-library] :is(.games-library-sidebar, [data-tv-top-chrome]:not([data-studio-topbar]), .harbor-minui-shell),
   [data-games-library] [data-harbor-native-backdrop] > aside:not([data-music-dock], [data-studio-rail]) {
     transition: none;
   }

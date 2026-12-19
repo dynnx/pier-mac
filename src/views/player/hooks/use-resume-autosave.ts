@@ -75,6 +75,8 @@ type ResumeAutosaveParams = {
   resolvedImdbId: string | null;
   resolvedImdbVerified: boolean;
   liveScrobble?: LiveScrobbleResolution;
+  /** Browser version: a TV is playing while the player here is paused, so keep saving. */
+  castActiveRef?: { current: boolean };
 };
 
 type ResumeSession = {
@@ -541,6 +543,15 @@ export function useResumeAutosave(params: ResumeAutosaveParams) {
     const id = window.setInterval(() => persistNow(false), TICK_MS);
     return () => window.clearInterval(id);
   }, [snap.status]);
+
+  const castActiveRef = params.castActiveRef;
+  useEffect(() => {
+    if (!castActiveRef || snap.status === "playing") return;
+    const id = window.setInterval(() => {
+      if (castActiveRef.current) persistNow(false);
+    }, TICK_MS);
+    return () => window.clearInterval(id);
+  }, [snap.status, castActiveRef]);
 
   useEffect(() => {
     if (

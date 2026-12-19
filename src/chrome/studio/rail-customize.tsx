@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { studioMenuStyle } from "./rail-open";
+import { studioMenuStyle, useStudioTop } from "./rail-open";
 
 /** What a person can take off the menu, besides Big Picture, which has its own setting. */
 export type RailButtonId = "assistant" | "notices" | "together";
@@ -33,6 +33,7 @@ export function RailCustomize({
   const { locked } = useParental();
   const { settings, update } = useSettings();
   const style = studioMenuStyle(settings.studioMenuStyle);
+  const top = useStudioTop();
   const { openSettings } = useView();
   const leave = (then: () => void) => () => {
     onClose();
@@ -89,11 +90,13 @@ export function RailCustomize({
             }
           />
         )}
-        <MenuItem
-          label={t("Recently watched titles")}
-          checked={settings.studioRailRecents}
-          onSelect={() => update({ studioRailRecents: !settings.studioRailRecents })}
-        />
+        {!top && (
+          <MenuItem
+            label={t("Recently watched titles")}
+            checked={settings.studioRailRecents}
+            onSelect={() => update({ studioRailRecents: !settings.studioRailRecents })}
+          />
+        )}
         {hasAssistant && button("assistant", t("Assistant"))}
         <MenuItem
           label={t("Big Picture")}

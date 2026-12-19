@@ -22,6 +22,12 @@ const menuPosition: Record<string, string> = {
   "Classic": "Cổ điển",
   "Floating": "Nổi",
   "Classic menu": "Menu cổ điển",
+  "Top bar style": "Kiểu thanh trên cùng",
+  Icons: "Biểu tượng",
+  Apple: "Apple",
+  Words: "Chữ",
+  "One word": "Một từ",
+  Slide: "Trượt",
 };
 
 export default menuPosition;
