@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "Нет подключения к сети, поэтому {source} недоступен.",
   "{source} is down right now.": "{source} сейчас не работает.",
   "{source} is taking too long to answer.": "{source} слишком долго не отвечает.",
-  "{source} is blocking Harbor right now.": "{source} сейчас блокирует Harbor.",
+  "{source} is blocking Pier right now.": "{source} сейчас блокирует Pier.",
   "{source} wants a short break. Try again in a minute.":
     "{source} просит сделать паузу. Попробуйте снова через минуту.",
   "{source} has changed, and its extension can't read it. It may need an update.":

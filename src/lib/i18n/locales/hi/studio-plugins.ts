@@ -50,23 +50,23 @@ const studioPlugins: Record<string, string> = {
     "बिना कुछ हटाए सभी प्लगइन एक साथ रोकें या फिर से चालू करें। नीचे का स्विच तय करता है कि उनसे कहाँ पूछा जाए।",
   "Plugin settings": "प्लगइन सेटिंग्स",
   "Plugins are paused.": "प्लगइन रुके हुए हैं।",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "प्लगइन उन साइटों पर स्ट्रीम ढूँढते हैं जिन्हें Harbor नहीं जानता। यहाँ सब कुछ आपने खुद, अपनी चुनी रिपॉज़िटरी से इंस्टॉल किया है।",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "प्लगइन उन साइटों पर स्ट्रीम ढूँढते हैं जिन्हें Pier नहीं जानता। यहाँ सब कुछ आपने खुद, अपनी चुनी रिपॉज़िटरी से इंस्टॉल किया है।",
   "Press again to confirm.": "पुष्टि के लिए फिर से दबाएँ।",
   "Refresh all": "सब रीफ़्रेश करें",
   Repository: "रिपॉज़िटरी",
   Room: "रूम",
   "Room {code}": "रूम {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Harbor द्वारा रोके गए हर प्लगइन को चलाता है। जो जवाब देता है वह लौट आता है; बाकी रुके रहते हैं।",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Pier द्वारा रोके गए हर प्लगइन को चलाता है। जो जवाब देता है वह लौट आता है; बाकी रुके रहते हैं।",
   "Search add-ons": "ऐडऑन खोजें",
   "Search plugins": "प्लगइन खोजें",
   "Search the plugins for a title": "प्लगइन में कोई टाइटल खोजें",
   "Show languages on plugin posters": "प्लगइन पोस्टर पर भाषाएँ दिखाएँ",
   "Show quality on plugin posters": "प्लगइन पोस्टर पर क्वालिटी दिखाएँ",
   "Skipped: {reason}": "छोड़ा गया: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "कुछ प्लगइन किसी सूची का नाम उसमें मौजूद हर चीज़ पर रखते हैं, इसलिए उसकी भाषाएँ टाइटल में होती हैं। Harbor उन्हें पढ़कर पोस्टर पर दिखाता है। केवल तब दिखता है जब प्लगइन यह देता है।",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "कुछ प्लगइन किसी सूची का नाम उसमें मौजूद हर चीज़ पर रखते हैं, इसलिए उसकी भाषाएँ टाइटल में होती हैं। Pier उन्हें पढ़कर पोस्टर पर दिखाता है। केवल तब दिखता है जब प्लगइन यह देता है।",
   "Song suggestions": "गानों के सुझाव",
   "Suggested by {name}": "{name} का सुझाव",
   "Test all": "सब टेस्ट करें",
@@ -83,8 +83,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "एनीमे और मांगा सूचियाँ",
   "Film lists": "फ़िल्म सूचियाँ",
   "Sync between your devices": "आपके डिवाइसों के बीच सिंक",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "वे खाते जिनसे Harbor जुड़ता है। जोड़ने या हटाने के लिए किसी एक को खोलें।",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "वे खाते जिनसे Pier जुड़ता है। जोड़ने या हटाने के लिए किसी एक को खोलें।",
 };
 
 export default studioPlugins;

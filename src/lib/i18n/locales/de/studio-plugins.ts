@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Alle Plugins auf einmal pausieren oder fortsetzen, ohne etwas zu entfernen. Der Schalter darunter legt fest, wo sie gefragt werden.",
   "Plugin settings": "Plugin-Einstellungen",
   "Plugins are paused.": "Plugins sind pausiert.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugins suchen Streams auf Seiten, die Harbor nicht kennt. Alles hier hast du selbst installiert, aus Repositorys deiner Wahl.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugins suchen Streams auf Seiten, die Pier nicht kennt. Alles hier hast du selbst installiert, aus Repositorys deiner Wahl.",
   "Press again to confirm.": "Zum Bestätigen erneut drücken.",
   "Refresh all": "Alle aktualisieren",
   Repository: "Repository",
   Room: "Raum",
   "Room {code}": "Raum {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Startet jedes Plugin, das Harbor pausiert hat. Eines, das antwortet, kommt zurück; die anderen bleiben pausiert.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Startet jedes Plugin, das Pier pausiert hat. Eines, das antwortet, kommt zurück; die anderen bleiben pausiert.",
   "Search add-ons": "Add-ons suchen",
   "Search plugins": "Plugins suchen",
   "Search the plugins for a title": "Plugins nach einem Titel durchsuchen",
   "Show languages on plugin posters": "Sprachen auf Plugin-Postern zeigen",
   "Show quality on plugin posters": "Qualität auf Plugin-Postern zeigen",
   "Skipped: {reason}": "Übersprungen: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Manche Plugins benennen einen Eintrag nach allem, was er enthält, sodass seine Sprachen im Titel stehen. Harbor liest sie heraus und zeigt sie auf dem Poster. Nur sichtbar, wenn das Plugin sie liefert.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Manche Plugins benennen einen Eintrag nach allem, was er enthält, sodass seine Sprachen im Titel stehen. Pier liest sie heraus und zeigt sie auf dem Poster. Nur sichtbar, wenn das Plugin sie liefert.",
   "Song suggestions": "Songvorschläge",
   "Suggested by {name}": "Vorgeschlagen von {name}",
   "Test all": "Alle testen",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Anime- und Mangalisten",
   "Film lists": "Filmlisten",
   "Sync between your devices": "Abgleich zwischen deinen Geräten",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Konten, mit denen Harbor verbunden ist. Öffne eins, um es zu verbinden oder zu trennen.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Konten, mit denen Pier verbunden ist. Öffne eins, um es zu verbinden oder zu trennen.",
 };
 
 export default studioPlugins;

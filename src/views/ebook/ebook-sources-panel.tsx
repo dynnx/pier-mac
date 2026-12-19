@@ -269,7 +269,7 @@ function Translation() {
     };
     const persisted = saveEBookTranslationSettings(next);
     if (!persisted) {
-      setTestResult(t("Storage is full. Clear Harbor cache storage, then try saving again."));
+      setTestResult(t("Storage is full. Clear Pier cache storage, then try saving again."));
       return;
     }
     setSettings(next);
@@ -695,7 +695,7 @@ function LocalFolder() {
       await allowFsPaths([path]);
       if (!addEBookFolder(path)) setError(t("Could not add that folder"));
     } catch {
-      setError(t("Folder selection is available in the Harbor app"));
+      setError(t("Folder selection is available in the Pier app"));
     }
   };
   return (
@@ -972,9 +972,9 @@ function Extensions() {
           </p>
           <p>
             {t(
-              "Extensions come from repositories you add. Harbor does not verify their content rights.",
+              "Extensions come from repositories you add. Pier does not verify their content rights.",
             )}{" "}
-            {t("Harbor does not support copyright infringement.")}
+            {t("Pier does not support copyright infringement.")}
           </p>
         </div>
       </aside>
@@ -1135,7 +1135,7 @@ export function EBookSourcesView({ onBack }: { onBack: () => void }) {
           </h1>
           <p className="max-w-2xl text-[14px] leading-relaxed text-ink-muted">
             {t(
-              "Connect books you own, reading sources, and metadata services. Harbor keeps the shelf coherent while every source stays under your control.",
+              "Connect books you own, reading sources, and metadata services. Pier keeps the shelf coherent while every source stays under your control.",
             )}
           </p>
           <div className="ebook-sources-stats" aria-label={t("Source overview")}>
@@ -1172,7 +1172,7 @@ export function EBookSourcesView({ onBack }: { onBack: () => void }) {
           <div className="ebook-sources-privacy-note">
             <ShieldCheck size={17} />
             <p>
-              <span>{t("Harbor never hosts your books.")}</span>
+              <span>{t("Pier never hosts your books.")}</span>
             </p>
           </div>
         </aside>
@@ -1182,7 +1182,7 @@ export function EBookSourcesView({ onBack }: { onBack: () => void }) {
             id="ebook-source-library"
             title={t("Library sources")}
             description={t(
-              "Manage every place Harbor can read from, whether it lives on disk or across the web.",
+              "Manage every place Pier can read from, whether it lives on disk or across the web.",
             )}
           >
             {installed.length > 0 && (
@@ -1230,7 +1230,7 @@ export function EBookSourcesView({ onBack }: { onBack: () => void }) {
             id="ebook-source-intelligence"
             title={t("Metadata & translation")}
             description={t(
-              "Shape the metadata and reading language Harbor uses without changing your original files.",
+              "Shape the metadata and reading language Pier uses without changing your original files.",
             )}
           >
             <MetadataProviders />

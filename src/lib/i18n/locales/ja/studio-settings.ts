@@ -1,8 +1,8 @@
 // Studio look: Settings.
 const studioSettings: Record<string, string> = {
   Studio: "Studio",
-  "Near black and quiet. Harbor's default look.":
-    "ほぼ黒で落ち着いた、Harbor の標準の見た目です。",
+  "Near black and quiet. Pier's default look.":
+    "ほぼ黒で落ち着いた、Pier の標準の見た目です。",
   "Studio grey": "Studio グレー",
   "The softer grey Studio had at first.":
     "Studio が最初に使っていた、やわらかいグレーです。",
@@ -15,17 +15,17 @@ const studioSettings: Record<string, string> = {
   Automation: "自動化",
   "Engine & storage": "エンジンとストレージ",
   "Controls & screens": "操作と画面",
-  "{name} on Harbor Server": "Harbor Server 上の {name}",
+  "{name} on Pier Server": "Pier Server 上の {name}",
   "{name} on the web": "ウェブ上の {name}",
   "{name} on this computer": "このコンピューター上の {name}",
   Personal: "個人",
   "Custom colors": "カスタムカラー",
   "Another theme": "別のテーマ",
-  "You are using another Harbor theme. Pick a look here to switch back.":
-    "別の Harbor テーマを使用中です。ここでルックを選ぶと元に戻せます。",
+  "You are using another Pier theme. Pick a look here to switch back.":
+    "別の Pier テーマを使用中です。ここでルックを選ぶと元に戻せます。",
   "More themes": "その他のテーマ",
-  "Every Harbor theme, your own themes, fonts and the app icon.":
-    "すべての Harbor テーマ、自作テーマ、フォント、アプリアイコン。",
+  "Every Pier theme, your own themes, fonts and the app icon.":
+    "すべての Pier テーマ、自作テーマ、フォント、アプリアイコン。",
   "Bright and clear, with snowy peaks and a blue accent.":
     "明るく澄んだ雰囲気。雪をかぶった山並みと青いアクセント。",
   "Glassy blue panels over a sunny sky, with the menu as a dock.":

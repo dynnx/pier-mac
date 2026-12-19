@@ -121,7 +121,7 @@ export const BP_SIDE_RAIL_TOKENS = `
   opacity: 1;
   pointer-events: auto;
 }
-/* Harbor's name in the corner, where the panel's own sits. A click opens the menu. */
+/* Pier's name in the corner, where the panel's own sits. A click opens the menu. */
 [data-bp-menu-open] {
   position: absolute;
   top: calc(var(--bp-safe-y, 0px) + 1.9vh);

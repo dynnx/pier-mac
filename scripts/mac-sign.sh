@@ -2,7 +2,7 @@
 # Signs a Mac build as "DYNNX": a certificate made on this Mac that carries no person's name and is
 # not registered with Apple. The same certificate every time keeps macOS permissions across updates.
 #
-#   scripts/mac-sign.sh "build-mac/Harbor Plus.app"
+#   scripts/mac-sign.sh "build-mac/Pier.app"
 #
 # The certificate lives in its own file, ~/.tauri/harbor-plus-sign.keychain-db, with its password
 # beside it. It never goes into git, and the Mac's own keychains and settings are not touched.

@@ -12,8 +12,8 @@ const togetherSimple: Record<string, string> = {
     "此房间码还需要邀请链接。请让朋友发给你。",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "朋友会看到你的名字、头像和你正在看的内容，但绝不会得到你的视频链接、密钥或登录信息。",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "房间无需任何设置即可使用。只有当你的网络屏蔽房间，或朋友的 Harbor 版本较旧时，自己的中继才有用。",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "房间无需任何设置即可使用。只有当你的网络屏蔽房间，或朋友的 Pier 版本较旧时，自己的中继才有用。",
   "Use my own relay": "使用我自己的中继",
   "Set up a relay": "设置中继",
   "Invite Harbor friends": "邀请 Harbor 好友",

@@ -61,7 +61,7 @@ export function familyLabel(t: T, family: AddonFamily): string {
     case "script":
       return t("Provider script");
     case "harbor":
-      return "Harbor";
+      return "Pier";
   }
 }
 
@@ -78,14 +78,14 @@ export function linkErrorText(t: T, error: unknown): string {
     case "no-answer":
       return t("That link did not answer. Check it, or try again later.");
     case "mihon":
-      return t("That is a Mihon or Tachiyomi list. Harbor can't run those.");
+      return t("That is a Mihon or Tachiyomi list. Pier can't run those.");
     case "paperback":
-      return t("That is a Paperback list. Harbor can't run those.");
+      return t("That is a Paperback list. Pier can't run those.");
     case "cannot-run":
-      return t("Harbor knows this kind of add-on, but can't run anything in it.");
+      return t("Pier knows this kind of add-on, but can't run anything in it.");
     case "unknown":
       return t(
-        "Harbor doesn't know what this is. It needs the link of an add-on, or of a list of add-ons.",
+        "Pier doesn't know what this is. It needs the link of an add-on, or of a list of add-ons.",
       );
   }
 }

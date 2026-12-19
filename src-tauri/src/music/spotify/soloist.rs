@@ -666,7 +666,7 @@ pub fn shutdown() {
 #[tauri::command]
 pub fn music_soloist_stop() -> Result<(), String> {
     if playback::snapshot().is_some_and(|state| state.live) {
-        return Err("Stop the current Harbor track before shutting down Soloist.".into());
+        return Err("Stop the current Pier track before shutting down Soloist.".into());
     }
     terminate_managed()
 }

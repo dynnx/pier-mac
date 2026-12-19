@@ -164,7 +164,7 @@ test("the invite link carries the code and nothing else", () => {
   assert.equal(parseTogetherDeepLink("harbor://together?code=ABCD"), null);
 });
 
-test("the key is the same in every Harbor, and only that key opens a message", async () => {
+test("the key is the same in every Pier, and only that key opens a message", async () => {
   const keys = await roomKeys("ABCDEFGH");
   const native = crypto.subtle.deriveBits;
   (crypto.subtle as any).deriveBits = undefined;
@@ -185,7 +185,7 @@ test("the key is the same in every Harbor, and only that key opens a message", a
   assert.equal(unseal(keys, "u", box), null);
 });
 
-test("addresses, paths and add-on keys never leave this Harbor", () => {
+test("addresses, paths and add-on keys never leave this Pier", () => {
   const out: any = scrub({
     t: "state",
     state: {

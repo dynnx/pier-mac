@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "This code needs the invite link too. Ask your friend to send it.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.",
   "Use my own relay": "Use my own relay",
   "Set up a relay": "Set up a relay",
   "Invite Harbor friends": "Invite Harbor friends",

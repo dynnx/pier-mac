@@ -31,9 +31,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "포스터 찾는 중",
   "Finding the best source…": "가장 좋은 소스를 찾는 중…",
   "Found posters": "포스터 찾음",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor는 개인 변경 사항을 바로 적용합니다. 다른 변경은 확인이 필요합니다.",
-  "Harbor downloads": "Harbor 다운로드",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier는 개인 변경 사항을 바로 적용합니다. 다른 변경은 확인이 필요합니다.",
+  "Pier downloads": "Pier 다운로드",
   "Help me organize my library into collections.": "내 보관함을 컬렉션으로 정리하도록 도와줘.",
   "Help organize my library": "보관함 정리 돕기",
   "Hide chats": "채팅 숨기기",

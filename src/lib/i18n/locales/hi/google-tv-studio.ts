@@ -1,9 +1,9 @@
 // Studio look on Google TV: theme names and the new empty and error pages.
 const googleTvStudio: Record<string, string> = {
-  "Harbor classic": "Harbor क्लासिक",
-  "Quiet and dark, with a slim icon rail. Harbor's default look.":
-    "शांत और गहरा, पतली आइकन पट्टी के साथ। Harbor का डिफ़ॉल्ट रूप।",
-  "Harbor's original look.": "Harbor का मूल रूप।",
+  "Pier classic": "Pier क्लासिक",
+  "Quiet and dark, with a slim icon rail. Pier's default look.":
+    "शांत और गहरा, पतली आइकन पट्टी के साथ। Pier का डिफ़ॉल्ट रूप।",
+  "Pier's original look.": "Pier का मूल रूप।",
   "Studio's typeface. One quiet sans everywhere.": "Studio का फ़ॉन्ट। हर जगह एक ही सादा सैन्स फ़ॉन्ट।",
   "Nothing saved yet": "अभी तक कुछ सेव नहीं है",
   "Add a title from any details page.": "किसी भी विवरण पेज से कोई शीर्षक जोड़ें।",
@@ -29,8 +29,8 @@ const googleTvStudio: Record<string, string> = {
   "Coming soon": "जल्द आ रहा है",
   "Start a room, or join one with the code a friend gives you.":
     "एक रूम शुरू करें, या किसी दोस्त के दिए कोड से जुड़ें।",
-  "Friends type {code} in Harbor, under Watch together.":
-    "दोस्त Harbor में साथ में देखें के अंदर {code} टाइप करें।",
+  "Friends type {code} in Pier, under Watch together.":
+    "दोस्त Pier में साथ में देखें के अंदर {code} टाइप करें।",
 };
 
 export default googleTvStudio;

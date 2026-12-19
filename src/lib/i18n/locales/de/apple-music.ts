@@ -2,19 +2,19 @@
 const appleMusic: Record<string, string> = {
   "music.appleMusic.title": "Apple Music-Mediathek",
   "music.appleMusic.intro":
-    "Durchsuche und spiele die Playlists, Titel und Alben aus der App „Musik“ auf diesem Mac. Klicke auf „Verbinden“ und erlaube Harbor die Steuerung von „Musik“, wenn macOS danach fragt.",
+    "Durchsuche und spiele die Playlists, Titel und Alben aus der App „Musik“ auf diesem Mac. Klicke auf „Verbinden“ und erlaube Pier die Steuerung von „Musik“, wenn macOS danach fragt.",
   "music.appleMusic.audio":
-    "Apple Music läuft über die App „Musik“. Equalizer, Überblendung, Lautsprecher und Downloads von Harbor gelten dafür nicht.",
+    "Apple Music läuft über die App „Musik“. Equalizer, Überblendung, Lautsprecher und Downloads von Pier gelten dafür nicht.",
   "music.appleMusic.refresh": "Aktualisieren",
   "music.appleMusic.empty":
     "Deine Mediathek ist noch leer. Füge in der App „Musik“ Titel oder Playlists hinzu und aktualisiere dann.",
   "music.appleMusic.connecting":
-    "Deine Mediathek wird gelesen. Wenn macOS fragt, ob Harbor „Musik“ steuern darf, wähle „Erlauben“.",
+    "Deine Mediathek wird gelesen. Wenn macOS fragt, ob Pier „Musik“ steuern darf, wähle „Erlauben“.",
   "music.appleMusic.missing": "Die App „Musik“ wurde auf diesem Mac nicht gefunden.",
   "music.appleMusic.permission":
-    "Harbor darf „Musik“ nicht steuern. Öffne Systemeinstellungen, dann Datenschutz & Sicherheit, dann Automation, aktiviere „Musik“ unter Harbor und verbinde erneut.",
+    "Pier darf „Musik“ nicht steuern. Öffne Systemeinstellungen, dann Datenschutz & Sicherheit, dann Automation, aktiviere „Musik“ unter Pier und verbinde erneut.",
   "music.appleMusic.unreachable":
-    "Harbor konnte die App „Musik“ nicht erreichen. Öffne „Musik“ und versuche es erneut.",
+    "Pier konnte die App „Musik“ nicht erreichen. Öffne „Musik“ und versuche es erneut.",
   "music.appleMusic.timeout":
     "Die App „Musik“ hat zu lange nicht geantwortet. Prüfe, ob sie eine Meldung anzeigt, und versuche es erneut.",
   "music.appleMusic.failed": "Die App „Musik“ konnte das nicht ausführen. Versuche es erneut.",
@@ -32,7 +32,7 @@ const appleMusic: Record<string, string> = {
   "music.appleMusic.row.artists": "Apple Music-Künstler",
   "music.appleMusic.row.artist-albums": "Alben",
   "music.cast.appleMusic":
-    "Apple Music läuft in der App „Musik“ und kann nicht aus Harbor gesendet werden. Nutze AirPlay in „Musik“.",
+    "Apple Music läuft in der App „Musik“ und kann nicht aus Pier gesendet werden. Nutze AirPlay in „Musik“.",
 };
 
 export default appleMusic;

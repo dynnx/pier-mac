@@ -92,8 +92,8 @@ export function AddDialog({
     mode === "repository"
       ? `${t(
           harborServer()
-            ? "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to."
-            : "Paste the manifest link of a repository you trust. Harbor reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
+            ? "Paste the manifest link of a repository you trust. Pier reads its own plugin repositories and provider-script repositories as they are, and installs nothing until you choose to."
+            : "Paste the manifest link of a repository you trust. Pier reads its own plugin repositories, provider-script repositories and Android extension repositories as they are, and installs nothing until you choose to.",
         )} ${t("Lists made for LNReader (books) and Aidoku (manga) work too.")}`
       : t("Paste a Stremio add-on link. You can review it before it is installed.");
 

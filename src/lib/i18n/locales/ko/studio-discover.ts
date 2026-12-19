@@ -2,10 +2,10 @@
 const studioDiscover: Record<string, string> = {
   "Add to library": "보관함에 추가",
   "Also search {n} online services": "온라인 서비스 {n}개도 검색",
-  "Manga and eBooks are turned off in this copy of Harbor.":
-    "이 Harbor에서는 만화와 전자책이 꺼져 있습니다.",
-  "Music is not available in this copy of Harbor.": "이 Harbor에서는 음악을 사용할 수 없습니다.",
-  "Music needs the Harbor app": "음악은 Harbor 앱이 필요합니다",
+  "Manga and eBooks are turned off in this copy of Pier.":
+    "이 Pier에서는 만화와 전자책이 꺼져 있습니다.",
+  "Music is not available in this copy of Pier.": "이 Pier에서는 음악을 사용할 수 없습니다.",
+  "Music needs the Pier app": "음악은 Pier 앱이 필요합니다",
   "No trailer found": "예고편을 찾을 수 없음",
   "Nothing to read here yet": "아직 읽을 항목이 없습니다",
   "Pause slideshow": "슬라이드쇼 일시정지",

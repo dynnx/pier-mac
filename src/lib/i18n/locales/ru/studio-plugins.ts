@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Приостановить или возобновить все плагины сразу, ничего не удаляя. Переключатель ниже определяет, где к ним обращаться.",
   "Plugin settings": "Настройки плагина",
   "Plugins are paused.": "Плагины приостановлены.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Плагины ищут потоки на сайтах, которых Harbor не знает. Всё здесь установили вы сами, из выбранных вами репозиториев.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Плагины ищут потоки на сайтах, которых Pier не знает. Всё здесь установили вы сами, из выбранных вами репозиториев.",
   "Press again to confirm.": "Нажмите ещё раз для подтверждения.",
   "Refresh all": "Обновить все",
   Repository: "Репозиторий",
   Room: "Комната",
   "Room {code}": "Комната {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Запускает каждый плагин, который Harbor приостановил. Ответивший возвращается, остальные остаются на паузе.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Запускает каждый плагин, который Pier приостановил. Ответивший возвращается, остальные остаются на паузе.",
   "Search add-ons": "Поиск дополнений",
   "Search plugins": "Поиск плагинов",
   "Search the plugins for a title": "Искать название в плагинах",
   "Show languages on plugin posters": "Показывать языки на постерах плагинов",
   "Show quality on plugin posters": "Показывать качество на постерах плагинов",
   "Skipped: {reason}": "Пропущено: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Некоторые плагины называют карточку по всему её содержимому, поэтому языки указаны в названии. Harbor считывает их и отмечает на постере. Показывается, только если плагин их передаёт.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Некоторые плагины называют карточку по всему её содержимому, поэтому языки указаны в названии. Pier считывает их и отмечает на постере. Показывается, только если плагин их передаёт.",
   "Song suggestions": "Предложенные песни",
   "Suggested by {name}": "Предложил(а) {name}",
   "Test all": "Проверить все",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Списки аниме и манги",
   "Film lists": "Списки фильмов",
   "Sync between your devices": "Синхронизация между устройствами",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Аккаунты, к которым подключается Harbor. Откройте любой, чтобы подключить или отключить его.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Аккаунты, к которым подключается Pier. Откройте любой, чтобы подключить или отключить его.",
 };
 
 export default studioPlugins;

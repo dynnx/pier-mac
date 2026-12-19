@@ -182,7 +182,7 @@ function useUpdateTask(): void {
       finishTask("update", "done");
       recordNotice({
         kind: "update",
-        title: t("Harbor {version} is ready to install", { version }),
+        title: t("Pier {version} is ready to install", { version }),
         action: "update",
       });
     } else if (update.status === "error" && before === "downloading") {
@@ -195,7 +195,7 @@ function useUpdateTask(): void {
     ) {
       recordNotice({
         kind: "update",
-        title: t("Harbor {version} is available", { version }),
+        title: t("Pier {version} is available", { version }),
         body: update.notes
           ?.split("\n")
           .find((line) => line.trim())

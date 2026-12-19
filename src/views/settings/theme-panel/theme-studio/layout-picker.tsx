@@ -13,7 +13,7 @@ const LAYOUTS: LayoutDef[] = [
   {
     id: "studio",
     name: "Studio",
-    blurb: "Harbor's new look: slim icon rail, wide pages.",
+    blurb: "Pier's new look: slim icon rail, wide pages.",
     diagram: (a) => <Diagram active={a} kind="studio" />,
   },
   {

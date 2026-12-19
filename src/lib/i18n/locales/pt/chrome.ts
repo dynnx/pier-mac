@@ -42,7 +42,7 @@ const chrome: Record<string, string> = {
   "chrome.parentalOn": "Controle parental ativado",
   "chrome.lockedRequiresPin": "{label} (bloqueado, requer PIN)",
   "chrome.lockedShort": "{label} · bloqueado",
-  "chrome.harborHome": "Início do Harbor",
+  "chrome.harborHome": "Início do Pier",
   "chrome.sectionLibrary": "Biblioteca",
   "chrome.sectionWatch": "Assistir",
   "chrome.sectionExplore": "Explorar",
@@ -58,7 +58,7 @@ const chrome: Record<string, string> = {
   "Signed out of Harbor": "Desconectado do Harbor",
   "Sign out of Harbor": "Sair do Harbor",
   "profile.fallback": "Perfil",
-  "welcome.title": "Bem-vindo ao Harbor",
+  "welcome.title": "Bem-vindo ao Pier",
   "welcome.subtitle":
     "A interface agora está em árabe. Você pode mudar de volta a qualquer momento nas Configurações.",
   "welcome.dismiss": "Começar",

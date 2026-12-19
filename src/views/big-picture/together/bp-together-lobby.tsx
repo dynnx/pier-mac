@@ -20,7 +20,7 @@ export function BpTogetherLobby({ onCode, onRelay }: { onCode: () => void; onRel
     <TogetherPage
       title={t("Watch together")}
       body={t(
-        "Everyone plays the title on their own device and Harbor keeps the picture in step. Play, pause and seek are shared with the room.",
+        "Everyone plays the title on their own device and Pier keeps the picture in step. Play, pause and seek are shared with the room.",
       )}
       aside={<HowItWorks />}
     >
@@ -65,7 +65,7 @@ export function BpTogetherLobby({ onCode, onRelay }: { onCode: () => void; onRel
       <h2 className={HEADING}>{t("Advanced")}</h2>
       <p className={NOTE}>
         {t(
-          "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.",
+          "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.",
         )}
       </p>
       {relay && (

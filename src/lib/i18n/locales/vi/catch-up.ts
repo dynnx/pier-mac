@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "mở Harbor",
-  "Harbor is locked": "Harbor đang khóa",
+  "open Pier": "mở Pier",
+  "Pier is locked": "Pier đang khóa",
   Unlock: "Mở khóa",
   "Home couldn't load right now": "Hiện không tải được Trang chủ",
   "Use offline mode": "Dùng chế độ ngoại tuyến",
@@ -38,43 +38,43 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHub yêu cầu bạn đăng nhập lại.",
   "The sync file on GitHub can't be read, so it is left alone.":
     "Không đọc được tệp đồng bộ trên GitHub nên tệp được giữ nguyên.",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHub yêu cầu tạm nghỉ. Harbor sẽ tự thử lại.",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "Lần đồng bộ gần nhất không thành công. Harbor sẽ tự thử lại.",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHub yêu cầu tạm nghỉ. Pier sẽ tự thử lại.",
+  "The last sync didn't work. Pier tries again by itself.":
+    "Lần đồng bộ gần nhất không thành công. Pier sẽ tự thử lại.",
   "Only profiles are synced while Nuvio is your account provider.":
     "Chỉ hồ sơ được đồng bộ khi Nuvio là nhà cung cấp tài khoản của bạn.",
   "Not synced yet.": "Chưa đồng bộ lần nào.",
   "Open last channels": "Mở các kênh gần nhất",
   "Best quality": "Chất lượng tốt nhất",
-  "When Harbor opens": "Khi mở Harbor",
-  "Open Harbor on": "Mở Harbor tại",
+  "When Pier opens": "Khi mở Pier",
+  "Open Pier on": "Mở Pier tại",
   "The page you see first.": "Trang bạn thấy đầu tiên.",
-  "Lock Harbor": "Khóa Harbor",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "Yêu cầu Touch ID, mật khẩu hoặc mã PIN hồ sơ của bạn khi mở Harbor.",
-  "Asks for your profile's PIN when Harbor opens.": "Yêu cầu mã PIN hồ sơ của bạn khi mở Harbor.",
+  "Lock Pier": "Khóa Pier",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "Yêu cầu Touch ID, mật khẩu hoặc mã PIN hồ sơ của bạn khi mở Pier.",
+  "Asks for your profile's PIN when Pier opens.": "Yêu cầu mã PIN hồ sơ của bạn khi mở Pier.",
   "Give your profile a PIN first.": "Trước tiên hãy đặt mã PIN cho hồ sơ của bạn.",
   "Live TV watch history": "Lịch sử xem TV trực tiếp",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "Các kênh trong Gần đây và Xem nhiều nhất. Mục yêu thích và đã ghim vẫn giữ nguyên.",
   "Your own app ID": "ID ứng dụng của riêng bạn",
   "App ID": "ID ứng dụng",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "Không bắt buộc. Dùng ứng dụng bạn tạo tại anilist.co/settings/developer, với địa chỉ chuyển hướng là https://anilist.co/api/v2/oauth/pin. Ứng dụng được dùng ở lần kết nối tiếp theo; để trống nếu muốn dùng ứng dụng của Harbor.",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "Không bắt buộc. Dùng ứng dụng loại Other bạn tạo tại myanimelist.net/apiconfig. Sau khi đăng nhập, hãy dán địa chỉ của trang hiện ra. Ứng dụng được dùng ở lần kết nối tiếp theo; để trống nếu muốn dùng ứng dụng của Harbor.",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "Không bắt buộc. Dùng ứng dụng bạn tạo tại anilist.co/settings/developer, với địa chỉ chuyển hướng là https://anilist.co/api/v2/oauth/pin. Ứng dụng được dùng ở lần kết nối tiếp theo; để trống nếu muốn dùng ứng dụng của Pier.",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "Không bắt buộc. Dùng ứng dụng loại Other bạn tạo tại myanimelist.net/apiconfig. Sau khi đăng nhập, hãy dán địa chỉ của trang hiện ra. Ứng dụng được dùng ở lần kết nối tiếp theo; để trống nếu muốn dùng ứng dụng của Pier.",
   "Quality and size": "Chất lượng và kích thước",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "Giới hạn đơn giản cho mọi danh sách nguồn. Nếu giới hạn chất lượng, kích thước hoặc mùa không để lại gì, Harbor sẽ hiển thị những gì có. Bộ chọn luôn cho biết mục nào bị ẩn và lý do.",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "Giới hạn đơn giản cho mọi danh sách nguồn. Nếu giới hạn chất lượng, kích thước hoặc mùa không để lại gì, Pier sẽ hiển thị những gì có. Bộ chọn luôn cho biết mục nào bị ẩn và lý do.",
   "Lowest quality": "Chất lượng thấp nhất",
   "Highest quality": "Chất lượng cao nhất",
   "Largest file": "Tệp lớn nhất",
   "Whole seasons are not counted, because their size says little about one episode.":
     "Không tính cả mùa, vì kích thước của chúng không nói lên nhiều về một tập.",
   "Whole seasons in one file": "Cả mùa trong một tệp",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "Một số nguồn chứa cả mùa. Harbor phát đúng tập trong đó.",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "Một số nguồn chứa cả mùa. Pier phát đúng tập trong đó.",
   "Hide cinema recordings": "Ẩn bản quay trong rạp",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "Bỏ qua phim được quay bằng máy quay trong rạp, kể cả khi không còn lựa chọn nào khác.",
@@ -82,8 +82,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "Đặt HDR và Dolby Vision trước các nguồn khác cùng chất lượng. Tắt đi nếu màn hình của bạn không hiển thị HDR.",
   "Tell me about new episodes": "Báo cho tôi khi có tập mới",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "Dành cho các phim trong Xem tiếp, khi Harbor đang mở. Phim có lời nhắc riêng vẫn dùng lời nhắc đó. Mặc định tắt.",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "Dành cho các phim trong Xem tiếp, khi Pier đang mở. Phim có lời nhắc riêng vẫn dùng lời nhắc đó. Mặc định tắt.",
   "When it's out": "Khi ra mắt",
   "15 min before": "Trước 15 phút",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -142,9 +142,9 @@ const catchUp: Record<string, string> = {
     "Quét mã này hoặc mở github.com/login/device rồi nhập mã.",
   "Address of GitHub's sign-in page": "Địa chỉ trang đăng nhập của GitHub",
   "Waiting for GitHub": "Đang chờ GitHub",
-  "Harbor goes on by itself once GitHub has said yes.": "Harbor tự tiếp tục khi GitHub đồng ý.",
-  "Signing in works in the Harbor app, not on this web page.":
-    "Việc đăng nhập hoạt động trong ứng dụng Harbor, không phải trên trang web này.",
+  "Pier goes on by itself once GitHub has said yes.": "Pier tự tiếp tục khi GitHub đồng ý.",
+  "Signing in works in the Pier app, not on this web page.":
+    "Việc đăng nhập hoạt động trong ứng dụng Pier, không phải trên trang web này.",
   "Shows a code to enter on your phone.": "Hiện mã để bạn nhập trên điện thoại.",
   "Getting a code…": "Đang lấy mã…",
   "Sign out of GitHub?": "Đăng xuất khỏi GitHub?",
@@ -152,13 +152,13 @@ const catchUp: Record<string, string> = {
     "Đã ẩn 1 nguồn vì giả, không khớp hoặc ngoài giới hạn của bạn",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "Đã ẩn {n} nguồn vì giả, không khớp hoặc ngoài giới hạn của bạn",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "Harbor trên trình duyệt không tự mở được torrent. Hãy thêm TorBox hoặc dịch vụ debrid khác trong Cài đặt, hoặc chọn nguồn khác.",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "Pier trên trình duyệt không tự mở được torrent. Hãy thêm TorBox hoặc dịch vụ debrid khác trong Cài đặt, hoặc chọn nguồn khác.",
   "Harbor community": "Cộng đồng Harbor",
   "Enter this code at github.com/login/device": "Nhập mã này tại github.com/login/device",
   "Copy code and open GitHub": "Sao chép mã và mở GitHub",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "Đã sao chép. Dán mã vào GitHub; Harbor sẽ tự tiếp tục.",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "Đã sao chép. Dán mã vào GitHub; Pier sẽ tự tiếp tục.",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "Đăng nhập một lần trên mỗi thiết bị để hồ sơ, cài đặt, giao diện, đội và danh sách của bạn giống nhau ở mọi nơi.",
   "Everything is kept in a secret gist of your own GitHub account.":

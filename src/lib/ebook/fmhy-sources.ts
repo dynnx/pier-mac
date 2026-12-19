@@ -108,7 +108,7 @@ async function mineZlibToken(
   for (let base = 0; ; base += CHUNK) {
     // This work shares the page's thread: never let it outlive the search that asked for it.
     if (signal?.aborted || performance.now() - start > MINE_LIMIT_MS)
-      throw new Error("Z-Library did not let Harbor in.");
+      throw new Error("Z-Library did not let Pier in.");
     const batch = Array.from({ length: CHUNK }, (_, index) => base + index);
     const digests = await Promise.all(
       batch.map((index) => crypto.subtle.digest("SHA-1", encoder.encode(prefix + String(index)))),
@@ -494,7 +494,7 @@ export async function bookseeEpub(id: string): Promise<ArrayBuffer> {
   const dl = html.match(/href="(?:https?:)?\/\/booksee\.org\/dl\/[^"]+"/)?.[0];
   if (dl)
     throw new Error(
-      "BookSee only offers this book as FB2, and Harbor's reader does not open FB2 yet.",
+      "BookSee only offers this book as FB2, and Pier's reader does not open FB2 yet.",
     );
   throw new Error("BookSee shows no download link for this book.");
 }
@@ -703,7 +703,7 @@ export async function ebookozPopular(offset: number, signal?: AbortSignal): Prom
 
 export async function ebookozEpub(id: string): Promise<ArrayBuffer> {
   void id;
-  throw new Error("eBookoz is browse-only in Harbor: its file attachments require a site account.");
+  throw new Error("eBookoz is browse-only in Pier: its file attachments require a site account.");
 }
 
 /* ------------------------------ dispatch tables ----------------------------- */

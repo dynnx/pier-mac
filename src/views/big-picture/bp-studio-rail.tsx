@@ -196,7 +196,7 @@ export function BpStudioRail({
   const brand = (
     <>
       {mark ? <img src={mark} alt="" draggable={false} /> : <HarborMark />}
-      <span data-bp-nav-name>Harbor</span>
+      <span data-bp-nav-name>Pier</span>
     </>
   );
 

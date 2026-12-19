@@ -49,23 +49,23 @@ const studioPlugins: Record<string, string> = {
     "一次性暂停或恢复所有脚本插件，不会删除任何内容。下方开关决定在哪里调用它们。",
   "Plugin settings": "脚本插件设置",
   "Plugins are paused.": "脚本插件已暂停。",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "脚本插件会在 Harbor 不认识的网站上查找视频流。这里的一切都是你从自己选择的仓库安装的。",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "脚本插件会在 Pier 不认识的网站上查找视频流。这里的一切都是你从自己选择的仓库安装的。",
   "Press again to confirm.": "再按一次以确认。",
   "Refresh all": "全部刷新",
   Repository: "仓库",
   Room: "房间",
   "Room {code}": "房间 {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "运行所有被 Harbor 暂停的脚本插件。有响应的会恢复，其余保持暂停。",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "运行所有被 Pier 暂停的脚本插件。有响应的会恢复，其余保持暂停。",
   "Search add-ons": "搜索插件",
   "Search plugins": "搜索脚本插件",
   "Search the plugins for a title": "在脚本插件中搜索作品",
   "Show languages on plugin posters": "在脚本插件海报上显示语言",
   "Show quality on plugin posters": "在脚本插件海报上显示画质",
   "Skipped: {reason}": "已跳过：{reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "有些脚本插件会用条目的全部内容命名，所以语言写在标题里。Harbor 会读出它们并标在海报上。仅在脚本插件提供时显示。",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "有些脚本插件会用条目的全部内容命名，所以语言写在标题里。Pier 会读出它们并标在海报上。仅在脚本插件提供时显示。",
   "Song suggestions": "歌曲推荐",
   "Suggested by {name}": "{name} 推荐",
   "Test all": "全部测试",
@@ -82,8 +82,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "动画和漫画列表",
   "Film lists": "电影列表",
   "Sync between your devices": "在你的设备之间同步",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Harbor 关联的账户。打开任意一个即可连接或断开。",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Pier 关联的账户。打开任意一个即可连接或断开。",
 };
 
 export default studioPlugins;

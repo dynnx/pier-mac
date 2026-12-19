@@ -65,7 +65,7 @@ export const ASSISTANT_PAGES: readonly LinkTarget[] = [
 const titleSchema = {
   type: "object",
   properties: {
-    id: { type: "string", description: "Harbor id from an earlier tool result, if known." },
+    id: { type: "string", description: "Pier id from an earlier tool result, if known." },
     title: { type: "string" },
     year: { type: "number" },
     type: { type: "string", enum: ["movie", "series"] },
@@ -556,7 +556,7 @@ const TOOLS: Record<string, ToolDef> = {
       type: "function",
       function: {
         name: "open_title",
-        description: "Open a title's page in Harbor. Only when the user asks to open or go to it.",
+        description: "Open a title's page in Pier. Only when the user asks to open or go to it.",
         parameters: titleSchema,
       },
     },
@@ -575,7 +575,7 @@ const TOOLS: Record<string, ToolDef> = {
       function: {
         name: "open_page",
         description:
-          "Go to a section of Harbor. Only when the user asks to go there. settings-ai is the AI settings.",
+          "Go to a section of Pier. Only when the user asks to go there. settings-ai is the AI settings.",
         parameters: {
           type: "object",
           properties: { page: { type: "string", enum: [...ASSISTANT_PAGES] } },

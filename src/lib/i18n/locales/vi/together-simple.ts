@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "Mã này cần thêm liên kết mời. Hãy nhờ bạn của bạn gửi cho bạn.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "Bạn bè thấy tên, ảnh và nội dung bạn đang xem. Họ không bao giờ nhận được liên kết video, khóa hay thông tin đăng nhập của bạn.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "Phòng hoạt động mà không cần thiết lập gì. Relay riêng chỉ có ích nếu mạng của bạn chặn phòng, hoặc nếu bạn bè dùng Harbor cũ hơn.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "Phòng hoạt động mà không cần thiết lập gì. Relay riêng chỉ có ích nếu mạng của bạn chặn phòng, hoặc nếu bạn bè dùng Pier cũ hơn.",
   "Use my own relay": "Dùng relay của riêng tôi",
   "Set up a relay": "Thiết lập relay",
   "Invite Harbor friends": "Mời bạn bè trên Harbor",

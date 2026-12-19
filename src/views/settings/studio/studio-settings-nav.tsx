@@ -28,7 +28,7 @@ function useAccountLine(): string {
       user?.fullname ??
       user?.email?.split("@")[0] ??
       t("profile.fallback"));
-  if (harborServer()) return t("{name} on Harbor Server", { name });
+  if (harborServer()) return t("{name} on Pier Server", { name });
   if (IS_WEB) return t("{name} on the web", { name });
   return t("{name} on this computer", { name });
 }

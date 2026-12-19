@@ -22,12 +22,12 @@ const studioNotify: Record<string, string> = {
   "Failed {when}": "Échec {when}",
   "Downloading {title}": "Téléchargement de {title}",
   "Syncing your profile": "Synchronisation de votre profil",
-  "Downloading Harbor {version}": "Téléchargement de Harbor {version}",
+  "Downloading Pier {version}": "Téléchargement de Pier {version}",
   "Downloading the update": "Téléchargement de la mise à jour",
   "Checking for new episodes to download": "Recherche de nouveaux épisodes à télécharger",
   "Download finished": "Téléchargement terminé",
-  "Harbor {version} is ready to install": "Harbor {version} est prêt à être installé",
-  "Harbor {version} is available": "Harbor {version} est disponible",
+  "Pier {version} is ready to install": "Pier {version} est prêt à être installé",
+  "Pier {version} is available": "Pier {version} est disponible",
 };
 
 export default studioNotify;

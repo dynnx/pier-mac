@@ -1,9 +1,9 @@
 // Studio look on Google TV: theme names and the new empty and error pages.
 const googleTvStudio: Record<string, string> = {
-  "Harbor classic": "Harbor 经典",
-  "Quiet and dark, with a slim icon rail. Harbor's default look.":
-    "安静的深色外观，配一条细图标栏。Harbor 的默认外观。",
-  "Harbor's original look.": "Harbor 最初的外观。",
+  "Pier classic": "Pier 经典",
+  "Quiet and dark, with a slim icon rail. Pier's default look.":
+    "安静的深色外观，配一条细图标栏。Pier 的默认外观。",
+  "Pier's original look.": "Pier 最初的外观。",
   "Studio's typeface. One quiet sans everywhere.":
     "Studio 的字体。处处使用同一款素净的无衬线字体。",
   "Nothing saved yet": "尚未保存任何内容",
@@ -31,8 +31,8 @@ const googleTvStudio: Record<string, string> = {
   "Coming soon": "即将推出",
   "Start a room, or join one with the code a friend gives you.":
     "创建房间，或用朋友给你的代码加入。",
-  "Friends type {code} in Harbor, under Watch together.":
-    "朋友在 Harbor 的“一起观看”中输入 {code}。",
+  "Friends type {code} in Pier, under Watch together.":
+    "朋友在 Pier 的“一起观看”中输入 {code}。",
 };
 
 export default googleTvStudio;

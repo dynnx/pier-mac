@@ -536,7 +536,7 @@ export function WatchlistTab({
         emptyDescription={
           <>
             {tr(
-              'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.',
+              'Right-click any title in Pier or hit "Save to library" on its detail page to add it here.',
             )}
             {traktConnected
               ? tr(" Anything you save also syncs to your Trakt account.")

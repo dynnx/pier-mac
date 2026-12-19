@@ -30,9 +30,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "पोस्टर खोजे जा रहे हैं",
   "Finding the best source…": "सबसे अच्छा स्रोत खोजा जा रहा है…",
   "Found posters": "पोस्टर मिल गए",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor निजी बदलाव तुरंत लागू करता है। बाकी बदलावों के लिए आपकी पुष्टि चाहिए।",
-  "Harbor downloads": "Harbor डाउनलोड",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier निजी बदलाव तुरंत लागू करता है। बाकी बदलावों के लिए आपकी पुष्टि चाहिए।",
+  "Pier downloads": "Pier डाउनलोड",
   "Help me organize my library into collections.": "मेरी लाइब्रेरी को संग्रहों में व्यवस्थित करने में मदद करो।",
   "Help organize my library": "लाइब्रेरी व्यवस्थित करने में मदद",
   "Hide chats": "चैट छिपाएँ",

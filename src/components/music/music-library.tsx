@@ -493,7 +493,7 @@ export function MusicLibrary({
     "youtube",
   ];
   const sourceLabelFor = (value: LibraryFilter) =>
-    HARBOR.includes(value) ? "Harbor" : filterLabel(value);
+    HARBOR.includes(value) ? "Pier" : filterLabel(value);
   const currentSource = HARBOR.includes(filter) ? "all" : filter;
 
   return (

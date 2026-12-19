@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "أنت غير متصل بالإنترنت، لذا لا يمكن الوصول إلى {source}.",
   "{source} is down right now.": "{source} متوقف حاليًا.",
   "{source} is taking too long to answer.": "يستغرق {source} وقتًا طويلًا للرد.",
-  "{source} is blocking Harbor right now.": "{source} يحظر Harbor حاليًا.",
+  "{source} is blocking Pier right now.": "{source} يحظر Pier حاليًا.",
   "{source} wants a short break. Try again in a minute.":
     "يحتاج {source} إلى استراحة قصيرة. حاول مجددًا بعد دقيقة.",
   "{source} has changed, and its extension can't read it. It may need an update.":

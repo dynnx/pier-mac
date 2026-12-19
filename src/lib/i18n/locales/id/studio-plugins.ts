@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Jeda atau lanjutkan semua plugin sekaligus tanpa menghapus apa pun. Sakelar di bawah menentukan di mana plugin ditanya.",
   "Plugin settings": "Pengaturan plugin",
   "Plugins are paused.": "Plugin dijeda.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin mencari stream di situs yang tidak dikenal Harbor. Semua yang ada di sini kamu pasang sendiri, dari repositori pilihanmu.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugin mencari stream di situs yang tidak dikenal Pier. Semua yang ada di sini kamu pasang sendiri, dari repositori pilihanmu.",
   "Press again to confirm.": "Tekan lagi untuk mengonfirmasi.",
   "Refresh all": "Segarkan semua",
   Repository: "Repositori",
   Room: "Ruang",
   "Room {code}": "Ruang {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Menjalankan setiap plugin yang dijeda Harbor. Yang menjawab akan kembali; yang lain tetap dijeda.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Menjalankan setiap plugin yang dijeda Pier. Yang menjawab akan kembali; yang lain tetap dijeda.",
   "Search add-ons": "Cari addon",
   "Search plugins": "Cari plugin",
   "Search the plugins for a title": "Cari judul di plugin",
   "Show languages on plugin posters": "Tampilkan bahasa di poster plugin",
   "Show quality on plugin posters": "Tampilkan kualitas di poster plugin",
   "Skipped: {reason}": "Dilewati: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Beberapa plugin menamai daftar dengan semua isinya, jadi bahasanya ada di judul. Harbor membacanya kembali dan menandainya di poster. Hanya tampil jika plugin menyediakannya.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Beberapa plugin menamai daftar dengan semua isinya, jadi bahasanya ada di judul. Pier membacanya kembali dan menandainya di poster. Hanya tampil jika plugin menyediakannya.",
   "Song suggestions": "Saran lagu",
   "Suggested by {name}": "Disarankan oleh {name}",
   "Test all": "Uji semua",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Daftar anime dan manga",
   "Film lists": "Daftar film",
   "Sync between your devices": "Sinkron antar perangkat Anda",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Akun yang terhubung dengan Harbor. Buka salah satunya untuk menghubungkan atau memutuskannya.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Akun yang terhubung dengan Pier. Buka salah satunya untuk menghubungkan atau memutuskannya.",
 };
 
 export default studioPlugins;

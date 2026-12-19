@@ -16,9 +16,9 @@ const menuPosition: Record<string, string> = {
   "Show only icons until you move onto the menu.":
     "Chỉ hiện biểu tượng cho đến khi bạn chuyển vào menu.",
   "Use each theme's own layout": "Dùng bố cục riêng của từng chủ đề",
-  "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.": "Khi tắt, mọi chủ đề chỉ đổi màu giao diện mới của Harbor và không có gì dịch chuyển. Khi bật, các chủ đề dùng lại menu và trang riêng. Harbor classic luôn giữ thiết kế cũ.",
+  "Off, every theme recolors Pier's new look and nothing moves. On, themes bring back their own menus and pages. Pier classic always keeps the old design.": "Khi tắt, mọi chủ đề chỉ đổi màu giao diện mới của Pier và không có gì dịch chuyển. Khi bật, các chủ đề dùng lại menu và trang riêng. Pier classic luôn giữ thiết kế cũ.",
   "Menu style": "Kiểu menu",
-  "Classic is Harbor's old full-height menu. Both have the same pages.": "Cổ điển là menu cũ cao toàn màn hình của Harbor. Cả hai có cùng các trang.",
+  "Classic is Pier's old full-height menu. Both have the same pages.": "Cổ điển là menu cũ cao toàn màn hình của Pier. Cả hai có cùng các trang.",
   "Classic": "Cổ điển",
   "Floating": "Nổi",
   "Classic menu": "Menu cổ điển",

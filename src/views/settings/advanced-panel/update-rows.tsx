@@ -41,7 +41,7 @@ export function UpdatesRow() {
           : u.status === "downloaded"
             ? t("Downloaded. Ready to install and restart.")
             : u.status === "installing"
-              ? t("Installing. Harbor will restart.")
+              ? t("Installing. Pier will restart.")
               : u.status === "available"
                 ? t("A new version is ready to download.")
                 : u.status === "unavailable"
@@ -52,7 +52,7 @@ export function UpdatesRow() {
                       : t("You're on the latest version.")
                     : u.status === "error" && u.manualCheck
                       ? t("Couldn't reach the update server. Try again in a moment.")
-                      : t("Harbor checks automatically every few hours.");
+                      : t("Pier checks automatically every few hours.");
   return (
     <SettingRow
       icon={
@@ -68,12 +68,12 @@ export function UpdatesRow() {
             {ready && u.channel === "experimental" && u.experimentalVersion
               ? `${t("Experimental")} ${u.experimentalVersion}`
               : ready && u.version
-                ? t("Harbor {version} available", { version: u.version })
+                ? t("Pier {version} available", { version: u.version })
                 : installedExperimental
                   ? `${t("Experimental")} ${installedExperimental.experimentalVersion}`
                   : IS_HARBOR_PLUS
-                    ? t("Harbor Plus {version}", { version: PLUS_VERSION })
-                    : `Harbor ${__APP_VERSION__}`}
+                    ? t("Pier {version}", { version: PLUS_VERSION })
+                    : `Pier ${__APP_VERSION__}`}
           </span>
           {u.channel === "experimental" ? (
             <span className={`${QUAL} bg-accent-soft text-accent`}>{t("Experimental")}</span>
@@ -192,15 +192,15 @@ export function ModifyInstallationRow() {
   const desc =
     ask === "local"
       ? t(
-          "Harbor Setup {version} is already on this PC from your last update. Open it to change which features are installed; nothing changes unless you finish the installer.",
+          "Pier Setup {version} is already on this PC from your last update. Open it to change which features are installed; nothing changes unless you finish the installer.",
           { version: local?.version || "" },
         )
       : ask === "download"
         ? t(
-            "Harbor Setup isn't on this PC. Continuing downloads the full installer again and opens it, where you can change which features are installed.",
+            "Pier Setup isn't on this PC. Continuing downloads the full installer again and opens it, where you can change which features are installed.",
           )
         : t(
-            "Add or remove optional features — extensions, games, and the Music, eBook and Manga tabs. Changing them opens Harbor Setup.",
+            "Add or remove optional features — extensions, games, and the Music, eBook and Manga tabs. Changing them opens Pier Setup.",
           );
 
   return (
@@ -228,7 +228,7 @@ export function ModifyInstallationRow() {
             className={ROW_ACTION_PRIMARY}
             disabled={busy}
           >
-            {ask === "local" ? t("Open Harbor Setup") : t("Download and open")}
+            {ask === "local" ? t("Open Pier Setup") : t("Download and open")}
           </button>
         </div>
       ) : (

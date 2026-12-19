@@ -67,13 +67,13 @@ export function AmbienceSection() {
       <Section
         title={t("Screensaver")}
         subtitle={t(
-          "When Harbor sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.",
+          "When Pier sits idle in the foreground, it drifts through cinematic backdrops with a clock and what's trending. Any movement or key brings you back. Off by default.",
         )}
       >
         <SettingGroup>
           <ToggleRow
             label={t("Ambient screensaver")}
-            sub={t("Drift through cinematic backdrops while Harbor sits idle.")}
+            sub={t("Drift through cinematic backdrops while Pier sits idle.")}
             value={settings.screensaver}
             onChange={(v) => update({ screensaver: v })}
             leading={<Moon size={18} strokeWidth={2} />}
@@ -113,7 +113,7 @@ export function AmbienceSection() {
               <SettingRow
                 icon={<Hourglass size={18} strokeWidth={2} />}
                 label={t("Start after")}
-                desc={t("How long Harbor waits before drifting off.")}
+                desc={t("How long Pier waits before drifting off.")}
               >
                 <Picker
                   value={String(settings.screensaverDelayMin)}
@@ -322,11 +322,11 @@ export function DisplaySection() {
         </SettingGroup>
       </Section>
 
-      <Section title={t("Harbor cursor")} bare>
+      <Section title={t("Pier cursor")} bare>
         <SettingGroup>
           <ToggleRow
-            label={t("Harbor cursor")}
-            sub={t("Use Harbor's anchor as your mouse pointer.")}
+            label={t("Pier cursor")}
+            sub={t("Use Pier's anchor as your mouse pointer.")}
             value={settings.harborCursor}
             onChange={(harborCursor) => update({ harborCursor })}
             leading={
@@ -341,7 +341,7 @@ export function DisplaySection() {
           {settings.harborCursor && (
             <SliderRow
               label={t("settings.harborCursor.scale")}
-              desc={t("Adjust the size of Harbor's mouse pointer.")}
+              desc={t("Adjust the size of Pier's mouse pointer.")}
               icon={<ZoomIn size={18} strokeWidth={2} />}
               value={settings.harborCursorScale}
               {...HARBOR_CURSOR_SCALE}
@@ -355,14 +355,14 @@ export function DisplaySection() {
 
       <Section
         title={t("Liquid Glass")}
-        subtitle={t("Frosted, refractive surfaces on Harbor's floating controls.")}
+        subtitle={t("Frosted, refractive surfaces on Pier's floating controls.")}
       >
         <SettingGroup>
           <ToggleRow
             label={t("Use liquid glass")}
             newId="theme:liquid-glass"
             sub={t(
-              "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Harbor.",
+              "Use liquid glass for the search pill and row scroll arrows. The appearance settings below are shared by glass surfaces across Pier.",
             )}
             value={settings.liquidGlass}
             onChange={(v) => update({ liquidGlass: v })}
@@ -474,7 +474,7 @@ function MenuSection() {
             wide
             icon={<PanelLeft size={18} strokeWidth={2} />}
             label={t("Menu style")}
-            desc={t("Classic is Harbor's old full-height menu. Both have the same pages.")}
+            desc={t("Classic is Pier's old full-height menu. Both have the same pages.")}
           >
             <Segmented<StudioMenuStyle>
               value={studioMenuStyle(settings.studioMenuStyle)}
@@ -504,7 +504,7 @@ function MenuSection() {
         <ToggleRow
           label={t("Use each theme's own layout")}
           sub={t(
-            "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.",
+            "Off, every theme recolors Pier's new look and nothing moves. On, themes bring back their own menus and pages. Pier classic always keeps the old design.",
           )}
           value={settings.theme.ownLayouts === true}
           onChange={(on) =>

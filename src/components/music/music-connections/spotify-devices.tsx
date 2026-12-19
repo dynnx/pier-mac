@@ -175,9 +175,9 @@ export function SpotifyPlaybackTarget() {
           {legacySoloistTarget && (
             <p role="status" className="mt-2 text-[12px] leading-5 text-ink-muted">
               Harbor Soloist was previously saved as a remote device. It's now
-              controlled directly by Harbor's Soloist engine, and the saved
+              controlled directly by Pier's Soloist engine, and the saved
               selection will be corrected when the next song starts. Select
-              Harbor below to switch sooner (which may pause this song).
+              Pier below to switch sooner (which may pause this song).
             </p>
           )}
           <p className="mt-1 text-[12px] font-medium text-ink-muted" role="status">

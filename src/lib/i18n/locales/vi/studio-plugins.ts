@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Tạm dừng hoặc tiếp tục mọi plugin cùng lúc mà không gỡ gì. Công tắc bên dưới quyết định nơi chúng được hỏi.",
   "Plugin settings": "Cài đặt plugin",
   "Plugins are paused.": "Plugin đang tạm dừng.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Plugin tìm luồng phát trên các trang Harbor không biết. Mọi thứ ở đây đều do bạn cài, từ các kho lưu trữ bạn chọn.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Plugin tìm luồng phát trên các trang Pier không biết. Mọi thứ ở đây đều do bạn cài, từ các kho lưu trữ bạn chọn.",
   "Press again to confirm.": "Nhấn lần nữa để xác nhận.",
   "Refresh all": "Làm mới tất cả",
   Repository: "Kho lưu trữ",
   Room: "Phòng",
   "Room {code}": "Phòng {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Chạy mọi plugin mà Harbor đã tạm dừng. Plugin nào phản hồi sẽ trở lại; số còn lại vẫn tạm dừng.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Chạy mọi plugin mà Pier đã tạm dừng. Plugin nào phản hồi sẽ trở lại; số còn lại vẫn tạm dừng.",
   "Search add-ons": "Tìm tiện ích bổ sung",
   "Search plugins": "Tìm plugin",
   "Search the plugins for a title": "Tìm tựa đề trong plugin",
   "Show languages on plugin posters": "Hiện ngôn ngữ trên áp phích plugin",
   "Show quality on plugin posters": "Hiện chất lượng trên áp phích plugin",
   "Skipped: {reason}": "Đã bỏ qua: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Một số plugin đặt tên mục theo mọi thứ nó chứa, nên ngôn ngữ nằm trong tiêu đề. Harbor đọc lại và gắn nhãn trên áp phích. Chỉ hiện khi plugin cung cấp.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Một số plugin đặt tên mục theo mọi thứ nó chứa, nên ngôn ngữ nằm trong tiêu đề. Pier đọc lại và gắn nhãn trên áp phích. Chỉ hiện khi plugin cung cấp.",
   "Song suggestions": "Gợi ý bài hát",
   "Suggested by {name}": "{name} gợi ý",
   "Test all": "Kiểm tra tất cả",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Danh sách anime và manga",
   "Film lists": "Danh sách phim",
   "Sync between your devices": "Đồng bộ giữa các thiết bị",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Các tài khoản Harbor liên kết. Mở một tài khoản để kết nối hoặc ngắt kết nối.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Các tài khoản Pier liên kết. Mở một tài khoản để kết nối hoặc ngắt kết nối.",
 };
 
 export default studioPlugins;

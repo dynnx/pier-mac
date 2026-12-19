@@ -100,7 +100,7 @@ export function PluginSettingsModal({
       title={plugin.name}
       sub={t(
         harborServer()
-          ? "Settings this plugin asked for. Stored only in this browser and on your Harbor server."
+          ? "Settings this plugin asked for. Stored only in this browser and on your Pier server."
           : "Settings this plugin asked for. Stored on this computer only.",
       )}
       width={560}

@@ -80,14 +80,14 @@ test("a Seanime extension, and a mixed Seanime list", () => {
   assert.equal(many.isList, true);
 });
 
-test("a Seanime list with nothing Harbor can run says so", () => {
+test("a Seanime list with nothing Pier can run says so", () => {
   assert.equal(
     problemOf(() => readAddonJson([seanime("plugin")], AT)),
     "cannot-run",
   );
 });
 
-test("Harbor's own lists, by kind", () => {
+test("Pier's own lists, by kind", () => {
   const repo = (type?: string) => ({
     type,
     name: "Mine",
@@ -187,7 +187,7 @@ test("a video site, and a list of them", () => {
   assert.equal(list.entries[0].link, "https://x.test/PondConfig.json");
 });
 
-test("lists Harbor can't use are named, and the rest is unknown", () => {
+test("lists Pier can't use are named, and the rest is unknown", () => {
   assert.equal(
     problemOf(() => readAddonJson([{ name: "X", pkg: "a.b", apk: "x.apk" }], AT)),
     "mihon",

@@ -158,7 +158,7 @@ function Advanced() {
       </p>
       <p className="pt-2 text-[14px] leading-5 text-ink-muted">
         {t(
-          "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.",
+          "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.",
         )}
       </p>
       {hasRelay && (

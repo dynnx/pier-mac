@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "इस कोड के साथ आमंत्रण लिंक भी चाहिए। अपने दोस्त से भेजने को कहें।",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "दोस्त आपका नाम, आपकी तस्वीर और आप क्या देख रहे हैं, यह देखते हैं। उन्हें आपका वीडियो लिंक, कुंजियाँ या साइन-इन कभी नहीं मिलते।",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "रूम बिना कुछ सेट किए चलते हैं। आपका अपना रिले तभी काम आता है जब आपका नेटवर्क इन्हें रोकता हो, या किसी दोस्त के पास पुराना Harbor हो।",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "रूम बिना कुछ सेट किए चलते हैं। आपका अपना रिले तभी काम आता है जब आपका नेटवर्क इन्हें रोकता हो, या किसी दोस्त के पास पुराना Pier हो।",
   "Use my own relay": "मेरा अपना रिले इस्तेमाल करें",
   "Set up a relay": "रिले सेट करें",
   "Invite Harbor friends": "Harbor दोस्तों को बुलाएँ",

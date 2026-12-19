@@ -109,7 +109,7 @@ export function ServicesPane() {
   return (
     <div className="flex max-w-[880px] flex-col gap-3">
       <p className="text-[13px] text-ink-muted">
-        {t("Accounts Harbor links to. Open one to connect or disconnect it.")}
+        {t("Accounts Pier links to. Open one to connect or disconnect it.")}
       </p>
       <div
         className={`${PANEL} studio-stagger flex flex-col divide-y divide-edge-soft overflow-hidden`}

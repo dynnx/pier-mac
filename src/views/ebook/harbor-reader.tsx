@@ -376,18 +376,18 @@ const voiceDetail = (voice: ReaderNarrationVoice) =>
 
 const VOICE_SAMPLE_TEXT: Record<string, string> = {
   ar: "مرحباً، هذا نموذج قصير لاختبار نبرة الصوت ووضوح القراءة في هاربور.",
-  en: "Welcome to Harbor. This short sample helps you compare the voice, tone, and reading clarity.",
-  es: "Bienvenido a Harbor. Esta breve muestra permite comparar la voz, el tono y la claridad.",
-  fr: "Bienvenue dans Harbor. Ce court extrait permet de comparer la voix, le ton et la clarté.",
-  de: "Willkommen bei Harbor. Mit diesem kurzen Beispiel können Sie Stimme und Klarheit vergleichen.",
-  it: "Benvenuto in Harbor. Questo breve esempio aiuta a confrontare voce, tono e chiarezza.",
-  pt: "Bem-vindo ao Harbor. Esta breve amostra ajuda a comparar a voz, o tom e a clareza.",
-  ru: "Добро пожаловать в Harbor. Этот короткий пример поможет сравнить голос и ясность чтения.",
+  en: "Welcome to Pier. This short sample helps you compare the voice, tone, and reading clarity.",
+  es: "Bienvenido a Pier. Esta breve muestra permite comparar la voz, el tono y la claridad.",
+  fr: "Bienvenue dans Pier. Ce court extrait permet de comparer la voix, le ton et la clarté.",
+  de: "Willkommen bei Pier. Mit diesem kurzen Beispiel können Sie Stimme und Klarheit vergleichen.",
+  it: "Benvenuto in Pier. Questo breve esempio aiuta a confrontare voce, tono e chiarezza.",
+  pt: "Bem-vindo ao Pier. Esta breve amostra ajuda a comparar a voz, o tom e a clareza.",
+  ru: "Добро пожаловать в Pier. Этот короткий пример поможет сравнить голос и ясность чтения.",
   ja: "ハーバーへようこそ。この短いサンプルで、声の調子と読みやすさを比較できます。",
   ko: "하버에 오신 것을 환영합니다. 이 짧은 샘플로 목소리와 읽기 명료도를 비교할 수 있습니다.",
-  zh: "欢迎使用 Harbor。这个简短示例可以帮助你比较声音、语调和朗读清晰度。",
+  zh: "欢迎使用 Pier。这个简短示例可以帮助你比较声音、语调和朗读清晰度。",
   hi: "हार्बर में आपका स्वागत है। यह छोटा नमूना आवाज़ और पढ़ने की स्पष्टता की तुलना करता है।",
-  tr: "Harbor'a hoş geldiniz. Bu kısa örnek ses tonunu ve okuma netliğini karşılaştırır.",
+  tr: "Pier'a hoş geldiniz. Bu kısa örnek ses tonunu ve okuma netliğini karşılaştırır.",
 };
 const VOICE_SAMPLE_BY_LOCALE: Record<string, string> = {
   "ar-SA":
@@ -2473,7 +2473,7 @@ export function HarborReader({
         setNarrationNotice(
           /desktop app/i.test(message)
             ? t(
-                "Edge voices need the Harbor desktop app. Reading with the device voice.",
+                "Edge voices need the Pier desktop app. Reading with the device voice.",
               )
             : t(
                 "{voice} isn't answering right now, so your device's own voice is reading.",
@@ -3781,7 +3781,7 @@ export function HarborReader({
                     onClick={() => patchPrefs({ mode: "harbor" })}
                     className="mt-4 rounded-xl bg-raised px-4 py-2 text-sm text-ink"
                   >
-                    {t("Harbor")}
+                    {t("Pier")}
                   </button>
                 </div>
               ) : (
@@ -3853,7 +3853,7 @@ export function HarborReader({
                     className="mb-2 text-xs font-semibold uppercase tracking-[.24em]"
                     style={{ color: colors.muted }}
                   >
-                    {t("Harbor Reader")}
+                    {t("Pier Reader")}
                   </div>
                 )}
                 <h1 className="text-balance text-[1.85em] font-semibold leading-tight">
@@ -4865,7 +4865,7 @@ function Settings({
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              { mode: "harbor", label: t("Harbor"), icon: <Type size={18} /> },
+              { mode: "harbor", label: t("Pier"), icon: <Type size={18} /> },
               { mode: "book", label: t("Book"), icon: <BookOpen size={18} /> },
               {
                 mode: "continuous",

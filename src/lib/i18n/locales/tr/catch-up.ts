@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "Harbor'ı açmak",
-  "Harbor is locked": "Harbor kilitli",
+  "open Pier": "Pier'i açmak",
+  "Pier is locked": "Pier kilitli",
   Unlock: "Kilidi aç",
   "Home couldn't load right now": "Ana sayfa şu anda yüklenemedi",
   "Use offline mode": "Çevrimdışı modu kullan",
@@ -38,43 +38,43 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHub yeniden oturum açmanızı istiyor.",
   "The sync file on GitHub can't be read, so it is left alone.":
     "GitHub'daki eşitleme dosyası okunamıyor, bu yüzden olduğu gibi bırakıldı.",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHub ara vermenizi istiyor. Harbor kendiliğinden yeniden dener.",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "Son eşitleme başarısız oldu. Harbor kendiliğinden yeniden dener.",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHub ara vermenizi istiyor. Pier kendiliğinden yeniden dener.",
+  "The last sync didn't work. Pier tries again by itself.":
+    "Son eşitleme başarısız oldu. Pier kendiliğinden yeniden dener.",
   "Only profiles are synced while Nuvio is your account provider.":
     "Hesap sağlayıcınız Nuvio olduğu sürece yalnızca profiller eşitlenir.",
   "Not synced yet.": "Henüz eşitlenmedi.",
   "Open last channels": "Son kanalları aç",
   "Best quality": "En iyi kalite",
-  "When Harbor opens": "Harbor açıldığında",
-  "Open Harbor on": "Harbor'ın açılacağı sayfa",
+  "When Pier opens": "Pier açıldığında",
+  "Open Pier on": "Pier'in açılacağı sayfa",
   "The page you see first.": "İlk gördüğünüz sayfa.",
-  "Lock Harbor": "Harbor'ı kilitle",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "Harbor açılırken Touch ID, parolanız veya profilinizin PIN'i istenir.",
-  "Asks for your profile's PIN when Harbor opens.": "Harbor açılırken profilinizin PIN'i istenir.",
+  "Lock Pier": "Pier'i kilitle",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "Pier açılırken Touch ID, parolanız veya profilinizin PIN'i istenir.",
+  "Asks for your profile's PIN when Pier opens.": "Pier açılırken profilinizin PIN'i istenir.",
   "Give your profile a PIN first.": "Önce profilinize bir PIN verin.",
   "Live TV watch history": "Canlı TV izleme geçmişi",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "Son kullanılanlar ve En çok izlenenler altındaki kanallar. Favoriler ve sabitlenenler kalır.",
   "Your own app ID": "Kendi uygulama kimliğiniz",
   "App ID": "Uygulama kimliği",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "İsteğe bağlı. anilist.co/settings/developer adresinde oluşturduğunuz, yönlendirmesi https://anilist.co/api/v2/oauth/pin olan bir uygulama kullanın. Bir sonraki bağlantınızda kullanılır; Harbor'ınkini kullanmak için boş bırakın.",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "İsteğe bağlı. myanimelist.net/apiconfig adresinde oluşturduğunuz, Other türünde bir uygulama kullanın. Oturum açtıktan sonra geldiğiniz sayfanın adresini yapıştırın. Bir sonraki bağlantınızda kullanılır; Harbor'ınkini kullanmak için boş bırakın.",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "İsteğe bağlı. anilist.co/settings/developer adresinde oluşturduğunuz, yönlendirmesi https://anilist.co/api/v2/oauth/pin olan bir uygulama kullanın. Bir sonraki bağlantınızda kullanılır; Pier'inkini kullanmak için boş bırakın.",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "İsteğe bağlı. myanimelist.net/apiconfig adresinde oluşturduğunuz, Other türünde bir uygulama kullanın. Oturum açtıktan sonra geldiğiniz sayfanın adresini yapıştırın. Bir sonraki bağlantınızda kullanılır; Pier'inkini kullanmak için boş bırakın.",
   "Quality and size": "Kalite ve boyut",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "Her kaynak listesi için basit sınırlar. Bir kalite, boyut veya sezon sınırı geriye hiçbir şey bırakmayacaksa Harbor olanı gösterir. Seçici, neyin neden gizlendiğini her zaman söyler.",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "Her kaynak listesi için basit sınırlar. Bir kalite, boyut veya sezon sınırı geriye hiçbir şey bırakmayacaksa Pier olanı gösterir. Seçici, neyin neden gizlendiğini her zaman söyler.",
   "Lowest quality": "En düşük kalite",
   "Highest quality": "En yüksek kalite",
   "Largest file": "En büyük dosya",
   "Whole seasons are not counted, because their size says little about one episode.":
     "Bütün sezonlar sayılmaz, çünkü boyutları tek bir bölüm hakkında pek bir şey söylemez.",
   "Whole seasons in one file": "Tek dosyada bütün sezon",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "Bazı kaynaklar tam bir sezon içerir. Harbor içinden doğru bölümü oynatır.",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "Bazı kaynaklar tam bir sezon içerir. Pier içinden doğru bölümü oynatır.",
   "Hide cinema recordings": "Sinema çekimlerini gizle",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "Sinemada kamerayla kaydedilen filmleri, başka seçenek olmasa bile dışarıda bırakır.",
@@ -82,8 +82,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "HDR ve Dolby Vision'ı aynı kalitedeki diğer kaynakların önüne koyar. Ekranınız HDR göstermiyorsa kapatın.",
   "Tell me about new episodes": "Yeni bölümleri bana bildir",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "Harbor açıkken, İzlemeye Devam Et bölümündeki diziler için. Kendi hatırlatıcısı olan bir dizi onu kullanmayı sürdürür. Varsayılan olarak kapalıdır.",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "Pier açıkken, İzlemeye Devam Et bölümündeki diziler için. Kendi hatırlatıcısı olan bir dizi onu kullanmayı sürdürür. Varsayılan olarak kapalıdır.",
   "When it's out": "Yayınlandığında",
   "15 min before": "15 dk önce",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -144,10 +144,10 @@ const catchUp: Record<string, string> = {
     "Bunu tarayın veya github.com/login/device adresini açıp kodu girin.",
   "Address of GitHub's sign-in page": "GitHub oturum açma sayfasının adresi",
   "Waiting for GitHub": "GitHub bekleniyor",
-  "Harbor goes on by itself once GitHub has said yes.":
-    "GitHub onay verince Harbor kendiliğinden devam eder.",
-  "Signing in works in the Harbor app, not on this web page.":
-    "Oturum açma bu web sayfasında değil, Harbor uygulamasında çalışır.",
+  "Pier goes on by itself once GitHub has said yes.":
+    "GitHub onay verince Pier kendiliğinden devam eder.",
+  "Signing in works in the Pier app, not on this web page.":
+    "Oturum açma bu web sayfasında değil, Pier uygulamasında çalışır.",
   "Shows a code to enter on your phone.": "Telefonunuzda girmeniz için bir kod gösterir.",
   "Getting a code…": "Kod alınıyor…",
   "Sign out of GitHub?": "GitHub oturumu kapatılsın mı?",
@@ -155,13 +155,13 @@ const catchUp: Record<string, string> = {
     "1 kaynak sahte, eşleşmeyen veya sınırlarınızın dışında olduğu için gizlendi",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "{n} kaynak sahte, eşleşmeyen veya sınırlarınızın dışında olduğu için gizlendi",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "Tarayıcıdaki Harbor torrentleri kendi başına açamaz. Ayarlar'dan TorBox veya başka bir debrid hizmeti ekleyin ya da başka bir kaynak seçin.",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "Tarayıcıdaki Pier torrentleri kendi başına açamaz. Ayarlar'dan TorBox veya başka bir debrid hizmeti ekleyin ya da başka bir kaynak seçin.",
   "Harbor community": "Harbor topluluğu",
   "Enter this code at github.com/login/device": "Bu kodu github.com/login/device adresinde girin",
   "Copy code and open GitHub": "Kodu kopyala ve GitHub'ı aç",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "Kopyalandı. GitHub'a yapıştırın; Harbor kendiliğinden devam eder.",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "Kopyalandı. GitHub'a yapıştırın; Pier kendiliğinden devam eder.",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "Her cihazda bir kez oturum açın; profilleriniz, ayarlarınız, temalarınız, takımlarınız ve listeleriniz hepsinde aynı kalsın.",
   "Everything is kept in a secret gist of your own GitHub account.":

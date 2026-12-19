@@ -2,11 +2,11 @@
 const studioDiscover: Record<string, string> = {
   "Add to library": "Ajouter à la bibliothèque",
   "Also search {n} online services": "Chercher aussi dans {n} services en ligne",
-  "Manga and eBooks are turned off in this copy of Harbor.":
-    "Les mangas et livres numériques sont désactivés dans cette copie de Harbor.",
-  "Music is not available in this copy of Harbor.":
-    "La musique n’est pas disponible dans cette copie de Harbor.",
-  "Music needs the Harbor app": "La musique nécessite l’app Harbor",
+  "Manga and eBooks are turned off in this copy of Pier.":
+    "Les mangas et livres numériques sont désactivés dans cette copie de Pier.",
+  "Music is not available in this copy of Pier.":
+    "La musique n’est pas disponible dans cette copie de Pier.",
+  "Music needs the Pier app": "La musique nécessite l’app Pier",
   "No trailer found": "Aucune bande-annonce trouvée",
   "Nothing to read here yet": "Rien à lire ici pour l’instant",
   "Pause slideshow": "Mettre le diaporama en pause",

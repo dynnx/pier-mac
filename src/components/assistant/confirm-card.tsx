@@ -125,7 +125,7 @@ export function ConfirmCard({
           {t("Best match from your add-ons")}
         </dd>
         <dt className="text-ink-subtle">{t("Saves to")}</dt>
-        <dd className="min-w-0 truncate text-end text-ink-muted">{t("Harbor downloads")}</dd>
+        <dd className="min-w-0 truncate text-end text-ink-muted">{t("Pier downloads")}</dd>
       </dl>
       <div className="flex min-h-[52px] items-center gap-2 px-4 py-3">
         {action.state === "pending" && (

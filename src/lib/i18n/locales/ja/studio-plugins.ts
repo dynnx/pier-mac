@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "何も削除せずに、すべてのプラグインをまとめて一時停止または再開します。下のスイッチで問い合わせる場所を決めます。",
   "Plugin settings": "プラグインの設定",
   "Plugins are paused.": "プラグインは一時停止中です。",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "プラグインは Harbor が知らないサイトでストリームを探します。ここにあるものはすべて、あなたが選んだリポジトリから自分でインストールしたものです。",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "プラグインは Pier が知らないサイトでストリームを探します。ここにあるものはすべて、あなたが選んだリポジトリから自分でインストールしたものです。",
   "Press again to confirm.": "もう一度押して確定します。",
   "Refresh all": "すべて更新",
   Repository: "リポジトリ",
   Room: "ルーム",
   "Room {code}": "ルーム {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Harbor が停止したプラグインをすべて実行します。応答したものは復帰し、それ以外は停止したままです。",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Pier が停止したプラグインをすべて実行します。応答したものは復帰し、それ以外は停止したままです。",
   "Search add-ons": "アドオンを検索",
   "Search plugins": "プラグインを検索",
   "Search the plugins for a title": "プラグインでタイトルを検索",
   "Show languages on plugin posters": "プラグインのポスターに言語を表示",
   "Show quality on plugin posters": "プラグインのポスターに画質を表示",
   "Skipped: {reason}": "スキップ: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "一部のプラグインは項目名に中身をすべて書くため、言語がタイトルに含まれます。Harbor はそれを読み取ってポスターに表示します。プラグインが提供する場合のみ表示されます。",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "一部のプラグインは項目名に中身をすべて書くため、言語がタイトルに含まれます。Pier はそれを読み取ってポスターに表示します。プラグインが提供する場合のみ表示されます。",
   "Song suggestions": "曲のリクエスト",
   "Suggested by {name}": "{name} さんのおすすめ",
   "Test all": "すべてテスト",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "アニメとマンガのリスト",
   "Film lists": "映画リスト",
   "Sync between your devices": "デバイス間の同期",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Harbor が連携するアカウントです。開いて接続または接続解除できます。",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Pier が連携するアカウントです。開いて接続または接続解除できます。",
 };
 
 export default studioPlugins;

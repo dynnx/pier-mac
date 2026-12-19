@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "Harbor खोलने",
-  "Harbor is locked": "Harbor लॉक है",
+  "open Pier": "Pier खोलने",
+  "Pier is locked": "Pier लॉक है",
   Unlock: "अनलॉक करें",
   "Home couldn't load right now": "होम अभी लोड नहीं हो सका",
   "Use offline mode": "ऑफ़लाइन मोड इस्तेमाल करें",
@@ -38,43 +38,43 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHub चाहता है कि आप फिर से साइन इन करें।",
   "The sync file on GitHub can't be read, so it is left alone.":
     "GitHub पर सिंक फ़ाइल पढ़ी नहीं जा सकती, इसलिए उसे वैसा ही छोड़ दिया गया है।",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHub थोड़ा रुकने को कह रहा है। Harbor अपने आप फिर कोशिश करेगा।",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "पिछला सिंक नहीं हो सका। Harbor अपने आप फिर कोशिश करेगा।",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHub थोड़ा रुकने को कह रहा है। Pier अपने आप फिर कोशिश करेगा।",
+  "The last sync didn't work. Pier tries again by itself.":
+    "पिछला सिंक नहीं हो सका। Pier अपने आप फिर कोशिश करेगा।",
   "Only profiles are synced while Nuvio is your account provider.":
     "जब तक Nuvio आपका खाता प्रदाता है, केवल प्रोफ़ाइलें सिंक होती हैं।",
   "Not synced yet.": "अभी तक सिंक नहीं हुआ।",
   "Open last channels": "पिछले चैनल खोलें",
   "Best quality": "सबसे अच्छी क्वालिटी",
-  "When Harbor opens": "Harbor खुलने पर",
-  "Open Harbor on": "Harbor इस पेज पर खोलें",
+  "When Pier opens": "Pier खुलने पर",
+  "Open Pier on": "Pier इस पेज पर खोलें",
   "The page you see first.": "वह पेज जो आपको सबसे पहले दिखता है।",
-  "Lock Harbor": "Harbor लॉक करें",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "Harbor खुलने पर Touch ID, आपका पासवर्ड या आपकी प्रोफ़ाइल का PIN माँगता है।",
-  "Asks for your profile's PIN when Harbor opens.": "Harbor खुलने पर आपकी प्रोफ़ाइल का PIN माँगता है।",
+  "Lock Pier": "Pier लॉक करें",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "Pier खुलने पर Touch ID, आपका पासवर्ड या आपकी प्रोफ़ाइल का PIN माँगता है।",
+  "Asks for your profile's PIN when Pier opens.": "Pier खुलने पर आपकी प्रोफ़ाइल का PIN माँगता है।",
   "Give your profile a PIN first.": "पहले अपनी प्रोफ़ाइल के लिए PIN सेट करें।",
   "Live TV watch history": "लाइव TV देखने का इतिहास",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "हालिया और सबसे ज़्यादा देखे गए के चैनल। पसंदीदा और पिन किए गए चैनल बने रहते हैं।",
   "Your own app ID": "आपकी अपनी ऐप ID",
   "App ID": "ऐप ID",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "वैकल्पिक। anilist.co/settings/developer पर बनाई अपनी ऐप इस्तेमाल करें, जिसका रीडायरेक्ट https://anilist.co/api/v2/oauth/pin हो। यह अगली बार कनेक्ट करने पर इस्तेमाल होगी; Harbor की ऐप के लिए इसे खाली छोड़ दें।",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "वैकल्पिक। myanimelist.net/apiconfig पर बनाई अपनी Other प्रकार की ऐप इस्तेमाल करें। साइन इन करने के बाद जो पेज खुले, उसका पता यहाँ पेस्ट करें। यह अगली बार कनेक्ट करने पर इस्तेमाल होगी; Harbor की ऐप के लिए इसे खाली छोड़ दें।",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "वैकल्पिक। anilist.co/settings/developer पर बनाई अपनी ऐप इस्तेमाल करें, जिसका रीडायरेक्ट https://anilist.co/api/v2/oauth/pin हो। यह अगली बार कनेक्ट करने पर इस्तेमाल होगी; Pier की ऐप के लिए इसे खाली छोड़ दें।",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "वैकल्पिक। myanimelist.net/apiconfig पर बनाई अपनी Other प्रकार की ऐप इस्तेमाल करें। साइन इन करने के बाद जो पेज खुले, उसका पता यहाँ पेस्ट करें। यह अगली बार कनेक्ट करने पर इस्तेमाल होगी; Pier की ऐप के लिए इसे खाली छोड़ दें।",
   "Quality and size": "क्वालिटी और साइज़",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "स्रोतों की हर सूची के लिए आसान सीमाएँ। अगर क्वालिटी, साइज़ या सीज़न की सीमा से कुछ भी न बचे, तो Harbor जो उपलब्ध है वह दिखाता है। चयन विंडो हमेशा बताती है कि क्या छिपाया गया और क्यों।",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "स्रोतों की हर सूची के लिए आसान सीमाएँ। अगर क्वालिटी, साइज़ या सीज़न की सीमा से कुछ भी न बचे, तो Pier जो उपलब्ध है वह दिखाता है। चयन विंडो हमेशा बताती है कि क्या छिपाया गया और क्यों।",
   "Lowest quality": "न्यूनतम क्वालिटी",
   "Highest quality": "अधिकतम क्वालिटी",
   "Largest file": "सबसे बड़ी फ़ाइल",
   "Whole seasons are not counted, because their size says little about one episode.":
     "पूरे सीज़न नहीं गिने जाते, क्योंकि उनका साइज़ एक एपिसोड के बारे में कम बताता है।",
   "Whole seasons in one file": "एक फ़ाइल में पूरा सीज़न",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "कुछ स्रोतों में पूरा सीज़न होता है। Harbor उसमें से सही एपिसोड चलाता है।",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "कुछ स्रोतों में पूरा सीज़न होता है। Pier उसमें से सही एपिसोड चलाता है।",
   "Hide cinema recordings": "सिनेमाघर की रिकॉर्डिंग छिपाएँ",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "सिनेमाघर में कैमरे से रिकॉर्ड की गई फ़िल्में हटाता है, चाहे और कुछ न हो।",
@@ -82,8 +82,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "HDR और Dolby Vision को समान क्वालिटी के दूसरे स्रोतों से आगे रखता है। अगर आपकी स्क्रीन HDR नहीं दिखाती, तो इसे बंद करें।",
   "Tell me about new episodes": "मुझे नए एपिसोड के बारे में बताएँ",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "देखना जारी रखें के शो के लिए, जब तक Harbor खुला है। जिस शो का अपना रिमाइंडर है, वह उसी का इस्तेमाल करता रहेगा। डिफ़ॉल्ट रूप से बंद।",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "देखना जारी रखें के शो के लिए, जब तक Pier खुला है। जिस शो का अपना रिमाइंडर है, वह उसी का इस्तेमाल करता रहेगा। डिफ़ॉल्ट रूप से बंद।",
   "When it's out": "आते ही",
   "15 min before": "15 मिनट पहले",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -141,10 +141,10 @@ const catchUp: Record<string, string> = {
     "इसे स्कैन करें, या github.com/login/device खोलें, और कोड डालें।",
   "Address of GitHub's sign-in page": "GitHub के साइन-इन पेज का पता",
   "Waiting for GitHub": "GitHub का इंतज़ार है",
-  "Harbor goes on by itself once GitHub has said yes.":
-    "GitHub की मंज़ूरी मिलते ही Harbor अपने आप आगे बढ़ेगा।",
-  "Signing in works in the Harbor app, not on this web page.":
-    "साइन इन Harbor ऐप में काम करता है, इस वेब पेज पर नहीं।",
+  "Pier goes on by itself once GitHub has said yes.":
+    "GitHub की मंज़ूरी मिलते ही Pier अपने आप आगे बढ़ेगा।",
+  "Signing in works in the Pier app, not on this web page.":
+    "साइन इन Pier ऐप में काम करता है, इस वेब पेज पर नहीं।",
   "Shows a code to enter on your phone.": "आपके फ़ोन पर डालने के लिए एक कोड दिखाता है।",
   "Getting a code…": "कोड लिया जा रहा है…",
   "Sign out of GitHub?": "GitHub से साइन आउट करें?",
@@ -152,13 +152,13 @@ const catchUp: Record<string, string> = {
     "1 स्रोत छिपाया गया: नकली, बेमेल या आपकी सीमाओं से बाहर",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "{n} स्रोत छिपाए गए: नकली, बेमेल या आपकी सीमाओं से बाहर",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "ब्राउज़र में Harbor टोरेंट अपने आप नहीं खोल सकता। सेटिंग्स में TorBox या कोई दूसरी debrid सेवा जोड़ें, या कोई दूसरा स्रोत चुनें।",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "ब्राउज़र में Pier टोरेंट अपने आप नहीं खोल सकता। सेटिंग्स में TorBox या कोई दूसरी debrid सेवा जोड़ें, या कोई दूसरा स्रोत चुनें।",
   "Harbor community": "Harbor समुदाय",
   "Enter this code at github.com/login/device": "यह कोड github.com/login/device पर डालें",
   "Copy code and open GitHub": "कोड कॉपी करें और GitHub खोलें",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "कॉपी हो गया। इसे GitHub पर पेस्ट करें; Harbor अपने आप आगे बढ़ेगा।",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "कॉपी हो गया। इसे GitHub पर पेस्ट करें; Pier अपने आप आगे बढ़ेगा।",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "हर डिवाइस पर एक बार साइन इन करें, और आपकी प्रोफ़ाइलें, सेटिंग्स, थीम, टीमें और सूचियाँ सभी पर एक जैसी रहेंगी।",
   "Everything is kept in a secret gist of your own GitHub account.":

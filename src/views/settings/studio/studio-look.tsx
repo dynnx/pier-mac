@@ -68,14 +68,14 @@ export function StudioLookSection({ general = false }: { general?: boolean }) {
         description={
           onLook
             ? LOOKS.find((look) => look.id === current)?.blurb
-            : t("You are using another Harbor theme. Pick a look here to switch back.")
+            : t("You are using another Pier theme. Pick a look here to switch back.")
         }
         trailing={<Select label={t("Theme")} value={current} options={options} onChange={choose} />}
       />
       {general && (
         <SRow
           title={t("More themes")}
-          description={t("Every Harbor theme, your own themes, fonts and the app icon.")}
+          description={t("Every Pier theme, your own themes, fonts and the app icon.")}
           onClick={() => setActive("theme")}
           trailing={<ChevronRight size={16} className="dir-icon text-ink-subtle" aria-hidden />}
         />

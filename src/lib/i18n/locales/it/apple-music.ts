@@ -2,19 +2,19 @@
 const appleMusic: Record<string, string> = {
   "music.appleMusic.title": "Libreria di Apple Music",
   "music.appleMusic.intro":
-    "Sfoglia e riproduci playlist, brani e album dell’app Musica su questo Mac. Premi Connetti, poi consenti a Harbor di controllare Musica quando macOS lo chiede.",
+    "Sfoglia e riproduci playlist, brani e album dell’app Musica su questo Mac. Premi Connetti, poi consenti a Pier di controllare Musica quando macOS lo chiede.",
   "music.appleMusic.audio":
-    "Apple Music suona tramite l’app Musica, quindi equalizzatore, dissolvenza, altoparlanti e download di Harbor non si applicano.",
+    "Apple Music suona tramite l’app Musica, quindi equalizzatore, dissolvenza, altoparlanti e download di Pier non si applicano.",
   "music.appleMusic.refresh": "Aggiorna",
   "music.appleMusic.empty":
     "La tua libreria è ancora vuota. Aggiungi brani o playlist nell’app Musica, poi aggiorna.",
   "music.appleMusic.connecting":
-    "Lettura della libreria di Musica. Se macOS chiede se Harbor può controllare Musica, scegli Consenti.",
+    "Lettura della libreria di Musica. Se macOS chiede se Pier può controllare Musica, scegli Consenti.",
   "music.appleMusic.missing": "L’app Musica non è stata trovata su questo Mac.",
   "music.appleMusic.permission":
-    "Harbor non è autorizzato a controllare Musica. Apri Impostazioni di Sistema, Privacy e sicurezza, Automazione, attiva Musica sotto Harbor e riconnetti.",
+    "Pier non è autorizzato a controllare Musica. Apri Impostazioni di Sistema, Privacy e sicurezza, Automazione, attiva Musica sotto Pier e riconnetti.",
   "music.appleMusic.unreachable":
-    "Harbor non è riuscito a raggiungere l’app Musica. Apri Musica e riprova.",
+    "Pier non è riuscito a raggiungere l’app Musica. Apri Musica e riprova.",
   "music.appleMusic.timeout":
     "L’app Musica ha impiegato troppo tempo a rispondere. Controlla se mostra un messaggio, poi riprova.",
   "music.appleMusic.failed": "L’app Musica non è riuscita a farlo. Riprova.",
@@ -31,7 +31,7 @@ const appleMusic: Record<string, string> = {
   "music.appleMusic.row.artists": "Artisti di Apple Music",
   "music.appleMusic.row.artist-albums": "Album",
   "music.cast.appleMusic":
-    "Apple Music suona all’interno dell’app Musica e non può essere inviato da Harbor. Usa AirPlay in Musica.",
+    "Apple Music suona all’interno dell’app Musica e non può essere inviato da Pier. Usa AirPlay in Musica.",
 };
 
 export default appleMusic;

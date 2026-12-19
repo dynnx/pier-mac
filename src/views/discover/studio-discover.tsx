@@ -202,7 +202,7 @@ export function StudioDiscoverPage({
                 <EmptyState
                   icon={<BookOpen size={20} aria-hidden />}
                   title={t("Nothing to read here yet")}
-                  description={t("Manga and eBooks are turned off in this copy of Harbor.")}
+                  description={t("Manga and eBooks are turned off in this copy of Pier.")}
                 />
               ))}
             {shownTab === "listen" &&
@@ -211,8 +211,8 @@ export function StudioDiscoverPage({
               ) : (
                 <EmptyState
                   icon={<Headphones size={20} aria-hidden />}
-                  title={t("Music needs the Harbor app")}
-                  description={t("Music is not available in this copy of Harbor.")}
+                  title={t("Music needs the Pier app")}
+                  description={t("Music is not available in this copy of Pier.")}
                 />
               ))}
           </div>

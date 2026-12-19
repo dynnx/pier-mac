@@ -16,9 +16,9 @@ const menuPosition: Record<string, string> = {
   "Show only icons until you move onto the menu.":
     "メニューに移動するまでアイコンだけを表示します。",
   "Use each theme's own layout": "テーマごとのレイアウトを使う",
-  "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.": "オフの場合、どのテーマも Harbor の新しい見た目の色だけを変え、配置は動きません。オンの場合、テーマ独自のメニューとページに戻ります。Harbor classic は常に以前のデザインのままです。",
+  "Off, every theme recolors Pier's new look and nothing moves. On, themes bring back their own menus and pages. Pier classic always keeps the old design.": "オフの場合、どのテーマも Pier の新しい見た目の色だけを変え、配置は動きません。オンの場合、テーマ独自のメニューとページに戻ります。Pier classic は常に以前のデザインのままです。",
   "Menu style": "メニューのスタイル",
-  "Classic is Harbor's old full-height menu. Both have the same pages.": "クラシックは以前の Harbor の縦いっぱいのメニューです。ページはどちらも同じです。",
+  "Classic is Pier's old full-height menu. Both have the same pages.": "クラシックは以前の Pier の縦いっぱいのメニューです。ページはどちらも同じです。",
   "Classic": "クラシック",
   "Floating": "フローティング",
   "Classic menu": "クラシックメニュー",

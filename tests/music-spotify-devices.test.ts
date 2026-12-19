@@ -63,7 +63,7 @@ test("the managed Harbor Soloist device is not an independent remote output", ()
   assert.equal(api.selectableSpotifyDevices(options).length, 3);
 });
 
-test("clearing the target sends null, so playback returns to Harbor", async () => {
+test("clearing the target sends null, so playback returns to Pier", async () => {
   const { api, calls } = load();
   await api.setSpotifyPlaybackTarget(null);
   assert.deepEqual(calls, [{ command: "music_spotify_set_device", args: { device: null } }]);

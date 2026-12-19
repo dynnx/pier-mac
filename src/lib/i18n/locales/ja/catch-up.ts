@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "Harborを開く",
-  "Harbor is locked": "Harborはロックされています",
+  "open Pier": "Pierを開く",
+  "Pier is locked": "Pierはロックされています",
   Unlock: "ロックを解除",
   "Home couldn't load right now": "ホームを読み込めませんでした",
   "Use offline mode": "オフラインモードを使う",
@@ -38,35 +38,35 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHubにもう一度サインインする必要があります。",
   "The sync file on GitHub can't be read, so it is left alone.":
     "GitHub上の同期ファイルを読み取れないため、そのまま残してあります。",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHubから間隔を空けるよう求められています。Harborが自動で再試行します。",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "前回の同期に失敗しました。Harborが自動で再試行します。",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHubから間隔を空けるよう求められています。Pierが自動で再試行します。",
+  "The last sync didn't work. Pier tries again by itself.":
+    "前回の同期に失敗しました。Pierが自動で再試行します。",
   "Only profiles are synced while Nuvio is your account provider.":
     "アカウントの提供元がNuvioの間は、プロフィールだけが同期されます。",
   "Not synced yet.": "まだ同期していません。",
   "Open last channels": "前回のチャンネルを開く",
   "Best quality": "最高画質",
-  "When Harbor opens": "Harborを開いたとき",
-  "Open Harbor on": "最初に開くページ",
+  "When Pier opens": "Pierを開いたとき",
+  "Open Pier on": "最初に開くページ",
   "The page you see first.": "最初に表示されるページです。",
-  "Lock Harbor": "Harborをロック",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "Harborを開くときに、Touch ID、パスワード、またはプロフィールのPINを求めます。",
-  "Asks for your profile's PIN when Harbor opens.":
-    "Harborを開くときに、プロフィールのPINを求めます。",
+  "Lock Pier": "Pierをロック",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "Pierを開くときに、Touch ID、パスワード、またはプロフィールのPINを求めます。",
+  "Asks for your profile's PIN when Pier opens.":
+    "Pierを開くときに、プロフィールのPINを求めます。",
   "Give your profile a PIN first.": "先にプロフィールのPINを設定してください。",
   "Live TV watch history": "ライブTVの視聴履歴",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "「最近」と「よく見るチャンネル」のチャンネルです。お気に入りとピン留めは残ります。",
   "Your own app ID": "自分のアプリID",
   "App ID": "アプリID",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "任意です。anilist.co/settings/developer で作成し、リダイレクト先を https://anilist.co/api/v2/oauth/pin にしたアプリを使えます。次に接続するときから使われます。Harborのものを使う場合は空のままにしてください。",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "任意です。myanimelist.net/apiconfig で作成した、種類が Other のアプリを使えます。サインイン後に表示されたページのアドレスを貼り付けてください。次に接続するときから使われます。Harborのものを使う場合は空のままにしてください。",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "任意です。anilist.co/settings/developer で作成し、リダイレクト先を https://anilist.co/api/v2/oauth/pin にしたアプリを使えます。次に接続するときから使われます。Pierのものを使う場合は空のままにしてください。",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "任意です。myanimelist.net/apiconfig で作成した、種類が Other のアプリを使えます。サインイン後に表示されたページのアドレスを貼り付けてください。次に接続するときから使われます。Pierのものを使う場合は空のままにしてください。",
   "Quality and size": "画質とサイズ",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
     "すべてのソース一覧に使われる簡単な制限です。画質、サイズ、シーズンの制限で何も残らない場合は、あるものを表示します。何をなぜ隠したかは、選択画面に必ず表示されます。",
   "Lowest quality": "最低画質",
   "Highest quality": "最高画質",
@@ -74,8 +74,8 @@ const catchUp: Record<string, string> = {
   "Whole seasons are not counted, because their size says little about one episode.":
     "シーズン全体は対象外です。そのサイズからは1話のことがほとんど分からないためです。",
   "Whole seasons in one file": "1ファイルにまとまったシーズン全体",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "シーズン全体を含むソースがあります。Harborはその中から正しいエピソードを再生します。",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "シーズン全体を含むソースがあります。Pierはその中から正しいエピソードを再生します。",
   "Hide cinema recordings": "映画館での録画を隠す",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "映画館でカメラで録画された映画を、ほかに何もない場合でも除外します。",
@@ -83,8 +83,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "同じ画質のほかのソースより、HDRとDolby Visionを先に並べます。画面がHDRに対応していない場合はオフにしてください。",
   "Tell me about new episodes": "新しいエピソードを知らせる",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "Harborを開いている間、「続きを見る」の番組が対象です。個別のリマインダーがある番組は、そちらを使い続けます。初期設定はオフです。",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "Pierを開いている間、「続きを見る」の番組が対象です。個別のリマインダーがある番組は、そちらを使い続けます。初期設定はオフです。",
   "When it's out": "公開されたとき",
   "15 min before": "15分前",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -143,10 +143,10 @@ const catchUp: Record<string, string> = {
     "これをスキャンするか、github.com/login/device を開いて、コードを入力してください。",
   "Address of GitHub's sign-in page": "GitHubのサインインページのアドレス",
   "Waiting for GitHub": "GitHubを待っています",
-  "Harbor goes on by itself once GitHub has said yes.":
-    "GitHubで承認されると、Harborが自動で続行します。",
-  "Signing in works in the Harbor app, not on this web page.":
-    "サインインはこのWebページではなく、Harborアプリで行えます。",
+  "Pier goes on by itself once GitHub has said yes.":
+    "GitHubで承認されると、Pierが自動で続行します。",
+  "Signing in works in the Pier app, not on this web page.":
+    "サインインはこのWebページではなく、Pierアプリで行えます。",
   "Shows a code to enter on your phone.": "スマートフォンで入力するコードを表示します。",
   "Getting a code…": "コードを取得しています…",
   "Sign out of GitHub?": "GitHubからサインアウトしますか？",
@@ -154,14 +154,14 @@ const catchUp: Record<string, string> = {
     "偽物、不一致、または制限外のため、1件のソースを非表示にしました",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "偽物、不一致、または制限外のため、{n}件のソースを非表示にしました",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "ブラウザー版のHarborは、単独ではトレントを開けません。設定でTorBoxなどのdebridサービスを追加するか、別のソースを選んでください。",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "ブラウザー版のPierは、単独ではトレントを開けません。設定でTorBoxなどのdebridサービスを追加するか、別のソースを選んでください。",
   "Harbor community": "Harborコミュニティ",
   "Enter this code at github.com/login/device":
     "このコードを github.com/login/device で入力してください",
   "Copy code and open GitHub": "コードをコピーしてGitHubを開く",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "コピーしました。GitHubに貼り付けると、Harborが自動で続行します。",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "コピーしました。GitHubに貼り付けると、Pierが自動で続行します。",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "各デバイスで一度サインインすると、プロフィール、設定、テーマ、チーム、リストがすべてのデバイスで同じになります。",
   "Everything is kept in a secret gist of your own GitHub account.":

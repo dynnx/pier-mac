@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Hiçbir şeyi kaldırmadan tüm uzantıları tek seferde duraklatın veya sürdürün. Aşağıdaki anahtar nerede sorulacaklarını belirler.",
   "Plugin settings": "Uzantı ayarları",
   "Plugins are paused.": "Uzantılar duraklatıldı.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Uzantılar, Harbor'ın bilmediği sitelerde yayın arar. Buradaki her şeyi siz, seçtiğiniz depolardan kurdunuz.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Uzantılar, Pier'in bilmediği sitelerde yayın arar. Buradaki her şeyi siz, seçtiğiniz depolardan kurdunuz.",
   "Press again to confirm.": "Onaylamak için tekrar basın.",
   "Refresh all": "Tümünü yenile",
   Repository: "Depo",
   Room: "Oda",
   "Room {code}": "Oda {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Harbor'ın duraklattığı her uzantıyı çalıştırır. Yanıt veren geri gelir; diğerleri duraklatılmış kalır.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Pier'in duraklattığı her uzantıyı çalıştırır. Yanıt veren geri gelir; diğerleri duraklatılmış kalır.",
   "Search add-ons": "Eklenti ara",
   "Search plugins": "Uzantı ara",
   "Search the plugins for a title": "Uzantılarda bir başlık ara",
   "Show languages on plugin posters": "Uzantı afişlerinde dilleri göster",
   "Show quality on plugin posters": "Uzantı afişlerinde kaliteyi göster",
   "Skipped: {reason}": "Atlandı: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Bazı uzantılar bir kaydı içerdiği her şeye göre adlandırır, bu yüzden dilleri başlıkta yer alır. Harbor bunları okuyup afişte gösterir. Yalnızca uzantı bunu sağlıyorsa gösterilir.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Bazı uzantılar bir kaydı içerdiği her şeye göre adlandırır, bu yüzden dilleri başlıkta yer alır. Pier bunları okuyup afişte gösterir. Yalnızca uzantı bunu sağlıyorsa gösterilir.",
   "Song suggestions": "Şarkı önerileri",
   "Suggested by {name}": "{name} önerdi",
   "Test all": "Tümünü test et",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Anime ve manga listeleri",
   "Film lists": "Film listeleri",
   "Sync between your devices": "Cihazların arasında eşitleme",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Harbor'ın bağlandığı hesaplar. Bağlamak veya bağlantısını kesmek için birini açın.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Pier'in bağlandığı hesaplar. Bağlamak veya bağlantısını kesmek için birini açın.",
 };
 
 export default studioPlugins;

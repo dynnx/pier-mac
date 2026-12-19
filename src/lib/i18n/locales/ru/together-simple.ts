@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "Для этого кода нужна и ссылка-приглашение. Попросите друга прислать её.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "Друзья видят ваше имя, картинку и то, что вы смотрите. Ссылку на видео, ключи и данные для входа они никогда не получают.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "Комнаты работают без всякой настройки. Свой ретранслятор нужен, только если ваша сеть их блокирует или у друга старая версия Harbor.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "Комнаты работают без всякой настройки. Свой ретранслятор нужен, только если ваша сеть их блокирует или у друга старая версия Pier.",
   "Use my own relay": "Использовать мой ретранслятор",
   "Set up a relay": "Настроить ретранслятор",
   "Invite Harbor friends": "Пригласить друзей из Harbor",

@@ -381,7 +381,7 @@ function RailBrand({ classic, onSelect }: { classic: boolean; onSelect: () => vo
         <button
           type="button"
           data-rail-brand
-          aria-label="Harbor"
+          aria-label="Pier"
           onClick={onSelect}
           className="flex h-12 w-full items-center gap-0.5 rounded-[10px] px-1.5 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/60"
         >
@@ -397,14 +397,7 @@ function RailBrand({ classic, onSelect }: { classic: boolean; onSelect: () => vo
                 transform: "translateY(2px)",
               }}
             >
-              Harb
-              <span
-                className="inline-block"
-                style={{ transform: "rotate(7deg)", transformOrigin: "50% 65%" }}
-              >
-                o
-              </span>
-              r
+              Pier
             </span>
           )}
         </button>
@@ -415,7 +408,7 @@ function RailBrand({ classic, onSelect }: { classic: boolean; onSelect: () => vo
       <button
         type="button"
         data-rail-brand
-        aria-label="Harbor"
+        aria-label="Pier"
         onClick={onSelect}
         className="flex h-9 w-full items-center gap-[11px] rounded-[10px] px-[9px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/60"
       >
@@ -423,7 +416,7 @@ function RailBrand({ classic, onSelect }: { classic: boolean; onSelect: () => vo
         {wordmark ? (
           <img src={wordmark} alt="" draggable={false} className="h-5 w-auto object-contain" />
         ) : (
-          <span className="text-[17px] font-semibold leading-none tracking-tight">Harbor</span>
+          <span className="text-[17px] font-semibold leading-none tracking-tight">Pier</span>
         )}
       </button>
     </div>

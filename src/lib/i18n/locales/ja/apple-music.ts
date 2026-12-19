@@ -2,17 +2,17 @@
 const appleMusic: Record<string, string> = {
   "music.appleMusic.title": "Apple Musicライブラリ",
   "music.appleMusic.intro":
-    "このMacの「ミュージック」アプリにあるプレイリスト、曲、アルバムを表示して再生できます。「接続」を押し、macOSに尋ねられたらHarborによる「ミュージック」の制御を許可してください。",
+    "このMacの「ミュージック」アプリにあるプレイリスト、曲、アルバムを表示して再生できます。「接続」を押し、macOSに尋ねられたらPierによる「ミュージック」の制御を許可してください。",
   "music.appleMusic.audio":
-    "Apple Musicは「ミュージック」アプリから再生されるため、Harborのイコライザー、クロスフェード、スピーカー、ダウンロードは適用されません。",
+    "Apple Musicは「ミュージック」アプリから再生されるため、Pierのイコライザー、クロスフェード、スピーカー、ダウンロードは適用されません。",
   "music.appleMusic.refresh": "更新",
   "music.appleMusic.empty":
     "ライブラリにはまだ何もありません。「ミュージック」アプリで曲やプレイリストを追加してから更新してください。",
   "music.appleMusic.connecting":
-    "ライブラリを読み込んでいます。Harborが「ミュージック」を制御してよいかmacOSに尋ねられたら、「許可」を選んでください。",
+    "ライブラリを読み込んでいます。Pierが「ミュージック」を制御してよいかmacOSに尋ねられたら、「許可」を選んでください。",
   "music.appleMusic.missing": "このMacに「ミュージック」アプリが見つかりません。",
   "music.appleMusic.permission":
-    "Harborに「ミュージック」の制御が許可されていません。「システム設定」の「プライバシーとセキュリティ」、「オートメーション」を開き、Harborの下の「ミュージック」をオンにして、もう一度接続してください。",
+    "Pierに「ミュージック」の制御が許可されていません。「システム設定」の「プライバシーとセキュリティ」、「オートメーション」を開き、Pierの下の「ミュージック」をオンにして、もう一度接続してください。",
   "music.appleMusic.unreachable":
     "「ミュージック」アプリに接続できませんでした。「ミュージック」を開いてからもう一度お試しください。",
   "music.appleMusic.timeout":
@@ -32,7 +32,7 @@ const appleMusic: Record<string, string> = {
   "music.appleMusic.row.artists": "Apple Musicのアーティスト",
   "music.appleMusic.row.artist-albums": "アルバム",
   "music.cast.appleMusic":
-    "Apple Musicは「ミュージック」アプリ内で再生されるため、Harborからは送信できません。「ミュージック」のAirPlayを使用してください。",
+    "Apple Musicは「ミュージック」アプリ内で再生されるため、Pierからは送信できません。「ミュージック」のAirPlayを使用してください。",
 };
 
 export default appleMusic;

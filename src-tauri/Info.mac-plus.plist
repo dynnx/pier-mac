@@ -5,9 +5,9 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Subling's shadowing records you repeating a line, so you can compare. Nothing leaves this Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Harbor finds your TVs, media servers and the Harbor app on your phone on your home network.</string>
+	<string>Pier finds your TVs, media servers and the Pier app on your phone on your home network.</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Harbor reads your Apple Music library and plays your songs through the Music app. It never changes your library.</string>
+	<string>Pier reads your Apple Music library and plays your songs through the Music app. It never changes your library.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_googlecast._tcp</string>

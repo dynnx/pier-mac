@@ -15,7 +15,7 @@ export function sourceFailureLine(
     case "slow":
       return t("{source} is taking too long to answer.", { source });
     case "blocked":
-      return t("{source} is blocking Harbor right now.", { source });
+      return t("{source} is blocking Pier right now.", { source });
     case "busy":
       return t("{source} wants a short break. Try again in a minute.", { source });
     case "changed":

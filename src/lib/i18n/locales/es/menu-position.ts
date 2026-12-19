@@ -16,9 +16,9 @@ const menuPosition: Record<string, string> = {
   "Show only icons until you move onto the menu.":
     "Muestra solo iconos hasta que entres en el menú.",
   "Use each theme's own layout": "Usar el diseño propio de cada tema",
-  "Off, every theme recolors Harbor's new look and nothing moves. On, themes bring back their own menus and pages. Harbor classic always keeps the old design.": "Desactivado, cada tema solo cambia los colores del nuevo aspecto de Harbor y nada se mueve. Activado, los temas recuperan sus propios menús y páginas. Harbor classic siempre conserva el diseño antiguo.",
+  "Off, every theme recolors Pier's new look and nothing moves. On, themes bring back their own menus and pages. Pier classic always keeps the old design.": "Desactivado, cada tema solo cambia los colores del nuevo aspecto de Pier y nada se mueve. Activado, los temas recuperan sus propios menús y páginas. Pier classic siempre conserva el diseño antiguo.",
   "Menu style": "Estilo del menú",
-  "Classic is Harbor's old full-height menu. Both have the same pages.": "Clásico es el antiguo menú de Harbor de altura completa. Ambos tienen las mismas páginas.",
+  "Classic is Pier's old full-height menu. Both have the same pages.": "Clásico es el antiguo menú de Pier de altura completa. Ambos tienen las mismas páginas.",
   "Classic": "Clásico",
   "Floating": "Flotante",
   "Classic menu": "Menú clásico",

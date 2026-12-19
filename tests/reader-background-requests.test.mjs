@@ -243,7 +243,7 @@ test("background ebook searches keep a separate worker from user-selected source
   ]);
 });
 
-test("Harbor's own ebook extensions keep separate workers that never open a site check window", async () => {
+test("Pier's own ebook extensions keep separate workers that never open a site check window", async () => {
   assert.deepEqual(await ebookSearchWorkers({}), [
     [true, 2],
     [true, 1],

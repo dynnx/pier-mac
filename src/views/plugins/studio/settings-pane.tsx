@@ -54,7 +54,7 @@ export function SettingsPane() {
       key: "pluginsPosterLanguages",
       title: t("Show languages on plugin posters"),
       description: t(
-        "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.",
+        "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.",
       ),
     },
     {
@@ -86,7 +86,7 @@ export function SettingsPane() {
       <SettingsSection
         title={t("Use plugins")}
         description={t(
-          "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.",
+          "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.",
         )}
       >
         <SettingsGroup>
@@ -110,7 +110,7 @@ export function SettingsPane() {
           <SettingsRow
             title={t("Check repositories daily")}
             description={t(
-              "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.",
+              "Once a day, look for newer versions and show an Update button here. Pier never installs an update by itself.",
             )}
             control={
               <Toggle

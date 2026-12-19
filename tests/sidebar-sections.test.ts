@@ -44,7 +44,7 @@ test("every menu page has a section, and the default list follows the sections",
   assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
 });
 
-test("Harbor Server leaves out Games and Music, which need the installed app", () => {
+test("Pier Server leaves out Games and Music, which need the installed app", () => {
   const info = readFileSync(new URL("../src/lib/server/info.ts", import.meta.url), "utf8");
   assert.match(info, /id === "games"/);
   const install = readFileSync(new URL("../src/lib/features/install.ts", import.meta.url), "utf8");

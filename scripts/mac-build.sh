@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds "Harbor Plus" for this Mac: the desktop app with this fork's additions, under its own
+# Builds Pier for this Mac: the desktop app with this fork's additions, under its own
 # name and bundle id, so it sits beside the official Harbor instead of replacing it.
 #
-#   scripts/mac-build.sh             build build-mac/Harbor Plus.app
+#   scripts/mac-build.sh             build build-mac/Pier.app
 #   scripts/mac-build.sh --install   and put it in /Applications (a running copy is asked to quit)
-#   scripts/mac-build.sh --check     build build-mac/Harbor Plus Check.app, a test build with its own
+#   scripts/mac-build.sh --check     build build-mac/Pier Check.app, a test build with its own
 #                                    data that a script can ask questions (src-tauri/src/check_door.rs)
-#   scripts/mac-build.sh --public    build build-mac/public/Harbor Plus.app for other Macs: macOS 15 or
+#   scripts/mac-build.sh --public    build build-mac/public/Pier.app for other Macs: macOS 15 or
 #                                    newer instead of only this Mac's version (scripts/release.sh uses it)
 #
 # Every build is signed as DYNNX by scripts/mac-sign.sh.
@@ -68,16 +68,16 @@ export HARBOR_MACOS_FRAMEWORKS_DIR="$out/frameworks" HARBOR_MACOS_LIB_DIR="$out/
 # No build path (with the user's name in it) inside the app.
 export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$root=harbor --remap-path-prefix=$HOME/.cargo=cargo"
 
-# The web side updates from dynnx/HarborMac with a Public/Beta channel (src/lib/updater/plus.ts).
+# The web side updates from dynnx/pier-mac with a Public/Beta channel (src/lib/updater/plus.ts).
 export VITE_HARBOR_PLUS=1
 VITE_HARBOR_PLUS_VERSION="$(node -p "require('./src-tauri/tauri.mac-plus.conf.json').version")"
 export VITE_HARBOR_PLUS_VERSION
 
-name="Harbor Plus"
+name="Pier"
 extra=()
 if [ "${1:-}" = --check ]; then
-  name="Harbor Plus Check"
-  extra+=(--features check --config '{"productName":"Harbor Plus Check","identifier":"io.github.dynnx.harborplus.check"}')
+  name="Pier Check"
+  extra+=(--features check --config '{"productName":"Pier Check","identifier":"io.github.dynnx.harborplus.check"}')
 fi
 pnpm tauri build --target "$target" --bundles app --config "$out/frameworks.json" \
   --config src-tauri/tauri.mac-plus.conf.json ${extra[@]+"${extra[@]}"}
@@ -92,8 +92,15 @@ echo "Built $out/$name.app"
 
 if [ "${1:-}" = --install ]; then
   osascript -e 'tell application id "io.github.dynnx.harborplus" to quit' 2>/dev/null || true
-  for _ in $(seq 20); do pgrep -f "/Applications/Harbor Plus.app/Contents/MacOS/harbor" >/dev/null || break; sleep 0.5; done
-  rm -rf "/Applications/Harbor Plus.app"
-  mv "$work/Harbor Plus.app" /Applications/
-  echo "Installed /Applications/Harbor Plus.app"
+  old="/Applications/Harbor Plus.app" # version 1.3.2 and older, replaced by this one
+  for _ in $(seq 20); do
+    pgrep -f "^(/Applications/$name.app|$old)/Contents/MacOS/harbor" >/dev/null || break
+    sleep 0.5
+  done
+  rm -rf "/Applications/$name.app"
+  mv "$work/$name.app" /Applications/
+  if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$old/Contents/Info.plist" 2>/dev/null)" = io.github.dynnx.harborplus ]; then
+    rm -rf "$old"
+  fi
+  echo "Installed /Applications/$name.app"
 fi

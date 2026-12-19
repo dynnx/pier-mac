@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "Çevrimdışısın, bu yüzden {source} kaynağına ulaşılamıyor.",
   "{source} is down right now.": "{source} şu anda çalışmıyor.",
   "{source} is taking too long to answer.": "{source} çok geç yanıt veriyor.",
-  "{source} is blocking Harbor right now.": "{source} şu anda Harbor'ı engelliyor.",
+  "{source} is blocking Pier right now.": "{source} şu anda Pier'i engelliyor.",
   "{source} wants a short break. Try again in a minute.":
     "{source} kısa bir ara istiyor. Bir dakika sonra tekrar dene.",
   "{source} has changed, and its extension can't read it. It may need an update.":

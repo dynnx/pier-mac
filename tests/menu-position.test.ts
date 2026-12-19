@@ -42,7 +42,7 @@ test("Studio keeps its rail with Left and gives way to the top dock with Top", (
   assert.equal(withMenuPosition("studio", undefined), "studio");
 });
 
-test("profiles on the old default move to Studio once, and a later Harbor classic choice stays", () => {
+test("profiles on the old default move to Studio once, and a later Pier classic choice stays", () => {
   const moved = parseStoredSettings(
     JSON.stringify({
       theme: { ...DEFAULT_THEME, preset: "cool-grey", fontPair: "sentient-switzer" },
@@ -78,7 +78,7 @@ test("every built-in theme recolours Studio instead of bringing its old layout b
   assert.equal(activeLayout({ ...DEFAULT_THEME, preset: "custom" }), "studio");
 });
 
-test("Harbor classic keeps the old design, and the switch gives every theme its own back", () => {
+test("Pier classic keeps the old design, and the switch gives every theme its own back", () => {
   assert.equal(activeLayout({ ...DEFAULT_THEME, preset: "cool-grey" }), "sidebar");
   for (const preset of [...BUILT_IN, ...CODED]) {
     const theme = { ...DEFAULT_THEME, preset: preset as never, ownLayouts: true };

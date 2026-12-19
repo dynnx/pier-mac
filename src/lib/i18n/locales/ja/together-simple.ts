@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "このコードには招待リンクも必要です。友だちに送ってもらってください。",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "友だちに見えるのは、あなたの名前、画像、観ている作品です。動画のリンク、キー、ログイン情報が渡ることはありません。",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "ルームは設定なしで使えます。自分のリレーが役立つのは、ネットワークでブロックされる場合か、友だちのHarborが古い場合だけです。",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "ルームは設定なしで使えます。自分のリレーが役立つのは、ネットワークでブロックされる場合か、友だちのPierが古い場合だけです。",
   "Use my own relay": "自分のリレーを使う",
   "Set up a relay": "リレーを設定",
   "Invite Harbor friends": "Harborの友だちを招待",

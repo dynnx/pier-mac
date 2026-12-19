@@ -1,9 +1,9 @@
 // Studio look on Google TV: theme names and the new empty and error pages.
 const googleTvStudio: Record<string, string> = {
-  "Harbor classic": "Harbor الكلاسيكي",
-  "Quiet and dark, with a slim icon rail. Harbor's default look.":
-    "هادئ وداكن، مع شريط أيقونات نحيف. المظهر الافتراضي لـ Harbor.",
-  "Harbor's original look.": "مظهر Harbor الأصلي.",
+  "Pier classic": "Pier الكلاسيكي",
+  "Quiet and dark, with a slim icon rail. Pier's default look.":
+    "هادئ وداكن، مع شريط أيقونات نحيف. المظهر الافتراضي لـ Pier.",
+  "Pier's original look.": "مظهر Pier الأصلي.",
   "Studio's typeface. One quiet sans everywhere.": "خط Studio. خط هادئ واحد بلا زوائد في كل مكان.",
   "Nothing saved yet": "لا يوجد شيء محفوظ بعد",
   "Add a title from any details page.": "أضف عنوانًا من أي صفحة تفاصيل.",
@@ -31,8 +31,8 @@ const googleTvStudio: Record<string, string> = {
   "Coming soon": "قريبًا",
   "Start a room, or join one with the code a friend gives you.":
     "أنشئ غرفة، أو انضم إلى غرفة بالرمز الذي يعطيك إياه صديق.",
-  "Friends type {code} in Harbor, under Watch together.":
-    "يكتب الأصدقاء {code} في Harbor، ضمن المشاهدة معاً.",
+  "Friends type {code} in Pier, under Watch together.":
+    "يكتب الأصدقاء {code} في Pier، ضمن المشاهدة معاً.",
 };
 
 export default googleTvStudio;

@@ -844,7 +844,7 @@ function taskTitle(task: NoticeTask, t: Translate): string {
       return t("Syncing your profile");
     case "update":
       return task.name
-        ? t("Downloading Harbor {version}", { version: task.name })
+        ? t("Downloading Pier {version}", { version: task.name })
         : t("Downloading the update");
     case "auto-download":
       return t("Checking for new episodes to download");

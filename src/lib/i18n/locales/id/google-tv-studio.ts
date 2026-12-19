@@ -1,9 +1,9 @@
 // Studio look on Google TV: theme names and the new empty and error pages.
 const googleTvStudio: Record<string, string> = {
-  "Harbor classic": "Harbor klasik",
-  "Quiet and dark, with a slim icon rail. Harbor's default look.":
-    "Tenang dan gelap, dengan bilah ikon ramping. Tampilan bawaan Harbor.",
-  "Harbor's original look.": "Tampilan asli Harbor.",
+  "Pier classic": "Pier klasik",
+  "Quiet and dark, with a slim icon rail. Pier's default look.":
+    "Tenang dan gelap, dengan bilah ikon ramping. Tampilan bawaan Pier.",
+  "Pier's original look.": "Tampilan asli Pier.",
   "Studio's typeface. One quiet sans everywhere.":
     "Huruf khas Studio. Satu sans sederhana di semua tempat.",
   "Nothing saved yet": "Belum ada yang disimpan",
@@ -32,8 +32,8 @@ const googleTvStudio: Record<string, string> = {
   "Coming soon": "Segera hadir",
   "Start a room, or join one with the code a friend gives you.":
     "Mulai ruang, atau gabung dengan kode dari teman.",
-  "Friends type {code} in Harbor, under Watch together.":
-    "Teman mengetik {code} di Harbor, di bagian Nonton bersama.",
+  "Friends type {code} in Pier, under Watch together.":
+    "Teman mengetik {code} di Pier, di bagian Nonton bersama.",
 };
 
 export default googleTvStudio;

@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "Bu kod için davet bağlantısı da gerekiyor. Arkadaşından göndermesini iste.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "Arkadaşların adını, resmini ve ne izlediğini görür. Video bağlantını, anahtarlarını veya girişlerini asla almazlar.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "Odalar hiçbir şey ayarlamadan çalışır. Kendi aktarıcın yalnızca ağın odaları engelliyorsa ya da bir arkadaşında eski bir Harbor varsa işe yarar.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "Odalar hiçbir şey ayarlamadan çalışır. Kendi aktarıcın yalnızca ağın odaları engelliyorsa ya da bir arkadaşında eski bir Pier varsa işe yarar.",
   "Use my own relay": "Kendi aktarıcımı kullan",
   "Set up a relay": "Aktarıcı kur",
   "Invite Harbor friends": "Harbor arkadaşlarını davet et",

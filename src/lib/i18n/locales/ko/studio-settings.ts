@@ -1,8 +1,8 @@
 // Studio look: Settings.
 const studioSettings: Record<string, string> = {
   Studio: "Studio",
-  "Near black and quiet. Harbor's default look.":
-    "검정에 가깝고 차분한 Harbor의 기본 모습입니다.",
+  "Near black and quiet. Pier's default look.":
+    "검정에 가깝고 차분한 Pier의 기본 모습입니다.",
   "Studio grey": "Studio 그레이",
   "The softer grey Studio had at first.":
     "Studio가 처음에 쓰던 더 부드러운 회색입니다.",
@@ -15,17 +15,17 @@ const studioSettings: Record<string, string> = {
   Automation: "자동화",
   "Engine & storage": "엔진 및 저장 공간",
   "Controls & screens": "조작 및 화면",
-  "{name} on Harbor Server": "Harbor Server의 {name}",
+  "{name} on Pier Server": "Pier Server의 {name}",
   "{name} on the web": "웹의 {name}",
   "{name} on this computer": "이 컴퓨터의 {name}",
   Personal: "개인",
   "Custom colors": "사용자 색상",
   "Another theme": "다른 테마",
-  "You are using another Harbor theme. Pick a look here to switch back.":
-    "다른 Harbor 테마를 사용 중입니다. 여기에서 룩을 고르면 되돌아갈 수 있습니다.",
+  "You are using another Pier theme. Pick a look here to switch back.":
+    "다른 Pier 테마를 사용 중입니다. 여기에서 룩을 고르면 되돌아갈 수 있습니다.",
   "More themes": "테마 더 보기",
-  "Every Harbor theme, your own themes, fonts and the app icon.":
-    "모든 Harbor 테마, 직접 만든 테마, 글꼴과 앱 아이콘.",
+  "Every Pier theme, your own themes, fonts and the app icon.":
+    "모든 Pier 테마, 직접 만든 테마, 글꼴과 앱 아이콘.",
   "Bright and clear, with snowy peaks and a blue accent.":
     "밝고 맑은 느낌, 눈 덮인 봉우리와 파란 포인트.",
   "Glassy blue panels over a sunny sky, with the menu as a dock.":

@@ -1,9 +1,9 @@
 // Studio look on Google TV: theme names and the new empty and error pages.
 const googleTvStudio: Record<string, string> = {
-  "Harbor classic": "Harbor 클래식",
-  "Quiet and dark, with a slim icon rail. Harbor's default look.":
-    "차분하고 어두운 화면에 얇은 아이콘 막대. Harbor의 기본 모양입니다.",
-  "Harbor's original look.": "Harbor의 원래 모양입니다.",
+  "Pier classic": "Pier 클래식",
+  "Quiet and dark, with a slim icon rail. Pier's default look.":
+    "차분하고 어두운 화면에 얇은 아이콘 막대. Pier의 기본 모양입니다.",
+  "Pier's original look.": "Pier의 원래 모양입니다.",
   "Studio's typeface. One quiet sans everywhere.":
     "Studio의 글꼴. 어디서나 차분한 산세리프 하나를 씁니다.",
   "Nothing saved yet": "아직 저장된 항목이 없습니다",
@@ -32,8 +32,8 @@ const googleTvStudio: Record<string, string> = {
   "Coming soon": "공개 예정",
   "Start a room, or join one with the code a friend gives you.":
     "방을 만들거나 친구가 준 코드로 참여하세요.",
-  "Friends type {code} in Harbor, under Watch together.":
-    "친구가 Harbor의 함께 보기에서 {code}를 입력하면 됩니다.",
+  "Friends type {code} in Pier, under Watch together.":
+    "친구가 Pier의 함께 보기에서 {code}를 입력하면 됩니다.",
 };
 
 export default googleTvStudio;

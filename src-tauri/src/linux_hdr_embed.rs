@@ -237,7 +237,7 @@ pub(super) fn uninstall() -> Result<(), String> {
         if let Some(native) = slot.as_ref() {
             unsafe {
                 if (native.detach)(native.token) == 0 {
-                    return Err("native HDR EGL context lost; restart Harbor before starting another player".into());
+                    return Err("native HDR EGL context lost; restart Pier before starting another player".into());
                 }
             }
         }

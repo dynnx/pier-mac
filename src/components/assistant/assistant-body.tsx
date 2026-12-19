@@ -15,7 +15,7 @@ function Footnote({ running }: { running: boolean }) {
     <p className="px-2 pt-2 text-center text-[11.5px] leading-[1.45] text-ink-subtle">
       {running
         ? t("Wait for the current reply to finish.")
-        : t("Harbor applies personal changes right away. Other changes need your confirmation.")}
+        : t("Pier applies personal changes right away. Other changes need your confirmation.")}
     </p>
   );
 }

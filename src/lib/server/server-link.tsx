@@ -9,7 +9,7 @@ export function ServerLink() {
       href="/server"
       className="mx-2 mb-3 rounded-xl bg-raised px-4 py-2.5 text-[14px] font-medium text-ink"
     >
-      Harbor Server: password and sign out
+      Pier Server: password and sign out
     </a>
   );
 }

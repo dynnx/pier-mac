@@ -33,9 +33,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "Mencari poster",
   "Finding the best source…": "Mencari sumber terbaik…",
   "Found posters": "Poster ditemukan",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor langsung menerapkan perubahan pribadi. Perubahan lain perlu konfirmasi Anda.",
-  "Harbor downloads": "Unduhan Harbor",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier langsung menerapkan perubahan pribadi. Perubahan lain perlu konfirmasi Anda.",
+  "Pier downloads": "Unduhan Pier",
   "Help me organize my library into collections.": "Bantu saya merapikan pustaka ke dalam koleksi.",
   "Help organize my library": "Bantu rapikan pustaka saya",
   "Hide chats": "Sembunyikan obrolan",

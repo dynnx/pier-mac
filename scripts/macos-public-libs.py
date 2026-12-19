@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the macOS 15 builds of the video libraries for a public Harbor Plus.
+"""Fetch the macOS 15 builds of the video libraries for a public Pier.
 
 Homebrew installs libraries built for the macOS it runs on, so an app made from them only opens on
 that macOS or newer. Homebrew also publishes the same libraries built for macOS 15. This puts those

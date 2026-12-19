@@ -56,8 +56,8 @@ export function RoomInvite({ relayUrl, code }: { relayUrl: string; code: string 
       )}
       <p className={NOTE}>
         {simple
-          ? t("Friends type {code} in Harbor, under Watch together.", { code: showCode(code) })
-          : t("Or type {code} in Harbor, under Watch together. The room runs on {host}.", {
+          ? t("Friends type {code} in Pier, under Watch together.", { code: showCode(code) })
+          : t("Or type {code} in Pier, under Watch together. The room runs on {host}.", {
               code,
               host: relayHost(relayUrl),
             })}

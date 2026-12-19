@@ -361,7 +361,7 @@ export function StudioSettingsMenu({
               <p className="px-2.5 pb-2.5 pt-1 text-[15px] leading-snug text-[#f2f2f2]">
                 {onServer
                   ? t(
-                      "Shaders don't work on the server. Use Harbor on your Mac for them.",
+                      "Shaders don't work on the server. Use Pier on your Mac for them.",
                     )
                   : t(
                       "Shaders need the libmpv engine. Change it under Engine.",

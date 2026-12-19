@@ -357,7 +357,7 @@ export async function runPluginGrpc(
   else headers["x-grpc-web"] = "1";
   const server = harborServer()?.addonFetch;
   if (server && mode === "grpc")
-    throw new Error("This source needs HTTP/2, which Harbor in a browser does not have.");
+    throw new Error("This source needs HTTP/2, which Pier in a browser does not have.");
   const response = server
     ? await server({
         url: target,

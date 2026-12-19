@@ -1,8 +1,8 @@
 // Studio look: Settings.
 const studioSettings: Record<string, string> = {
   Studio: "Studio",
-  "Near black and quiet. Harbor's default look.":
-    "Near black and quiet. Harbor's default look.",
+  "Near black and quiet. Pier's default look.":
+    "Near black and quiet. Pier's default look.",
   "Studio grey": "Studio grey",
   "The softer grey Studio had at first.":
     "The softer grey Studio had at first.",
@@ -15,16 +15,16 @@ const studioSettings: Record<string, string> = {
   Automation: "Automation",
   "Engine & storage": "Engine & storage",
   "Controls & screens": "Controls & screens",
-  "{name} on Harbor Server": "{name} on Harbor Server",
+  "{name} on Pier Server": "{name} on Pier Server",
   "{name} on the web": "{name} on the web",
   "{name} on this computer": "{name} on this computer",
   Personal: "Personal",
   "Another theme": "Another theme",
-  "You are using another Harbor theme. Pick a look here to switch back.":
-    "You are using another Harbor theme. Pick a look here to switch back.",
+  "You are using another Pier theme. Pick a look here to switch back.":
+    "You are using another Pier theme. Pick a look here to switch back.",
   "More themes": "More themes",
-  "Every Harbor theme, your own themes, fonts and the app icon.":
-    "Every Harbor theme, your own themes, fonts and the app icon.",
+  "Every Pier theme, your own themes, fonts and the app icon.":
+    "Every Pier theme, your own themes, fonts and the app icon.",
   "Bright and clear, with snowy peaks and a blue accent.":
     "Bright and clear, with snowy peaks and a blue accent.",
   "Glassy blue panels over a sunny sky, with the menu as a dock.":

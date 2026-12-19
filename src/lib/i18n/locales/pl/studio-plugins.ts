@@ -51,23 +51,23 @@ const studioPlugins: Record<string, string> = {
     "Wstrzymaj lub wznów wszystkie wtyczki naraz, niczego nie usuwając. Przełącznik poniżej decyduje, gdzie są pytane.",
   "Plugin settings": "Ustawienia wtyczki",
   "Plugins are paused.": "Wtyczki są wstrzymane.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "Wtyczki szukają strumieni na stronach, których Harbor nie zna. Wszystko tutaj zainstalowałeś sam, z wybranych przez siebie repozytoriów.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "Wtyczki szukają strumieni na stronach, których Pier nie zna. Wszystko tutaj zainstalowałeś sam, z wybranych przez siebie repozytoriów.",
   "Press again to confirm.": "Naciśnij ponownie, aby potwierdzić.",
   "Refresh all": "Odśwież wszystko",
   Repository: "Repozytorium",
   Room: "Pokój",
   "Room {code}": "Pokój {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "Uruchamia każdą wtyczkę wstrzymaną przez Harbor. Ta, która odpowie, wraca; pozostałe zostają wstrzymane.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "Uruchamia każdą wtyczkę wstrzymaną przez Pier. Ta, która odpowie, wraca; pozostałe zostają wstrzymane.",
   "Search add-ons": "Szukaj dodatków",
   "Search plugins": "Szukaj wtyczek",
   "Search the plugins for a title": "Szukaj tytułu we wtyczkach",
   "Show languages on plugin posters": "Pokazuj języki na plakatach wtyczek",
   "Show quality on plugin posters": "Pokazuj jakość na plakatach wtyczek",
   "Skipped: {reason}": "Pominięto: {reason}",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "Niektóre wtyczki nazywają pozycję wszystkim, co zawiera, więc jej języki są w tytule. Harbor je odczytuje i oznacza na plakacie. Widoczne tylko, gdy wtyczka je podaje.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "Niektóre wtyczki nazywają pozycję wszystkim, co zawiera, więc jej języki są w tytule. Pier je odczytuje i oznacza na plakacie. Widoczne tylko, gdy wtyczka je podaje.",
   "Song suggestions": "Propozycje utworów",
   "Suggested by {name}": "Zaproponował(a) {name}",
   "Test all": "Testuj wszystkie",
@@ -84,8 +84,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "Listy anime i mangi",
   "Film lists": "Listy filmów",
   "Sync between your devices": "Synchronizacja między urządzeniami",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "Konta, z którymi łączy się Harbor. Otwórz jedno, aby je połączyć lub rozłączyć.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "Konta, z którymi łączy się Pier. Otwórz jedno, aby je połączyć lub rozłączyć.",
 };
 
 export default studioPlugins;

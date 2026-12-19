@@ -33,9 +33,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "Szukanie plakatów",
   "Finding the best source…": "Szukanie najlepszego źródła…",
   "Found posters": "Znaleziono plakaty",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor od razu stosuje zmiany osobiste. Inne zmiany wymagają twojego potwierdzenia.",
-  "Harbor downloads": "Pobrane w Harbor",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier od razu stosuje zmiany osobiste. Inne zmiany wymagają twojego potwierdzenia.",
+  "Pier downloads": "Pobrane w Pier",
   "Help me organize my library into collections.": "Pomóż mi uporządkować bibliotekę w kolekcje.",
   "Help organize my library": "Pomóż uporządkować bibliotekę",
   "Hide chats": "Ukryj czaty",

@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "आप ऑफ़लाइन हैं, इसलिए {source} तक नहीं पहुँचा जा सकता।",
   "{source} is down right now.": "{source} अभी बंद है।",
   "{source} is taking too long to answer.": "{source} जवाब देने में बहुत समय ले रहा है।",
-  "{source} is blocking Harbor right now.": "{source} अभी Harbor को रोक रहा है।",
+  "{source} is blocking Pier right now.": "{source} अभी Pier को रोक रहा है।",
   "{source} wants a short break. Try again in a minute.":
     "{source} को थोड़ा विराम चाहिए। एक मिनट बाद फिर कोशिश करें।",
   "{source} has changed, and its extension can't read it. It may need an update.":

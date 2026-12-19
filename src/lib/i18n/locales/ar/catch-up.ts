@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "فتح Harbor",
-  "Harbor is locked": "Harbor مقفل",
+  "open Pier": "فتح Pier",
+  "Pier is locked": "Pier مقفل",
   Unlock: "إلغاء القفل",
   "Home couldn't load right now": "تعذّر تحميل الصفحة الرئيسية الآن",
   "Use offline mode": "استخدام وضع عدم الاتصال",
@@ -38,43 +38,43 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "يطلب GitHub تسجيل الدخول مرة أخرى.",
   "The sync file on GitHub can't be read, so it is left alone.":
     "تعذّرت قراءة ملف المزامنة على GitHub، لذلك تُرك كما هو.",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "يطلب GitHub التوقف قليلًا. سيحاول Harbor مجددًا تلقائيًا.",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "لم تنجح المزامنة الأخيرة. سيحاول Harbor مجددًا تلقائيًا.",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "يطلب GitHub التوقف قليلًا. سيحاول Pier مجددًا تلقائيًا.",
+  "The last sync didn't work. Pier tries again by itself.":
+    "لم تنجح المزامنة الأخيرة. سيحاول Pier مجددًا تلقائيًا.",
   "Only profiles are synced while Nuvio is your account provider.":
     "تتم مزامنة الملفات الشخصية فقط ما دام Nuvio هو مزوّد حسابك.",
   "Not synced yet.": "لم تتم المزامنة بعد.",
   "Open last channels": "فتح آخر القنوات",
   "Best quality": "أفضل جودة",
-  "When Harbor opens": "عند فتح Harbor",
-  "Open Harbor on": "فتح Harbor على",
+  "When Pier opens": "عند فتح Pier",
+  "Open Pier on": "فتح Pier على",
   "The page you see first.": "الصفحة التي تراها أولًا.",
-  "Lock Harbor": "قفل Harbor",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "يطلب Touch ID أو كلمة مرورك أو رمز PIN لملفك الشخصي عند فتح Harbor.",
-  "Asks for your profile's PIN when Harbor opens.": "يطلب رمز PIN لملفك الشخصي عند فتح Harbor.",
+  "Lock Pier": "قفل Pier",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "يطلب Touch ID أو كلمة مرورك أو رمز PIN لملفك الشخصي عند فتح Pier.",
+  "Asks for your profile's PIN when Pier opens.": "يطلب رمز PIN لملفك الشخصي عند فتح Pier.",
   "Give your profile a PIN first.": "عيّن أولًا رمز PIN لملفك الشخصي.",
   "Live TV watch history": "سجل مشاهدة البث المباشر",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "القنوات ضمن «الأحدث» و«الأكثر مشاهدة». تبقى المفضّلة والمثبّتة.",
   "Your own app ID": "معرّف التطبيق الخاص بك",
   "App ID": "معرّف التطبيق",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "اختياري. استخدم تطبيقًا أنشأته على anilist.co/settings/developer، مع https://anilist.co/api/v2/oauth/pin كعنوان لإعادة التوجيه. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Harbor.",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "اختياري. استخدم تطبيقًا أنشأته على myanimelist.net/apiconfig من النوع Other. بعد تسجيل الدخول، الصق عنوان الصفحة التي تصل إليها. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Harbor.",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "اختياري. استخدم تطبيقًا أنشأته على anilist.co/settings/developer، مع https://anilist.co/api/v2/oauth/pin كعنوان لإعادة التوجيه. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Pier.",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "اختياري. استخدم تطبيقًا أنشأته على myanimelist.net/apiconfig من النوع Other. بعد تسجيل الدخول، الصق عنوان الصفحة التي تصل إليها. يُستخدم في المرة القادمة التي تتصل فيها؛ اتركه فارغًا لاستخدام تطبيق Pier.",
   "Quality and size": "الجودة والحجم",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "حدود بسيطة لكل قوائم المصادر. إذا كان حد الجودة أو الحجم أو الموسم لن يُبقي شيئًا، يعرض Harbor المتاح. تذكر نافذة الاختيار دائمًا ما أُخفي وسبب ذلك.",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "حدود بسيطة لكل قوائم المصادر. إذا كان حد الجودة أو الحجم أو الموسم لن يُبقي شيئًا، يعرض Pier المتاح. تذكر نافذة الاختيار دائمًا ما أُخفي وسبب ذلك.",
   "Lowest quality": "أدنى جودة",
   "Highest quality": "أقصى جودة",
   "Largest file": "أكبر ملف",
   "Whole seasons are not counted, because their size says little about one episode.":
     "لا تُحتسب المواسم الكاملة، لأن حجمها لا يدل كثيرًا على حجم حلقة واحدة.",
   "Whole seasons in one file": "مواسم كاملة في ملف واحد",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "بعض المصادر تحتوي على موسم كامل. يشغّل Harbor الحلقة الصحيحة منها.",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "بعض المصادر تحتوي على موسم كامل. يشغّل Pier الحلقة الصحيحة منها.",
   "Hide cinema recordings": "إخفاء تسجيلات السينما",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "يستبعد الأفلام المسجّلة بكاميرا داخل السينما، حتى عند عدم وجود غيرها.",
@@ -82,8 +82,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "يضع HDR وDolby Vision قبل المصادر الأخرى ذات الجودة نفسها. أوقفه إذا كانت شاشتك لا تعرض HDR.",
   "Tell me about new episodes": "أخبرني بالحلقات الجديدة",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "للمسلسلات في «متابعة المشاهدة» أثناء فتح Harbor. المسلسل الذي له تذكير خاص يستمر في استخدامه. متوقف افتراضيًا.",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "للمسلسلات في «متابعة المشاهدة» أثناء فتح Pier. المسلسل الذي له تذكير خاص يستمر في استخدامه. متوقف افتراضيًا.",
   "When it's out": "عند صدورها",
   "15 min before": "قبل 15 دقيقة",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -141,9 +141,9 @@ const catchUp: Record<string, string> = {
     "امسح هذا الرمز، أو افتح github.com/login/device، ثم أدخل الرمز.",
   "Address of GitHub's sign-in page": "عنوان صفحة تسجيل الدخول إلى GitHub",
   "Waiting for GitHub": "في انتظار GitHub",
-  "Harbor goes on by itself once GitHub has said yes.": "يتابع Harbor تلقائيًا بمجرد موافقة GitHub.",
-  "Signing in works in the Harbor app, not on this web page.":
-    "يعمل تسجيل الدخول في تطبيق Harbor، وليس في صفحة الويب هذه.",
+  "Pier goes on by itself once GitHub has said yes.": "يتابع Pier تلقائيًا بمجرد موافقة GitHub.",
+  "Signing in works in the Pier app, not on this web page.":
+    "يعمل تسجيل الدخول في تطبيق Pier، وليس في صفحة الويب هذه.",
   "Shows a code to enter on your phone.": "يعرض رمزًا لإدخاله على هاتفك.",
   "Getting a code…": "جارٍ الحصول على رمز…",
   "Sign out of GitHub?": "تسجيل الخروج من GitHub؟",
@@ -151,13 +151,13 @@ const catchUp: Record<string, string> = {
     "أُخفي مصدر واحد لأنه مزيف أو غير مطابق أو خارج حدودك",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "مصادر مخفية لأنها مزيفة أو غير مطابقة أو خارج حدودك: {n}",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "لا يستطيع Harbor في المتصفح فتح التورنت بنفسه. أضف TorBox أو خدمة debrid أخرى من الإعدادات، أو اختر مصدرًا آخر.",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "لا يستطيع Pier في المتصفح فتح التورنت بنفسه. أضف TorBox أو خدمة debrid أخرى من الإعدادات، أو اختر مصدرًا آخر.",
   "Harbor community": "مجتمع Harbor",
   "Enter this code at github.com/login/device": "أدخل هذا الرمز على github.com/login/device",
   "Copy code and open GitHub": "نسخ الرمز وفتح GitHub",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "تم النسخ. الصقه على GitHub؛ وسيتابع Harbor تلقائيًا.",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "تم النسخ. الصقه على GitHub؛ وسيتابع Pier تلقائيًا.",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "سجّل الدخول مرة واحدة على كل جهاز لتبقى ملفاتك الشخصية وإعداداتك وسماتك وفرقك وقوائمك نفسها على جميعها.",
   "Everything is kept in a secret gist of your own GitHub account.":

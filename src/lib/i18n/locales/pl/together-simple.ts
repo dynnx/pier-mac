@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "Ten kod wymaga też linku z zaproszeniem. Poproś znajomego, żeby go wysłał.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "Znajomi widzą twoją nazwę, zdjęcie i to, co oglądasz. Nigdy nie dostają linku do wideo, kluczy ani danych logowania.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "Pokoje działają bez żadnej konfiguracji. Własny serwer pośredniczący przydaje się tylko wtedy, gdy twoja sieć je blokuje albo znajomy ma starszego Harbora.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "Pokoje działają bez żadnej konfiguracji. Własny serwer pośredniczący przydaje się tylko wtedy, gdy twoja sieć je blokuje albo znajomy ma starszego Pier.",
   "Use my own relay": "Użyj własnego serwera pośredniczącego",
   "Set up a relay": "Skonfiguruj serwer pośredniczący",
   "Invite Harbor friends": "Zaproś znajomych z Harbora",

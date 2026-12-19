@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "Bạn đang ngoại tuyến nên không thể truy cập {source}.",
   "{source} is down right now.": "{source} hiện không hoạt động.",
   "{source} is taking too long to answer.": "{source} phản hồi quá lâu.",
-  "{source} is blocking Harbor right now.": "{source} hiện đang chặn Harbor.",
+  "{source} is blocking Pier right now.": "{source} hiện đang chặn Pier.",
   "{source} wants a short break. Try again in a minute.":
     "{source} cần nghỉ một chút. Hãy thử lại sau một phút.",
   "{source} has changed, and its extension can't read it. It may need an update.":

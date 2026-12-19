@@ -96,7 +96,7 @@ export function VideoSitesTab() {
   };
 
   const remove = async (site: InstalledSite) => {
-    if (!(await confirmDialog(t("Remove {name} from Harbor?", { name: site.config.name })))) return;
+    if (!(await confirmDialog(t("Remove {name} from Pier?", { name: site.config.name })))) return;
     await removeSite(site.id);
     setNote(null);
   };
@@ -109,7 +109,7 @@ export function VideoSitesTab() {
       <Section
         title={t("Add a video site")}
         subtitle={t(
-          "Paste the link of a Grayjay plugin, or of a list of them. Harbor shows you what it may do and adds nothing until you say yes.",
+          "Paste the link of a Grayjay plugin, or of a list of them. Pier shows you what it may do and adds nothing until you say yes.",
         )}
       >
         <SettingRow
@@ -119,7 +119,7 @@ export function VideoSitesTab() {
           desc={
             note ??
             t(
-              "Harbor comes with no sites of its own. Signing in to a site does not work here, so only what anyone can see without an account shows up.",
+              "Pier comes with no sites of its own. Signing in to a site does not work here, so only what anyone can see without an account shows up.",
             )
           }
           warn={error ?? undefined}
@@ -293,19 +293,19 @@ export function OfferModal({
   const facts = [
     offer.signature === "valid"
       ? t("The plugin is signed, and the signature fits.")
-      : t("The plugin is not signed, so Harbor can't tell if someone changed it."),
+      : t("The plugin is not signed, so Pier can't tell if someone changed it."),
     offer.runsFetchedCode
       ? t(
           "It can run code it gets from those addresses. That code stays locked in with the plugin.",
         )
       : "",
-    t("It can't see your files, your accounts or the rest of Harbor."),
+    t("It can't see your files, your accounts or the rest of Pier."),
     config.usesSignIn
-      ? t("Harbor can't sign in to video sites, so parts that need an account won't work.")
+      ? t("Pier can't sign in to video sites, so parts that need an account won't work.")
       : "",
     config.usesCaptcha
       ? t(
-          "The site may ask to check that you are a person. Harbor can't do that check, so it stops there.",
+          "The site may ask to check that you are a person. Pier can't do that check, so it stops there.",
         )
       : "",
   ].filter(Boolean);
@@ -320,7 +320,7 @@ export function OfferModal({
           : t("Add {name}?", { name: config.name })
       }
       sub={t(
-        "Harbor did not make it and has not checked it. Only go on if you trust the people behind it.",
+        "Pier did not make it and has not checked it. Only go on if you trust the people behind it.",
       )}
       actions={
         <>
@@ -386,7 +386,7 @@ export function SiteSettingsModal({ site, onClose }: { site: InstalledSite; onCl
       title={site.config.name}
       sub={t(
         harborServer()
-          ? "Settings this plugin asked for. Stored only in this browser and on your Harbor server."
+          ? "Settings this plugin asked for. Stored only in this browser and on your Pier server."
           : "Settings this plugin asked for. Stored on this computer only.",
       )}
       actions={

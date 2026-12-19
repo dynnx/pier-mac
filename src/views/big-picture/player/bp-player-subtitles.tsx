@@ -239,7 +239,7 @@ export function BpPlayerSubtitles(props: BpPlayerSubtitlesProps) {
               {externalMpv && (
                 <p className={NOTE}>
                   {t(
-                    "Harbor sends its subtitles to your mpv. Pick one in mpv's own subtitle menu.",
+                    "Pier sends its subtitles to your mpv. Pick one in mpv's own subtitle menu.",
                   )}
                 </p>
               )}

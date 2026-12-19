@@ -33,9 +33,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "Đang tìm áp phích",
   "Finding the best source…": "Đang tìm nguồn tốt nhất…",
   "Found posters": "Đã tìm thấy áp phích",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor áp dụng ngay các thay đổi cá nhân. Thay đổi khác cần bạn xác nhận.",
-  "Harbor downloads": "Mục tải xuống của Harbor",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier áp dụng ngay các thay đổi cá nhân. Thay đổi khác cần bạn xác nhận.",
+  "Pier downloads": "Mục tải xuống của Pier",
   "Help me organize my library into collections.":
     "Giúp tôi sắp xếp thư viện thành các bộ sưu tập.",
   "Help organize my library": "Giúp sắp xếp thư viện",

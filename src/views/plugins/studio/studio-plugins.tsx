@@ -176,7 +176,7 @@ export function StudioPlugins({
           <p className="text-[13.5px] font-medium text-ink">{t("Desktop only")}</p>
           <p className="mt-0.5 max-w-[66ch] text-[13px] text-ink-muted">
             {t(
-              "Plugins run in the desktop app. Open Harbor on your computer to add and manage them.",
+              "Plugins run in the desktop app. Open Pier on your computer to add and manage them.",
             )}
           </p>
         </div>

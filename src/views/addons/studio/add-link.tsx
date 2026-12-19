@@ -81,7 +81,7 @@ export function AddLinkDialog({
       if (answer.goesTo === "stremio") return onStremio(answer.url);
       if (!canRunPlugins())
         return setError(
-          t("{kind} add-ons need the Harbor app or Harbor Server to run.", {
+          t("{kind} add-ons need the Pier app or Pier Server to run.", {
             kind: familyLabel(t, answer.family),
           }),
         );
@@ -217,7 +217,7 @@ export function AddLinkDialog({
       <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-2">
           <span className="text-[15px] leading-[22px] text-ink-muted">
-            {t("Paste the link of any add-on or list. Harbor works out what it is.")}
+            {t("Paste the link of any add-on or list. Pier works out what it is.")}
           </span>
           <input
             ref={field}
@@ -300,7 +300,7 @@ function Review({ found }: { found: LinkFound }) {
       </dl>
       <p className="text-[15px] leading-[22px] text-ink-muted">
         {t(
-          "Harbor did not make it and has not checked it. Only go on if you trust the people behind it.",
+          "Pier did not make it and has not checked it. Only go on if you trust the people behind it.",
         )}{" "}
         {count !== 1 && t("You pick what to install from it next.")}
       </p>

@@ -107,6 +107,6 @@ start().catch((error) => {
   tell(
     error instanceof TypeError
       ? "The server can't be reached. Check that it is on, then reload this page."
-      : `Harbor could not start: ${(error as Error).message}`,
+      : `Pier could not start: ${(error as Error).message}`,
   );
 });

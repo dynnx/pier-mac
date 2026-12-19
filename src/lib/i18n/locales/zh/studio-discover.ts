@@ -2,9 +2,9 @@
 const studioDiscover: Record<string, string> = {
   "Add to library": "添加到媒体库",
   "Also search {n} online services": "同时搜索 {n} 个在线服务",
-  "Manga and eBooks are turned off in this copy of Harbor.": "此 Harbor 副本已关闭漫画和电子书。",
-  "Music is not available in this copy of Harbor.": "此 Harbor 副本不提供音乐。",
-  "Music needs the Harbor app": "音乐需要 Harbor 应用",
+  "Manga and eBooks are turned off in this copy of Pier.": "此 Pier 副本已关闭漫画和电子书。",
+  "Music is not available in this copy of Pier.": "此 Pier 副本不提供音乐。",
+  "Music needs the Pier app": "音乐需要 Pier 应用",
   "No trailer found": "未找到预告片",
   "Nothing to read here yet": "这里暂时没有可读的内容",
   "Pause slideshow": "暂停轮播",

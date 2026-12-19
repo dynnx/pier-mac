@@ -51,22 +51,22 @@ const studioPlugins: Record<string, string> = {
     "أوقف كل المكوّنات الإضافية مؤقتًا أو استأنفها دفعة واحدة دون إزالة أي شيء. يحدّد المفتاح أدناه أين تُسأل.",
   "Plugin settings": "إعدادات المكوّن الإضافي",
   "Plugins are paused.": "المكوّنات الإضافية متوقفة مؤقتًا.",
-  "Plugins look for streams on sites Harbor does not know about. Everything here was installed by you, from repositories you chose.":
-    "تبحث المكوّنات الإضافية عن البث في مواقع لا يعرفها Harbor. كل ما هنا ثبّتّه بنفسك من مستودعات اخترتها.",
+  "Plugins look for streams on sites Pier does not know about. Everything here was installed by you, from repositories you chose.":
+    "تبحث المكوّنات الإضافية عن البث في مواقع لا يعرفها Pier. كل ما هنا ثبّتّه بنفسك من مستودعات اخترتها.",
   "Press again to confirm.": "اضغط مرة أخرى للتأكيد.",
   "Refresh all": "تحديث الكل",
   Repository: "المستودع",
   Room: "الغرفة",
   "Room {code}": "الغرفة {code}",
-  "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.":
-    "يشغّل كل مكوّن إضافي أوقفه Harbor. ما يستجيب يعود، والباقي يبقى متوقفًا.",
+  "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.":
+    "يشغّل كل مكوّن إضافي أوقفه Pier. ما يستجيب يعود، والباقي يبقى متوقفًا.",
   "Search add-ons": "البحث في الإضافات",
   "Search plugins": "البحث في المكوّنات الإضافية",
   "Search the plugins for a title": "ابحث عن عنوان في المكوّنات الإضافية",
   "Show languages on plugin posters": "إظهار اللغات على ملصقات المكوّنات الإضافية",
   "Show quality on plugin posters": "إظهار الجودة على ملصقات المكوّنات الإضافية",
-  "Some plugins name a listing after everything it carries, so its languages are in the title. Harbor reads them back out and badges the poster. Shown only when the plugin provides it.":
-    "بعض المكوّنات الإضافية تسمّي الإدراج بكل ما يحتويه، فتكون لغاته في العنوان. يقرأها Harbor ويعرضها على الملصق. يظهر فقط عندما يوفّرها المكوّن الإضافي.",
+  "Some plugins name a listing after everything it carries, so its languages are in the title. Pier reads them back out and badges the poster. Shown only when the plugin provides it.":
+    "بعض المكوّنات الإضافية تسمّي الإدراج بكل ما يحتويه، فتكون لغاته في العنوان. يقرأها Pier ويعرضها على الملصق. يظهر فقط عندما يوفّرها المكوّن الإضافي.",
   "Song suggestions": "اقتراحات الأغاني",
   "Suggested by {name}": "اقترحها {name}",
   "Test all": "اختبار الكل",
@@ -83,8 +83,8 @@ const studioPlugins: Record<string, string> = {
   "Anime and manga lists": "قوائم الأنمي والمانغا",
   "Film lists": "قوائم الأفلام",
   "Sync between your devices": "المزامنة بين أجهزتك",
-  "Accounts Harbor links to. Open one to connect or disconnect it.":
-    "الحسابات التي يرتبط بها Harbor. افتح أحدها لربطه أو فصله.",
+  "Accounts Pier links to. Open one to connect or disconnect it.":
+    "الحسابات التي يرتبط بها Pier. افتح أحدها لربطه أو فصله.",
 };
 
 export default studioPlugins;

@@ -2,10 +2,10 @@
 const studioDiscover: Record<string, string> = {
   "Add to library": "Добавить в библиотеку",
   "Also search {n} online services": "Искать также в {n} онлайн-сервисах",
-  "Manga and eBooks are turned off in this copy of Harbor.":
-    "Манга и электронные книги отключены в этой копии Harbor.",
-  "Music is not available in this copy of Harbor.": "Музыка недоступна в этой копии Harbor.",
-  "Music needs the Harbor app": "Для музыки нужно приложение Harbor",
+  "Manga and eBooks are turned off in this copy of Pier.":
+    "Манга и электронные книги отключены в этой копии Pier.",
+  "Music is not available in this copy of Pier.": "Музыка недоступна в этой копии Pier.",
+  "Music needs the Pier app": "Для музыки нужно приложение Pier",
   "No trailer found": "Трейлер не найден",
   "Nothing to read here yet": "Здесь пока нечего читать",
   "Pause slideshow": "Приостановить слайд-шоу",

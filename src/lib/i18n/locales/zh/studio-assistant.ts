@@ -30,9 +30,9 @@ const studioAssistant: Record<string, string> = {
   "Finding posters": "正在查找海报",
   "Finding the best source…": "正在寻找最佳来源…",
   "Found posters": "已找到海报",
-  "Harbor applies personal changes right away. Other changes need your confirmation.":
-    "Harbor 会立即应用个人更改，其他更改需要你确认。",
-  "Harbor downloads": "Harbor 下载",
+  "Pier applies personal changes right away. Other changes need your confirmation.":
+    "Pier 会立即应用个人更改，其他更改需要你确认。",
+  "Pier downloads": "Pier 下载",
   "Help me organize my library into collections.": "帮我把资料库整理成合集。",
   "Help organize my library": "帮我整理资料库",
   "Hide chats": "隐藏对话",

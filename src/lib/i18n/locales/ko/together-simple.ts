@@ -13,8 +13,8 @@ const togetherSimple: Record<string, string> = {
     "이 코드에는 초대 링크도 필요합니다. 친구에게 보내 달라고 하세요.",
   "Friends see your name, your picture and what you are watching. They never get your video link, keys or sign-ins.":
     "친구에게는 내 이름, 사진, 보고 있는 작품이 보입니다. 동영상 링크, 키, 로그인 정보는 절대 전달되지 않습니다.",
-  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Harbor.":
-    "방은 아무 설정 없이 작동합니다. 내 릴레이는 네트워크에서 차단되거나 친구의 Harbor가 오래된 경우에만 도움이 됩니다.",
+  "Rooms work without setting anything up. Your own relay only helps if your network blocks them, or if a friend has an older Pier.":
+    "방은 아무 설정 없이 작동합니다. 내 릴레이는 네트워크에서 차단되거나 친구의 Pier가 오래된 경우에만 도움이 됩니다.",
   "Use my own relay": "내 릴레이 사용",
   "Set up a relay": "릴레이 설정",
   "Invite Harbor friends": "Harbor 친구 초대",

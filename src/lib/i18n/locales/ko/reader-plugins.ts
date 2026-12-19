@@ -14,7 +14,7 @@ const readerPlugins: Record<string, string> = {
   "You are offline, so {source} can't be reached.": "오프라인 상태라 {source}에 연결할 수 없습니다.",
   "{source} is down right now.": "{source}이(가) 지금 작동하지 않습니다.",
   "{source} is taking too long to answer.": "{source}의 응답이 너무 오래 걸립니다.",
-  "{source} is blocking Harbor right now.": "{source}이(가) 지금 Harbor를 차단하고 있습니다.",
+  "{source} is blocking Pier right now.": "{source}이(가) 지금 Pier를 차단하고 있습니다.",
   "{source} wants a short break. Try again in a minute.":
     "{source}에 잠시 쉬는 시간이 필요합니다. 1분 후에 다시 시도하세요.",
   "{source} has changed, and its extension can't read it. It may need an update.":

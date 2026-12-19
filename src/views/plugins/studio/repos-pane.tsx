@@ -87,7 +87,7 @@ export function ReposPane({
           <SettingsRow
             title={t("Check repositories daily")}
             description={t(
-              "Once a day, look for newer versions and show an Update button here. Harbor never installs an update by itself.",
+              "Once a day, look for newer versions and show an Update button here. Pier never installs an update by itself.",
             )}
             control={
               <Toggle

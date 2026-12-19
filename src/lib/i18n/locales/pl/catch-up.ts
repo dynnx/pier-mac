@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "otworzyć Harbor",
-  "Harbor is locked": "Harbor jest zablokowany",
+  "open Pier": "otworzyć Pier",
+  "Pier is locked": "Pier jest zablokowany",
   Unlock: "Odblokuj",
   "Home couldn't load right now": "Nie udało się teraz wczytać strony głównej",
   "Use offline mode": "Użyj trybu offline",
@@ -38,43 +38,43 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHub prosi o ponowne zalogowanie.",
   "The sync file on GitHub can't be read, so it is left alone.":
     "Nie można odczytać pliku synchronizacji na GitHubie, więc zostaje bez zmian.",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHub prosi o przerwę. Harbor sam spróbuje ponownie.",
-  "The last sync didn't work. Harbor tries again by itself.":
-    "Ostatnia synchronizacja się nie udała. Harbor sam spróbuje ponownie.",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHub prosi o przerwę. Pier sam spróbuje ponownie.",
+  "The last sync didn't work. Pier tries again by itself.":
+    "Ostatnia synchronizacja się nie udała. Pier sam spróbuje ponownie.",
   "Only profiles are synced while Nuvio is your account provider.":
     "Dopóki Nuvio jest dostawcą konta, synchronizowane są tylko profile.",
   "Not synced yet.": "Jeszcze nie zsynchronizowano.",
   "Open last channels": "Otwórz ostatnie kanały",
   "Best quality": "Najlepsza jakość",
-  "When Harbor opens": "Po otwarciu Harbor",
-  "Open Harbor on": "Otwieraj Harbor na",
+  "When Pier opens": "Po otwarciu Pier",
+  "Open Pier on": "Otwieraj Pier na",
   "The page you see first.": "Strona, którą widzisz jako pierwszą.",
-  "Lock Harbor": "Blokuj Harbor",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "Przy otwieraniu Harbor prosi o Touch ID, hasło lub PIN profilu.",
-  "Asks for your profile's PIN when Harbor opens.": "Przy otwieraniu Harbor prosi o PIN profilu.",
+  "Lock Pier": "Blokuj Pier",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "Przy otwieraniu Pier prosi o Touch ID, hasło lub PIN profilu.",
+  "Asks for your profile's PIN when Pier opens.": "Przy otwieraniu Pier prosi o PIN profilu.",
   "Give your profile a PIN first.": "Najpierw ustaw PIN dla swojego profilu.",
   "Live TV watch history": "Historia telewizji na żywo",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "Kanały w sekcjach Ostatnie i Najczęściej oglądane. Ulubione i przypięte zostają.",
   "Your own app ID": "Własny identyfikator aplikacji",
   "App ID": "Identyfikator aplikacji",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "Opcjonalnie. Użyj aplikacji utworzonej na anilist.co/settings/developer, z adresem przekierowania https://anilist.co/api/v2/oauth/pin. Zacznie działać przy następnym połączeniu; zostaw puste, aby użyć aplikacji Harbor.",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "Opcjonalnie. Użyj aplikacji typu Other utworzonej na myanimelist.net/apiconfig. Po zalogowaniu wklej adres strony, na którą trafisz. Zacznie działać przy następnym połączeniu; zostaw puste, aby użyć aplikacji Harbor.",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "Opcjonalnie. Użyj aplikacji utworzonej na anilist.co/settings/developer, z adresem przekierowania https://anilist.co/api/v2/oauth/pin. Zacznie działać przy następnym połączeniu; zostaw puste, aby użyć aplikacji Pier.",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "Opcjonalnie. Użyj aplikacji typu Other utworzonej na myanimelist.net/apiconfig. Po zalogowaniu wklej adres strony, na którą trafisz. Zacznie działać przy następnym połączeniu; zostaw puste, aby użyć aplikacji Pier.",
   "Quality and size": "Jakość i rozmiar",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "Proste limity dla każdej listy źródeł. Jeśli limit jakości, rozmiaru lub sezonu nie zostawiłby niczego, Harbor pokazuje to, co jest. Okno wyboru zawsze mówi, co ukryto i dlaczego.",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "Proste limity dla każdej listy źródeł. Jeśli limit jakości, rozmiaru lub sezonu nie zostawiłby niczego, Pier pokazuje to, co jest. Okno wyboru zawsze mówi, co ukryto i dlaczego.",
   "Lowest quality": "Najniższa jakość",
   "Highest quality": "Najwyższa jakość",
   "Largest file": "Największy plik",
   "Whole seasons are not counted, because their size says little about one episode.":
     "Całe sezony się nie liczą, bo ich rozmiar niewiele mówi o jednym odcinku.",
   "Whole seasons in one file": "Całe sezony w jednym pliku",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "Niektóre źródła zawierają cały sezon. Harbor odtwarza z nich właściwy odcinek.",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "Niektóre źródła zawierają cały sezon. Pier odtwarza z nich właściwy odcinek.",
   "Hide cinema recordings": "Ukryj nagrania z kina",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "Pomija filmy nagrane kamerą w kinie, nawet gdy nie ma nic innego.",
@@ -82,8 +82,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "Stawia HDR i Dolby Vision przed innymi źródłami tej samej jakości. Wyłącz, jeśli twój ekran nie wyświetla HDR.",
   "Tell me about new episodes": "Powiadamiaj o nowych odcinkach",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "Dla seriali w sekcji Oglądaj dalej, gdy Harbor jest otwarty. Serial z własnym przypomnieniem nadal korzysta ze swojego. Domyślnie wyłączone.",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "Dla seriali w sekcji Oglądaj dalej, gdy Pier jest otwarty. Serial z własnym przypomnieniem nadal korzysta ze swojego. Domyślnie wyłączone.",
   "When it's out": "W chwili premiery",
   "15 min before": "15 min wcześniej",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -145,10 +145,10 @@ const catchUp: Record<string, string> = {
     "Zeskanuj to albo otwórz github.com/login/device i wpisz kod.",
   "Address of GitHub's sign-in page": "Adres strony logowania GitHuba",
   "Waiting for GitHub": "Oczekiwanie na GitHub",
-  "Harbor goes on by itself once GitHub has said yes.":
-    "Harbor sam przejdzie dalej, gdy GitHub wyrazi zgodę.",
-  "Signing in works in the Harbor app, not on this web page.":
-    "Logowanie działa w aplikacji Harbor, nie na tej stronie internetowej.",
+  "Pier goes on by itself once GitHub has said yes.":
+    "Pier sam przejdzie dalej, gdy GitHub wyrazi zgodę.",
+  "Signing in works in the Pier app, not on this web page.":
+    "Logowanie działa w aplikacji Pier, nie na tej stronie internetowej.",
   "Shows a code to enter on your phone.": "Pokazuje kod do wpisania w telefonie.",
   "Getting a code…": "Pobieranie kodu…",
   "Sign out of GitHub?": "Wylogować się z GitHuba?",
@@ -156,13 +156,13 @@ const catchUp: Record<string, string> = {
     "Ukryto 1 źródło: fałszywe, niepasujące lub poza twoimi limitami",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "Ukryte źródła: {n} (fałszywe, niepasujące lub poza twoimi limitami)",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "Harbor w przeglądarce nie może sam otwierać torrentów. Dodaj TorBox lub inną usługę debrid w Ustawieniach albo wybierz inne źródło.",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "Pier w przeglądarce nie może sam otwierać torrentów. Dodaj TorBox lub inną usługę debrid w Ustawieniach albo wybierz inne źródło.",
   "Harbor community": "Społeczność Harbor",
   "Enter this code at github.com/login/device": "Wpisz ten kod na github.com/login/device",
   "Copy code and open GitHub": "Skopiuj kod i otwórz GitHub",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "Skopiowano. Wklej go na GitHubie; Harbor sam przejdzie dalej.",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "Skopiowano. Wklej go na GitHubie; Pier sam przejdzie dalej.",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "Zaloguj się raz na każdym urządzeniu, a twoje profile, ustawienia, motywy, drużyny i listy będą wszędzie takie same.",
   "Everything is kept in a secret gist of your own GitHub account.":

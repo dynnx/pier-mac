@@ -15,7 +15,7 @@ const readerPlugins: Record<string, string> = {
     "Você está offline, então não dá para acessar {source}.",
   "{source} is down right now.": "{source} está fora do ar no momento.",
   "{source} is taking too long to answer.": "{source} está demorando demais para responder.",
-  "{source} is blocking Harbor right now.": "{source} está bloqueando o Harbor no momento.",
+  "{source} is blocking Pier right now.": "{source} está bloqueando o Pier no momento.",
   "{source} wants a short break. Try again in a minute.":
     "{source} pede uma pausa curta. Tente de novo em um minuto.",
   "{source} has changed, and its extension can't read it. It may need an update.":

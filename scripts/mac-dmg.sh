@@ -1,6 +1,6 @@
 #!/bin/bash
 # Packs a built app as the Mac download: a window with the app and the Applications folder side by side.
-#   scripts/mac-dmg.sh "build-mac/public/Harbor Plus.app" OUTPUT.dmg
+#   scripts/mac-dmg.sh "build-mac/public/Pier.app" OUTPUT.dmg
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 app="$(cd "$1" && pwd)"
@@ -9,7 +9,7 @@ tools="$root/build-mac/tools"
 [ -x "$tools/bin/dmgbuild" ] || "$tools/bin/pip" install --quiet 'dmgbuild==2.0.0'
 rm -f "$2"
 "$tools/bin/dmgbuild" -s "$root/packaging/mac/dmg-settings.py" -D app="$app" \
-  -D background="$root/packaging/mac/dmg-background.png" "Harbor Plus" "$2" >/dev/null
+  -D background="$root/packaging/mac/dmg-background.png" "$(basename "$app" .app)" "$2" >/dev/null
 hdiutil verify -quiet "$2"
 # Anything the packing adds to the app (a Finder tag, say) breaks its signature, so look inside.
 mount="$(mktemp -d)"

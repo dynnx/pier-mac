@@ -2,10 +2,10 @@
 const studioDiscover: Record<string, string> = {
   "Add to library": "Kitaplığa ekle",
   "Also search {n} online services": "{n} çevrimiçi hizmette de ara",
-  "Manga and eBooks are turned off in this copy of Harbor.":
-    "Bu Harbor kopyasında manga ve e-kitaplar kapalı.",
-  "Music is not available in this copy of Harbor.": "Bu Harbor kopyasında müzik kullanılamıyor.",
-  "Music needs the Harbor app": "Müzik için Harbor uygulaması gerekir",
+  "Manga and eBooks are turned off in this copy of Pier.":
+    "Bu Pier kopyasında manga ve e-kitaplar kapalı.",
+  "Music is not available in this copy of Pier.": "Bu Pier kopyasında müzik kullanılamıyor.",
+  "Music needs the Pier app": "Müzik için Pier uygulaması gerekir",
   "No trailer found": "Fragman bulunamadı",
   "Nothing to read here yet": "Burada henüz okunacak bir şey yok",
   "Pause slideshow": "Slayt gösterisini duraklat",

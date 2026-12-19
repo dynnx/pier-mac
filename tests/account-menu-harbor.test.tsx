@@ -59,7 +59,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
   localStorage.setItem("harbor.theme-session.repaired.v2", "1");
   const session = (id: string) => ({
     token: `fixture-${id}`,
-    user: { id, username: `Harbor ${id}`, handle: id },
+    user: { id, username: `Pier ${id}`, handle: id },
   });
   if (harborSignedIn)
     localStorage.setItem("harbor.theme-session.local", JSON.stringify(session("first")));
@@ -322,7 +322,7 @@ async function fixture(harborSignedIn = false, stremioSignedIn = false, kid = fa
 
 for (const harborSignedIn of [false, true]) {
   for (const stremioSignedIn of [false, true]) {
-    test(`Harbor status and account action are independent of Stremio (Harbor=${harborSignedIn}, Stremio=${stremioSignedIn})`, async () => {
+    test(`Pier status and account action are independent of Stremio (Pier=${harborSignedIn}, Stremio=${stremioSignedIn})`, async () => {
       const f = await fixture(harborSignedIn, stremioSignedIn);
       try {
         const status = harborSignedIn ? "Synced as sam" : "Not synced";
@@ -334,7 +334,7 @@ for (const harborSignedIn of [false, true]) {
         const panel = document.querySelector(".harbor-profile-dropdown")!;
         assert.ok(
           panel.textContent!.includes(status),
-          "dropdown header reflects Harbor authentication",
+          "dropdown header reflects Pier authentication",
         );
         assert.ok(!panel.textContent!.includes("stremio@example.invalid"));
         assert.ok(!panel.textContent!.includes("Sign out of Stremio"));
@@ -395,7 +395,7 @@ test("Harbor account access preserves local profile identity, avatar and profile
   }
 });
 
-test("the signed-out subtitle opens Harbor authentication separately from the profile menu", async () => {
+test("the signed-out subtitle opens Pier authentication separately from the profile menu", async () => {
   const f = await fixture(false, true);
   try {
     const signin = f.button("Sign in with GitHub");
@@ -427,7 +427,7 @@ test("the signed-out subtitle opens Harbor authentication separately from the pr
   }
 });
 
-test("Settings sidebar follows Harbor authentication while preserving the local identity", async () => {
+test("Settings sidebar follows Pier authentication while preserving the local identity", async () => {
   const f = await fixture(true, true);
   try {
     await f.renderSidebar();
@@ -445,7 +445,7 @@ test("Settings sidebar follows Harbor authentication while preserving the local 
   }
 });
 
-test("a Harbor popup closes on profile switch without changing either profile's session", async () => {
+test("a Pier popup closes on profile switch without changing either profile's session", async () => {
   const f = await fixture(false, true);
   try {
     await f.click(f.button("Sign in with GitHub"));
@@ -477,7 +477,7 @@ test("child profiles do not expose an account action through the subtitle or dro
   }
 });
 
-test("floating account menu opens Harbor authentication and closes itself", async () => {
+test("floating account menu opens Pier authentication and closes itself", async () => {
   const f = await fixture(false, true);
   try {
     await f.renderFloating();
@@ -541,7 +541,7 @@ test("floating login retains the original theme trigger after its menu item disa
   }
 });
 
-test("a Harbor profile destination requiring authentication uses the same popup focus target", async () => {
+test("a Pier profile destination requiring authentication uses the same popup focus target", async () => {
   const f = await fixture(true, true);
   try {
     await f.render("pill");

@@ -92,7 +92,7 @@ export function FindMore({
                 query
                   ? t("No add-ons match")
                   : filter === "books"
-                    ? t("Harbor has no list of book add-ons")
+                    ? t("Pier has no list of book add-ons")
                     : t("Nothing else to add here")
               }
               description={query ? undefined : t("If you have a link to one, add it here.")}

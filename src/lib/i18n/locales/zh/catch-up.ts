@@ -1,7 +1,7 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
-  "open Harbor": "打开 Harbor",
-  "Harbor is locked": "Harbor 已锁定",
+  "open Pier": "打开 Pier",
+  "Pier is locked": "Pier 已锁定",
   Unlock: "解锁",
   "Home couldn't load right now": "暂时无法加载首页",
   "Use offline mode": "使用离线模式",
@@ -38,42 +38,42 @@ const catchUp: Record<string, string> = {
   "GitHub wants you to sign in again.": "GitHub 要求你重新登录。",
   "The sync file on GitHub can't be read, so it is left alone.":
     "无法读取 GitHub 上的同步文件，因此保持原样。",
-  "GitHub asks for a break. Harbor tries again by itself.":
-    "GitHub 要求稍等片刻。Harbor 会自动重试。",
-  "The last sync didn't work. Harbor tries again by itself.": "上次同步未成功。Harbor 会自动重试。",
+  "GitHub asks for a break. Pier tries again by itself.":
+    "GitHub 要求稍等片刻。Pier 会自动重试。",
+  "The last sync didn't work. Pier tries again by itself.": "上次同步未成功。Pier 会自动重试。",
   "Only profiles are synced while Nuvio is your account provider.":
     "账号提供方为 Nuvio 时，只同步个人资料。",
   "Not synced yet.": "尚未同步。",
   "Open last channels": "打开上次的频道",
   "Best quality": "最佳画质",
-  "When Harbor opens": "Harbor 打开时",
-  "Open Harbor on": "打开 Harbor 时显示",
+  "When Pier opens": "Pier 打开时",
+  "Open Pier on": "打开 Pier 时显示",
   "The page you see first.": "你最先看到的页面。",
-  "Lock Harbor": "锁定 Harbor",
-  "Asks for Touch ID, your password or your profile's PIN when Harbor opens.":
-    "打开 Harbor 时要求验证 Touch ID、你的密码或个人资料的 PIN。",
-  "Asks for your profile's PIN when Harbor opens.": "打开 Harbor 时要求输入个人资料的 PIN。",
+  "Lock Pier": "锁定 Pier",
+  "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
+    "打开 Pier 时要求验证 Touch ID、你的密码或个人资料的 PIN。",
+  "Asks for your profile's PIN when Pier opens.": "打开 Pier 时要求输入个人资料的 PIN。",
   "Give your profile a PIN first.": "请先为你的个人资料设置 PIN。",
   "Live TV watch history": "直播电视观看记录",
   "The channels under Recent and Most watched. Favorites and pins stay.":
     "“最近”和“最常观看”下的频道。收藏和置顶的频道会保留。",
   "Your own app ID": "你自己的应用 ID",
   "App ID": "应用 ID",
-  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Harbor's.":
-    "可选。使用你在 anilist.co/settings/developer 创建的应用，并将重定向地址设为 https://anilist.co/api/v2/oauth/pin。下次连接时生效；留空则使用 Harbor 的应用。",
-  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Harbor's.":
-    "可选。使用你在 myanimelist.net/apiconfig 创建的 Other 类型应用。登录后，粘贴所到页面的地址。下次连接时生效；留空则使用 Harbor 的应用。",
+  "Optional. Use an app you made at anilist.co/settings/developer, with https://anilist.co/api/v2/oauth/pin as its redirect. It is used the next time you connect; leave it empty for Pier's.":
+    "可选。使用你在 anilist.co/settings/developer 创建的应用，并将重定向地址设为 https://anilist.co/api/v2/oauth/pin。下次连接时生效；留空则使用 Pier 的应用。",
+  "Optional. Use an app you made at myanimelist.net/apiconfig, of type Other. After signing in, paste the address of the page you land on. It is used the next time you connect; leave it empty for Pier's.":
+    "可选。使用你在 myanimelist.net/apiconfig 创建的 Other 类型应用。登录后，粘贴所到页面的地址。下次连接时生效；留空则使用 Pier 的应用。",
   "Quality and size": "画质与大小",
-  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Harbor shows what there is. The picker always says what was hidden and why.":
-    "适用于所有来源列表的简单限制。如果画质、大小或季的限制会导致什么都不剩，Harbor 会显示现有的来源。选择窗口始终会说明隐藏了什么以及原因。",
+  "Simple limits for every list of sources. If a quality, size or season limit would leave nothing, Pier shows what there is. The picker always says what was hidden and why.":
+    "适用于所有来源列表的简单限制。如果画质、大小或季的限制会导致什么都不剩，Pier 会显示现有的来源。选择窗口始终会说明隐藏了什么以及原因。",
   "Lowest quality": "最低画质",
   "Highest quality": "最高画质",
   "Largest file": "最大文件",
   "Whole seasons are not counted, because their size says little about one episode.":
     "整季不计算在内，因为它们的大小说明不了单集的情况。",
   "Whole seasons in one file": "单个文件中的整季",
-  "Some sources hold a full season. Harbor plays the right episode out of them.":
-    "有些来源包含完整的一季。Harbor 会从中播放正确的一集。",
+  "Some sources hold a full season. Pier plays the right episode out of them.":
+    "有些来源包含完整的一季。Pier 会从中播放正确的一集。",
   "Hide cinema recordings": "隐藏影院偷拍版",
   "Leaves out films recorded with a camera in a cinema, even when there is nothing else.":
     "排除在影院用摄像机录制的影片，即使没有其他来源。",
@@ -81,8 +81,8 @@ const catchUp: Record<string, string> = {
   "Puts HDR and Dolby Vision ahead of other sources of the same quality. Turn it off if your screen does not show HDR.":
     "将 HDR 和 Dolby Vision 排在相同画质的其他来源之前。如果你的屏幕不支持 HDR，请关闭。",
   "Tell me about new episodes": "有新剧集时通知我",
-  "For the shows in Continue Watching, while Harbor is open. A show with its own reminder keeps using that one. Off by default.":
-    "适用于“继续观看”中的剧集，仅在 Harbor 打开时有效。单独设置了提醒的剧集仍使用自己的提醒。默认关闭。",
+  "For the shows in Continue Watching, while Pier is open. A show with its own reminder keeps using that one. Off by default.":
+    "适用于“继续观看”中的剧集，仅在 Pier 打开时有效。单独设置了提醒的剧集仍使用自己的提醒。默认关闭。",
   "When it's out": "上线时",
   "15 min before": "提前 15 分钟",
   "{voice} isn't answering right now. Try again, or pick another voice.":
@@ -139,9 +139,9 @@ const catchUp: Record<string, string> = {
     "扫描此码，或打开 github.com/login/device，然后输入代码。",
   "Address of GitHub's sign-in page": "GitHub 登录页面的地址",
   "Waiting for GitHub": "正在等待 GitHub",
-  "Harbor goes on by itself once GitHub has said yes.": "GitHub 同意后，Harbor 会自动继续。",
-  "Signing in works in the Harbor app, not on this web page.":
-    "登录功能在 Harbor 应用中可用，在此网页上不可用。",
+  "Pier goes on by itself once GitHub has said yes.": "GitHub 同意后，Pier 会自动继续。",
+  "Signing in works in the Pier app, not on this web page.":
+    "登录功能在 Pier 应用中可用，在此网页上不可用。",
   "Shows a code to enter on your phone.": "显示一个代码，供你在手机上输入。",
   "Getting a code…": "正在获取代码…",
   "Sign out of GitHub?": "要退出 GitHub 登录吗？",
@@ -149,13 +149,13 @@ const catchUp: Record<string, string> = {
     "已隐藏 1 个来源：虚假、不匹配或超出你的限制",
   "{n} sources hidden as fake, mismatched or outside your limits":
     "已隐藏 {n} 个来源：虚假、不匹配或超出你的限制",
-  "Harbor in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
-    "浏览器中的 Harbor 无法自行打开种子。请在设置中添加 TorBox 或其他 debrid 服务，或选择其他来源。",
+  "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
+    "浏览器中的 Pier 无法自行打开种子。请在设置中添加 TorBox 或其他 debrid 服务，或选择其他来源。",
   "Harbor community": "Harbor 社区",
   "Enter this code at github.com/login/device": "在 github.com/login/device 输入此代码",
   "Copy code and open GitHub": "复制代码并打开 GitHub",
-  "Copied. Paste it on GitHub; Harbor goes on by itself.":
-    "已复制。将其粘贴到 GitHub；Harbor 会自动继续。",
+  "Copied. Paste it on GitHub; Pier goes on by itself.":
+    "已复制。将其粘贴到 GitHub；Pier 会自动继续。",
   "Sign in once on each device and your profiles, settings, themes, teams and lists stay the same on all of them.":
     "在每台设备上登录一次，你的个人资料、设置、主题、球队和列表就会在所有设备上保持一致。",
   "Everything is kept in a secret gist of your own GitHub account.":

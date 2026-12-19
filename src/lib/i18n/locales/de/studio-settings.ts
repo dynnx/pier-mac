@@ -1,8 +1,8 @@
 // Studio look: Settings.
 const studioSettings: Record<string, string> = {
   Studio: "Studio",
-  "Near black and quiet. Harbor's default look.":
-    "Fast schwarz und ruhig. Harbors Standard-Look.",
+  "Near black and quiet. Pier's default look.":
+    "Fast schwarz und ruhig. Piers Standard-Look.",
   "Studio grey": "Studio Grau",
   "The softer grey Studio had at first.":
     "Das weichere Grau, das Studio am Anfang hatte.",
@@ -15,17 +15,17 @@ const studioSettings: Record<string, string> = {
   Automation: "Automatisierung",
   "Engine & storage": "Engine & Speicher",
   "Controls & screens": "Steuerung & Bildschirme",
-  "{name} on Harbor Server": "{name} auf Harbor Server",
+  "{name} on Pier Server": "{name} auf Pier Server",
   "{name} on the web": "{name} im Web",
   "{name} on this computer": "{name} auf diesem Computer",
   Personal: "Persönlich",
   "Custom colors": "Eigene Farben",
   "Another theme": "Anderes Theme",
-  "You are using another Harbor theme. Pick a look here to switch back.":
-    "Du nutzt ein anderes Harbor-Theme. Wähle hier einen Look, um zurückzuwechseln.",
+  "You are using another Pier theme. Pick a look here to switch back.":
+    "Du nutzt ein anderes Pier-Theme. Wähle hier einen Look, um zurückzuwechseln.",
   "More themes": "Weitere Themes",
-  "Every Harbor theme, your own themes, fonts and the app icon.":
-    "Alle Harbor-Themes, deine eigenen Themes, Schriften und das App-Symbol.",
+  "Every Pier theme, your own themes, fonts and the app icon.":
+    "Alle Pier-Themes, deine eigenen Themes, Schriften und das App-Symbol.",
   "Bright and clear, with snowy peaks and a blue accent.":
     "Hell und klar, mit verschneiten Gipfeln und blauem Akzent.",
   "Glassy blue panels over a sunny sky, with the menu as a dock.":

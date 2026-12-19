@@ -50,6 +50,8 @@ mod subling_made;
 #[cfg(desktop)]
 mod unlock;
 #[cfg(target_os = "macos")]
+mod bundle_name;
+#[cfg(target_os = "macos")]
 mod official_import;
 mod stream_proxy;
 mod streams;
@@ -1056,6 +1058,8 @@ pub fn run() {
     let context = tauri::generate_context!();
     context_review::prepare(context.config()).expect("unsafe context review configuration");
     #[cfg(target_os = "macos")]
+    bundle_name::run(&context.config().identifier);
+    #[cfg(target_os = "macos")]
     official_import::run(&context.config().identifier);
     if !cfg!(feature = "context-review") {
         let args: Vec<String> = std::env::args().skip(1).collect();
@@ -1188,7 +1192,7 @@ pub fn run() {
         tauri::http::Response::builder()
             .status(200)
             .header("content-type", "text/html; charset=utf-8")
-            .body(b"<!doctype html><meta charset=\"utf-8\"><title>Harbor</title>".to_vec())
+            .body(b"<!doctype html><meta charset=\"utf-8\"><title>Pier</title>".to_vec())
             .unwrap()
     });
 

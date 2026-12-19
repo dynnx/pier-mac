@@ -14,7 +14,7 @@ export const STUDIO_PRESET: ThemePreset = {
     return t("Studio");
   },
   get blurb() {
-    return t("Near black and quiet. Harbor's default look.");
+    return t("Near black and quiet. Pier's default look.");
   },
   swatch: ["#0c0d10", "#1d1f25", "#f5f6f8"],
   tokens: {

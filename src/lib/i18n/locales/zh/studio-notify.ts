@@ -22,12 +22,12 @@ const studioNotify: Record<string, string> = {
   "Failed {when}": "失败（{when}）",
   "Downloading {title}": "正在下载 {title}",
   "Syncing your profile": "正在同步你的个人资料",
-  "Downloading Harbor {version}": "正在下载 Harbor {version}",
+  "Downloading Pier {version}": "正在下载 Pier {version}",
   "Downloading the update": "正在下载更新",
   "Checking for new episodes to download": "正在检查可下载的新剧集",
   "Download finished": "下载完成",
-  "Harbor {version} is ready to install": "Harbor {version} 已可安装",
-  "Harbor {version} is available": "Harbor {version} 现已推出",
+  "Pier {version} is ready to install": "Pier {version} 已可安装",
+  "Pier {version} is available": "Pier {version} 现已推出",
 };
 
 export default studioNotify;

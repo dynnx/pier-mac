@@ -222,7 +222,7 @@ export function InstalledPane({
           <p className="text-[13px] text-ink-muted">
             {errors["refresh-all"] ??
               t(
-                "Runs every plugin Harbor stood down. One that answers comes back; the others stay paused.",
+                "Runs every plugin Pier stood down. One that answers comes back; the others stay paused.",
               )}
           </p>
           <Button

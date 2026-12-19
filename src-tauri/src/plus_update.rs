@@ -1,4 +1,4 @@
-//! Harbor Plus updates come from its own GitHub (dynnx/HarborMac), not upstream Harbor.
+//! Harbor Plus updates come from its own GitHub (dynnx/pier-mac), not upstream Harbor.
 //!
 //! The web side picks the release for the chosen channel (Public or Beta) from the GitHub releases
 //! list and passes its tag here. This checks that release's `latest.json` with the updater
@@ -11,7 +11,7 @@ use tauri::{Manager, Runtime, Webview};
 use tauri_plugin_updater::UpdaterExt;
 
 const PLUS_ID: &str = "io.github.dynnx.harborplus";
-const REPO_DOWNLOADS: &str = "https://github.com/dynnx/HarborMac/releases/download";
+const REPO_DOWNLOADS: &str = "https://github.com/dynnx/pier-mac/releases/download";
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,10 +52,10 @@ pub async fn plus_update_check<R: Runtime>(
 ) -> Result<Option<PlusUpdate>, String> {
     let id = webview.app_handle().config().identifier.clone();
     if id != PLUS_ID && !id.starts_with(&format!("{PLUS_ID}.")) {
-        return Err("Harbor Plus updates are only for Harbor Plus.".into());
+        return Err("Pier updates are only for Pier.".into());
     }
     if !valid_tag(&tag) {
-        return Err(format!("Not a Harbor Plus release tag: {tag}"));
+        return Err(format!("Not a Pier release tag: {tag}"));
     }
     let url = url::Url::parse(&format!("{REPO_DOWNLOADS}/{tag}/latest.json"))
         .map_err(|e| e.to_string())?;

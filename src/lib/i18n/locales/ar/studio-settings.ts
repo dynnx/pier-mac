@@ -1,8 +1,8 @@
 // Studio look: Settings.
 const studioSettings: Record<string, string> = {
   Studio: "Studio",
-  "Near black and quiet. Harbor's default look.":
-    "أسود تقريبًا وهادئ. المظهر الافتراضي لـ Harbor.",
+  "Near black and quiet. Pier's default look.":
+    "أسود تقريبًا وهادئ. المظهر الافتراضي لـ Pier.",
   "Studio grey": "Studio رمادي",
   "The softer grey Studio had at first.":
     "الرمادي الأنعم الذي كان في Studio في البداية.",
@@ -15,17 +15,17 @@ const studioSettings: Record<string, string> = {
   Automation: "الأتمتة",
   "Engine & storage": "المحرك والتخزين",
   "Controls & screens": "التحكم والشاشات",
-  "{name} on Harbor Server": "{name} على Harbor Server",
+  "{name} on Pier Server": "{name} على Pier Server",
   "{name} on the web": "{name} على الويب",
   "{name} on this computer": "{name} على هذا الكمبيوتر",
   Personal: "شخصي",
   "Custom colors": "ألوان مخصصة",
   "Another theme": "سمة أخرى",
-  "You are using another Harbor theme. Pick a look here to switch back.":
-    "أنت تستخدم سمة أخرى من Harbor. اختر مظهرًا هنا للعودة.",
+  "You are using another Pier theme. Pick a look here to switch back.":
+    "أنت تستخدم سمة أخرى من Pier. اختر مظهرًا هنا للعودة.",
   "More themes": "مزيد من السمات",
-  "Every Harbor theme, your own themes, fonts and the app icon.":
-    "كل سمات Harbor وسماتك الخاصة والخطوط وأيقونة التطبيق.",
+  "Every Pier theme, your own themes, fonts and the app icon.":
+    "كل سمات Pier وسماتك الخاصة والخطوط وأيقونة التطبيق.",
   "Bright and clear, with snowy peaks and a blue accent.": "مشرق وصافٍ، مع قمم مثلجة ولمسة زرقاء.",
   "Glassy blue panels over a sunny sky, with the menu as a dock.":
     "ألواح زرقاء زجاجية فوق سماء مشمسة، والقائمة على شكل شريط.",
