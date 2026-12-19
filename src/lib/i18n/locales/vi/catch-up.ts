@@ -154,7 +154,7 @@ const catchUp: Record<string, string> = {
     "Đã ẩn {n} nguồn vì giả, không khớp hoặc ngoài giới hạn của bạn",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier trên trình duyệt không tự mở được torrent. Hãy thêm TorBox hoặc dịch vụ debrid khác trong Cài đặt, hoặc chọn nguồn khác.",
-  "Harbor community": "Cộng đồng Harbor",
+  "Community": "Cộng đồng",
   "Enter this code at github.com/login/device": "Nhập mã này tại github.com/login/device",
   "Copy code and open GitHub": "Sao chép mã và mở GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -163,14 +163,12 @@ const catchUp: Record<string, string> = {
     "Đăng nhập một lần trên mỗi thiết bị để hồ sơ, cài đặt, giao diện, đội và danh sách của bạn giống nhau ở mọi nơi.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Mọi thứ được lưu trong một gist bí mật của chính tài khoản GitHub của bạn.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "Đăng nhập của Harbor gốc, chỉ dành cho hồ sơ công khai và giao diện được chia sẻ.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Chỉ dành cho hồ sơ công khai và chủ đề được chia sẻ. Phần đăng nhập này do harborcommunity.site vận hành và tách biệt với tài khoản Pier của bạn.",
   "Some recordings could not be moved to the Trash.":
     "Không thể chuyển một số bản ghi vào Thùng rác.",
   "Move {n} to the Trash": "Chuyển {n} mục vào Thùng rác",
   "Move to the Trash": "Chuyển vào Thùng rác",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Relay không bắt buộc: Xem cùng nhau hoạt động mà không cần relay. Nghe cùng nhau thì cần, và dùng relay của Harbor nếu bạn chưa có.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Relay không bắt buộc: Xem cùng nhau hoạt động mà không cần relay. Nghe cùng nhau thì cần, và dùng relay của cộng đồng nếu bạn chưa có.",
 };
 
 export default catchUp;

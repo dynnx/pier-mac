@@ -155,7 +155,7 @@ const catchUp: Record<string, string> = {
     "가짜이거나 일치하지 않거나 제한을 벗어난 소스 {n}개를 숨겼습니다",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "브라우저의 Pier는 토렌트를 직접 열 수 없습니다. 설정에서 TorBox나 다른 debrid 서비스를 추가하거나 다른 소스를 선택하세요.",
-  "Harbor community": "Harbor 커뮤니티",
+  "Community": "커뮤니티",
   "Enter this code at github.com/login/device": "github.com/login/device 에서 이 코드를 입력하세요",
   "Copy code and open GitHub": "코드 복사 후 GitHub 열기",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -164,13 +164,11 @@ const catchUp: Record<string, string> = {
     "각 기기에서 한 번만 로그인하면 프로필, 설정, 테마, 팀, 목록이 모든 기기에서 똑같이 유지됩니다.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "모든 것은 본인 GitHub 계정의 비밀 gist에 보관됩니다.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "원래 Harbor의 자체 로그인으로, 공개 프로필과 공유 테마에만 사용됩니다.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "공개 프로필과 공유 테마 전용입니다. 이 로그인은 harborcommunity.site에서 운영하며 Pier 계정과는 별개입니다.",
   "Some recordings could not be moved to the Trash.": "일부 녹화를 휴지통으로 옮기지 못했습니다.",
   "Move {n} to the Trash": "{n}개를 휴지통으로 이동",
   "Move to the Trash": "휴지통으로 이동",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "릴레이는 선택 사항입니다. 함께 보기는 릴레이 없이도 작동합니다. 함께 듣기에는 릴레이가 필요하며, 설정한 것이 없으면 Harbor의 릴레이를 사용합니다.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "릴레이는 선택 사항입니다. 함께 보기는 릴레이 없이도 작동합니다. 함께 듣기에는 릴레이가 필요하며, 설정한 것이 없으면 커뮤니티의 릴레이를 사용합니다.",
 };
 
 export default catchUp;

@@ -30,7 +30,8 @@ Questions or ideas? Join [PIER Community on Discord](https://discord.gg/XyCFpTjR
 | Apple TV | [Pier for Apple TV](https://github.com/dynnx/pier-apple-tv) | [Install](https://github.com/dynnx/pier-apple-tv#install) |
 | Google TV, Android TV | [Pier for Google TV](https://github.com/dynnx/pier-google-tv) | [Install](https://github.com/dynnx/pier-google-tv#install) |
 | Any browser, from your own computer | [Pier Server](https://github.com/dynnx/pier-server) | [Install](https://github.com/dynnx/pier-server#install) |
-| Windows, Linux | [Harbor](https://github.com/HarborCommunity/Harbor), the original | [Releases](https://github.com/HarborCommunity/Harbor/releases) |
+| Windows | [Pier for Windows](https://github.com/dynnx/pier-windows) | [Releases](https://github.com/dynnx/pier-windows/releases) |
+| Linux | [Harbor](https://github.com/HarborCommunity/Harbor), the original | [Releases](https://github.com/HarborCommunity/Harbor/releases) |
 
 ## Install
 
@@ -62,12 +63,14 @@ Pier updates itself after that. Choose **Public** or **Beta** in **Settings**.
 
 - **Subling in the player.** Click a word in the subtitles for its meaning, with translations under the line and cards to learn from. Your words, cards and reader have their own page. Turn it on or off with <kbd>Shift</kbd> <kbd>U</kbd>.
 - **Sports:** only your teams, winter sports calendars, win probability, shot maps, injuries, esports rankings and replays, highlights, and alerts before games.
-- **Manga:** one catalogue over all your sources, a choice of source for each title, new chapters, reading stats, and extensions by link.
+- **Manga:** one catalogue over all your sources, a choice of source for each title, new chapters, reading stats, comics, extensions by link, and your library from Mihon and seven other manga apps.
 - **Books:** one library over free sources such as Project Gutenberg, with downloads and reading aloud.
 - **Apple Music:** plays the library and playlists from your Mac's Music app. No key needed.
 - **Watch Together:** start a room and send friends with Pier the code. No account and nothing to set up: the messages travel encrypted over free public servers.
 - **The same on every device:** sign in with GitHub and your profiles, themes, teams and settings follow you to the other Pier apps. With a passphrase only you know, keys, sign-ins, addons and extensions come along too, encrypted.
-- **Casting** to AirPlay, Chromecast, Roku, DLNA and other Pier apps.
+- **Casting** to AirPlay, Chromecast, Roku, DLNA and other Pier apps. Newer AirPlay TVs take MP4 videos and web streams.
+- **Trackpad gestures:** skip, volume, turn pages, zoom and go back.
+- **Your own Home** built from tiles, if you don't want the rows.
 - **A look to choose:** the new Studio look or the classic one, with the menu you prefer.
 - **Live TV:** free channel lists you can choose to add.
 - **Your iPhone as the remote.** See below.

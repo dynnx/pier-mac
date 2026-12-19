@@ -194,7 +194,9 @@ async function verifyExperimentalAction(
   if (access === "unavailable") {
     set({
       status: "error",
-      error: t("Couldn't verify your Harbor account access. Check your connection and try again."),
+      error: t(
+        "Couldn't verify your community account access. Check your connection and try again.",
+      ),
     });
     return false;
   }

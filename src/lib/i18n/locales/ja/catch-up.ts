@@ -156,7 +156,7 @@ const catchUp: Record<string, string> = {
     "偽物、不一致、または制限外のため、{n}件のソースを非表示にしました",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "ブラウザー版のPierは、単独ではトレントを開けません。設定でTorBoxなどのdebridサービスを追加するか、別のソースを選んでください。",
-  "Harbor community": "Harborコミュニティ",
+  "Community": "コミュニティ",
   "Enter this code at github.com/login/device":
     "このコードを github.com/login/device で入力してください",
   "Copy code and open GitHub": "コードをコピーしてGitHubを開く",
@@ -166,13 +166,11 @@ const catchUp: Record<string, string> = {
     "各デバイスで一度サインインすると、プロフィール、設定、テーマ、チーム、リストがすべてのデバイスで同じになります。",
   "Everything is kept in a secret gist of your own GitHub account.":
     "すべて、ご自身のGitHubアカウントのシークレットgistに保存されます。",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "元のHarborのサインインです。公開プロフィールと共有テーマにのみ使います。",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "公開プロフィールと共有テーマ専用です。このサインインは harborcommunity.site が運営しており、Pierアカウントとは別のものです。",
   "Some recordings could not be moved to the Trash.": "一部の録画をゴミ箱に移動できませんでした。",
   "Move {n} to the Trash": "{n}件をゴミ箱に移動",
   "Move to the Trash": "ゴミ箱に移動",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "リレーは任意です。「一緒に見る」はリレーなしで使えます。「一緒に聴く」には必要ですが、設定していない場合はHarborのリレーを使います。",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "リレーは任意です。「一緒に見る」はリレーなしで使えます。「一緒に聴く」には必要ですが、設定していない場合はコミュニティのリレーを使います。",
 };
 
 export default catchUp;

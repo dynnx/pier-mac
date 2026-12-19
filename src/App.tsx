@@ -27,6 +27,7 @@ import {
 import { lazyView as lazy, preloadableView } from "@/lib/lazy-view";
 import { startIdleAway } from "@/lib/social/idle-away";
 import { requestAppBack } from "@/lib/app-back";
+import { useSwipeBack } from "@/lib/use-swipe-back";
 import { FloatingBack } from "@/chrome/floating-back";
 import { ensureStaticHeroArt } from "@/lib/providers/anime-hero-art-static";
 import { ensureCuratedLogos } from "@/lib/curated-logos";
@@ -66,7 +67,7 @@ import { synchronizeMediaServer } from "@/lib/media-server/sync";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { notifyTrackerStatusChanged } from "@/lib/tracker-status-events";
 import { useOverlayPinned } from "@/lib/overlay-pin";
-import { isMobileWeb, isRemoteRoute } from "@/lib/platform";
+import { isMacDesktop, isMobileWeb, isRemoteRoute, isWindowsDesktop } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { activeLayout, studioTopStyle } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
@@ -95,6 +96,7 @@ const MobileShell = lazy(() =>
 );
 import { WebhookLoopMount } from "@/components/webhook-loop-mount";
 import { ListToastHost } from "@/components/lists/list-toast";
+import { PageNoticesHost } from "@/components/page-notices";
 import { DiagnosticsConsentHost } from "@/components/diagnostics/diagnostics-consent-host";
 import { AnnouncementGlobal } from "@/components/announcement-global";
 import { TogetherChatToast } from "@/components/together-chat-toast";
@@ -254,7 +256,7 @@ class ThemeErrorBoundary extends Component<
   }
   componentDidCatch(err: unknown, info: ErrorInfo) {
     console.error(
-      "[Harbor] Theme render failed, falling back to default chrome",
+      "[Pier] Theme render failed, falling back to default chrome",
       err,
       info.componentStack,
     );
@@ -637,6 +639,7 @@ export function App({ onReady }: { onReady?: () => void }) {
                                                       <MangaSyncToast tracker="anilist" />
                                                       <MangaSyncToast tracker="mal" />
                                                       <ListToastHost />
+                                                      <PageNoticesHost />
                                                       <DiagnosticsConsentHost />
                                                       <TogetherLeaveForLiveModal />
                                                       <AfterFirstPaint>
@@ -1318,6 +1321,11 @@ function Shell({ onReady }: { onReady?: () => void }) {
     window.addEventListener("mousedown", onMouseDown, true);
     return () => window.removeEventListener("mousedown", onMouseDown, true);
   }, [canGoBack, goBack, canGoForward, goForward]);
+
+  useSwipeBack(
+    settings.touchGestures && !player && (isMacDesktop() || isWindowsDesktop()),
+    () => void requestAppBack(canGoBack || hasBackHandlers(), goBack),
+  );
 
   useEffect(() => {
     uiScaleRef.current = settings.uiScale;

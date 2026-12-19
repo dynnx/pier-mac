@@ -21,7 +21,11 @@ const SERVICE_TYPE: &str = "_harbor-link._tcp.local.";
 const REQUEST_EVENT: &str = "harbor-link://request";
 const MAX_BODY: usize = 128 * 1024;
 /// Keeping choices in sync takes more room than a command.
-const LARGE_BODY_PATHS: [&str; 2] = ["/remote/v1/sync", "/remote/v1/vault"];
+const LARGE_BODY_PATHS: [&str; 3] = [
+    "/remote/v1/sync",
+    "/remote/v1/vault",
+    "/remote/v1/manga/sync",
+];
 const MAX_LARGE_BODY: usize = 512 * 1024;
 const MAX_CONNECTIONS: usize = 24;
 /// Installing extensions takes longest; the phone waits three minutes for it.

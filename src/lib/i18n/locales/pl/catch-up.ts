@@ -158,7 +158,7 @@ const catchUp: Record<string, string> = {
     "Ukryte źródła: {n} (fałszywe, niepasujące lub poza twoimi limitami)",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier w przeglądarce nie może sam otwierać torrentów. Dodaj TorBox lub inną usługę debrid w Ustawieniach albo wybierz inne źródło.",
-  "Harbor community": "Społeczność Harbor",
+  "Community": "Społeczność",
   "Enter this code at github.com/login/device": "Wpisz ten kod na github.com/login/device",
   "Copy code and open GitHub": "Skopiuj kod i otwórz GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -167,14 +167,12 @@ const catchUp: Record<string, string> = {
     "Zaloguj się raz na każdym urządzeniu, a twoje profile, ustawienia, motywy, drużyny i listy będą wszędzie takie same.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Wszystko jest przechowywane w tajnym giście na twoim własnym koncie GitHub.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "Logowanie z oryginalnego Harbor, tylko do profili publicznych i udostępnionych motywów.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Tylko dla profili publicznych i udostępnionych motywów. To logowanie prowadzi harborcommunity.site i jest oddzielne od Twojego konta Pier.",
   "Some recordings could not be moved to the Trash.":
     "Niektórych nagrań nie udało się przenieść do Kosza.",
   "Move {n} to the Trash": "Przenieś do Kosza: {n}",
   "Move to the Trash": "Przenieś do Kosza",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Przekaźnik jest opcjonalny: „Oglądaj razem” działa bez niego. „Słuchajcie razem” go wymaga i używa przekaźnika Harbor, jeśli nie masz własnego.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Przekaźnik jest opcjonalny: „Oglądaj razem” działa bez niego. „Słuchajcie razem” go wymaga i używa przekaźnika społeczności, jeśli nie masz własnego.",
 };
 
 export default catchUp;

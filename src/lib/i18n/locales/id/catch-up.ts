@@ -157,7 +157,7 @@ const catchUp: Record<string, string> = {
     "{n} sumber disembunyikan karena palsu, tidak cocok, atau di luar batas Anda",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier di browser tidak dapat membuka torrent sendiri. Tambahkan TorBox atau layanan debrid lain di Pengaturan, atau pilih sumber lain.",
-  "Harbor community": "Komunitas Harbor",
+  "Community": "Komunitas",
   "Enter this code at github.com/login/device": "Masukkan kode ini di github.com/login/device",
   "Copy code and open GitHub": "Salin kode dan buka GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -166,14 +166,12 @@ const catchUp: Record<string, string> = {
     "Masuk sekali di setiap perangkat, dan profil, pengaturan, tema, tim, serta daftar Anda tetap sama di semuanya.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Semuanya disimpan dalam gist rahasia di akun GitHub Anda sendiri.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "Login milik Harbor asli, hanya untuk profil publik dan tema yang dibagikan.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Hanya untuk profil publik dan tema yang dibagikan. Login ini dikelola oleh harborcommunity.site dan terpisah dari akun Pier Anda.",
   "Some recordings could not be moved to the Trash.":
     "Beberapa rekaman tidak dapat dipindahkan ke Sampah.",
   "Move {n} to the Trash": "Pindahkan {n} ke Sampah",
   "Move to the Trash": "Pindahkan ke Sampah",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Relay bersifat opsional: Tonton Bersama berfungsi tanpa relay. Dengarkan bersama memerlukannya, dan memakai milik Harbor jika Anda tidak punya.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Relay bersifat opsional: Tonton Bersama berfungsi tanpa relay. Dengarkan bersama memerlukannya, dan memakai milik komunitas jika Anda tidak punya.",
 };
 
 export default catchUp;

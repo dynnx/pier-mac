@@ -515,7 +515,7 @@ export function StudioSettingsMenu({
               chevron
               onSelect={run(() => onOpenPreferences("subtitles"))}
             />
-            {mpv && (
+            {(mpv || onServer) && (
               <MenuRow
                 icon={<Video />}
                 label={t("Video")}
@@ -541,13 +541,15 @@ export function StudioSettingsMenu({
                 onSelect={() => setPage("sleep")}
               />
             )}
-            <MenuRow
-              icon={<Cpu />}
-              label={t("Engine")}
-              value={engineName}
-              chevron
-              onSelect={() => setPage("engine")}
-            />
+            {!onServer && (
+              <MenuRow
+                icon={<Cpu />}
+                label={t("Engine")}
+                value={engineName}
+                chevron
+                onSelect={() => setPage("engine")}
+              />
+            )}
             {!ctx.isLiveChannel || shadersWork ? (
               <MenuRow
                 icon={<Sparkles />}

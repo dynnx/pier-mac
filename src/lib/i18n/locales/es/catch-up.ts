@@ -157,7 +157,7 @@ const catchUp: Record<string, string> = {
     "{n} fuentes ocultas por ser falsas, no coincidir o estar fuera de tus límites",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier en un navegador no puede abrir torrents por sí solo. Añade TorBox u otro servicio debrid en Configuración, o elige otra fuente.",
-  "Harbor community": "Comunidad de Harbor",
+  "Community": "Comunidad",
   "Enter this code at github.com/login/device": "Introduce este código en github.com/login/device",
   "Copy code and open GitHub": "Copiar el código y abrir GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -166,14 +166,12 @@ const catchUp: Record<string, string> = {
     "Inicia sesión una vez en cada dispositivo y tus perfiles, ajustes, temas, equipos y listas serán iguales en todos.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Todo se guarda en un gist secreto de tu propia cuenta de GitHub.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "El inicio de sesión del Harbor original, solo para perfiles públicos y temas compartidos.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Solo para perfiles públicos y temas compartidos. Este inicio de sesión lo gestiona harborcommunity.site y es independiente de tu cuenta de Pier.",
   "Some recordings could not be moved to the Trash.":
     "Algunas grabaciones no se pudieron mover a la papelera.",
   "Move {n} to the Trash": "Mover {n} a la papelera",
   "Move to the Trash": "Mover a la papelera",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Un relay es opcional: Ver juntos funciona sin él. Escuchar juntos necesita uno y usa el de Harbor si no tienes ninguno.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Un relay es opcional: Ver juntos funciona sin él. Escuchar juntos necesita uno y usa el de la comunidad si no tienes ninguno.",
 };
 
 export default catchUp;

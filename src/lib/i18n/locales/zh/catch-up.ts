@@ -151,7 +151,7 @@ const catchUp: Record<string, string> = {
     "已隐藏 {n} 个来源：虚假、不匹配或超出你的限制",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "浏览器中的 Pier 无法自行打开种子。请在设置中添加 TorBox 或其他 debrid 服务，或选择其他来源。",
-  "Harbor community": "Harbor 社区",
+  "Community": "社区",
   "Enter this code at github.com/login/device": "在 github.com/login/device 输入此代码",
   "Copy code and open GitHub": "复制代码并打开 GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -160,13 +160,11 @@ const catchUp: Record<string, string> = {
     "在每台设备上登录一次，你的个人资料、设置、主题、球队和列表就会在所有设备上保持一致。",
   "Everything is kept in a secret gist of your own GitHub account.":
     "所有内容都保存在你自己 GitHub 账号的私密 gist 中。",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "原版 Harbor 自己的登录，仅用于公开个人资料和共享主题。",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "仅用于公开个人资料和共享主题。此登录由 harborcommunity.site 运营，与你的 Pier 账号相互独立。",
   "Some recordings could not be moved to the Trash.": "部分录制内容无法移到废纸篓。",
   "Move {n} to the Trash": "将 {n} 项移到废纸篓",
   "Move to the Trash": "移到废纸篓",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "中继是可选的：“一起看”不需要中继。“一起听”需要中继，如果你没有，则使用 Harbor 的中继。",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "中继是可选的：“一起看”不需要中继。“一起听”需要中继，如果你没有，则使用社区的中继。",
 };
 
 export default catchUp;

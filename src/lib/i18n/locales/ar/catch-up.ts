@@ -153,7 +153,7 @@ const catchUp: Record<string, string> = {
     "مصادر مخفية لأنها مزيفة أو غير مطابقة أو خارج حدودك: {n}",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "لا يستطيع Pier في المتصفح فتح التورنت بنفسه. أضف TorBox أو خدمة debrid أخرى من الإعدادات، أو اختر مصدرًا آخر.",
-  "Harbor community": "مجتمع Harbor",
+  "Community": "المجتمع",
   "Enter this code at github.com/login/device": "أدخل هذا الرمز على github.com/login/device",
   "Copy code and open GitHub": "نسخ الرمز وفتح GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -162,13 +162,11 @@ const catchUp: Record<string, string> = {
     "سجّل الدخول مرة واحدة على كل جهاز لتبقى ملفاتك الشخصية وإعداداتك وسماتك وفرقك وقوائمك نفسها على جميعها.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "يُحفظ كل شيء في gist سري ضمن حسابك على GitHub.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "تسجيل الدخول الخاص بتطبيق Harbor الأصلي، للملفات الشخصية العامة والسمات المشتركة فقط.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "للملفات الشخصية العامة والسمات المشتركة فقط. يدير تسجيل الدخول هذا موقع harborcommunity.site، وهو منفصل عن حسابك في Pier.",
   "Some recordings could not be moved to the Trash.": "تعذّر نقل بعض التسجيلات إلى سلة المهملات.",
   "Move {n} to the Trash": "نقل {n} إلى سلة المهملات",
   "Move to the Trash": "نقل إلى سلة المهملات",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "المُرحِّل اختياري: «المشاهدة معًا» تعمل بدونه. أما «الاستماع معًا» فيحتاج إلى مُرحِّل، ويستخدم مُرحِّل Harbor إن لم يكن لديك واحد.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "المُرحِّل اختياري: «المشاهدة معًا» تعمل بدونه. أما «الاستماع معًا» فيحتاج إلى مُرحِّل، ويستخدم مُرحِّل المجتمع إن لم يكن لديك واحد.",
 };
 
 export default catchUp;

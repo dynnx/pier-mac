@@ -158,7 +158,7 @@ const catchUp: Record<string, string> = {
     "{n} fonti nascoste perché false, non corrispondenti o fuori dai tuoi limiti",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier in un browser non può aprire i torrent da solo. Aggiungi TorBox o un altro servizio debrid nelle Impostazioni, oppure scegli un'altra fonte.",
-  "Harbor community": "Comunità di Harbor",
+  "Community": "Comunità",
   "Enter this code at github.com/login/device":
     "Inserisci questo codice su github.com/login/device",
   "Copy code and open GitHub": "Copia il codice e apri GitHub",
@@ -168,14 +168,12 @@ const catchUp: Record<string, string> = {
     "Accedi una volta su ogni dispositivo e i tuoi profili, impostazioni, temi, squadre ed elenchi resteranno uguali su tutti.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Tutto è conservato in un gist segreto del tuo account GitHub.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "L'accesso dell'Harbor originale, solo per profili pubblici e temi condivisi.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Solo per profili pubblici e temi condivisi. Questo accesso è gestito da harborcommunity.site ed è separato dal tuo account Pier.",
   "Some recordings could not be moved to the Trash.":
     "Non è stato possibile spostare alcune registrazioni nel Cestino.",
   "Move {n} to the Trash": "Sposta {n} nel Cestino",
   "Move to the Trash": "Sposta nel Cestino",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Il relay è facoltativo: Guarda insieme funziona anche senza. Ascoltare insieme ne richiede uno e usa quello di Harbor se non ne hai.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Il relay è facoltativo: Guarda insieme funziona anche senza. Ascoltare insieme ne richiede uno e usa quello della community se non ne hai.",
 };
 
 export default catchUp;

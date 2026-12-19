@@ -154,7 +154,7 @@ const catchUp: Record<string, string> = {
     "{n} स्रोत छिपाए गए: नकली, बेमेल या आपकी सीमाओं से बाहर",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "ब्राउज़र में Pier टोरेंट अपने आप नहीं खोल सकता। सेटिंग्स में TorBox या कोई दूसरी debrid सेवा जोड़ें, या कोई दूसरा स्रोत चुनें।",
-  "Harbor community": "Harbor समुदाय",
+  "Community": "समुदाय",
   "Enter this code at github.com/login/device": "यह कोड github.com/login/device पर डालें",
   "Copy code and open GitHub": "कोड कॉपी करें और GitHub खोलें",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -163,13 +163,11 @@ const catchUp: Record<string, string> = {
     "हर डिवाइस पर एक बार साइन इन करें, और आपकी प्रोफ़ाइलें, सेटिंग्स, थीम, टीमें और सूचियाँ सभी पर एक जैसी रहेंगी।",
   "Everything is kept in a secret gist of your own GitHub account.":
     "सब कुछ आपके अपने GitHub खाते के एक गुप्त gist में रखा जाता है।",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "मूल Harbor का अपना साइन-इन, केवल सार्वजनिक प्रोफ़ाइलों और साझा थीम के लिए।",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "सिर्फ़ सार्वजनिक प्रोफ़ाइल और साझा थीम के लिए। यह साइन-इन harborcommunity.site चलाता है और आपके Pier अकाउंट से अलग है।",
   "Some recordings could not be moved to the Trash.": "कुछ रिकॉर्डिंग ट्रैश में नहीं ले जाई जा सकीं।",
   "Move {n} to the Trash": "{n} को ट्रैश में ले जाएँ",
   "Move to the Trash": "ट्रैश में ले जाएँ",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    'रिले वैकल्पिक है: "साथ में देखें" इसके बिना भी चलता है। "साथ में सुनें" को रिले चाहिए, और आपके पास न हो तो वह Harbor का रिले इस्तेमाल करता है।',
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "रिले वैकल्पिक है: \"साथ में देखें\" इसके बिना भी चलता है। \"साथ में सुनें\" को रिले चाहिए, और आपके पास न हो तो वह कम्युनिटी का रिले इस्तेमाल करता है।",
 };
 
 export default catchUp;

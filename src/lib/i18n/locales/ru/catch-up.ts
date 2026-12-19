@@ -158,7 +158,7 @@ const catchUp: Record<string, string> = {
     "Скрыто источников: {n} (поддельные, неподходящие или вне ваших ограничений)",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Pier в браузере не может сам открывать торренты. Добавьте TorBox или другой debrid-сервис в настройках или выберите другой источник.",
-  "Harbor community": "Сообщество Harbor",
+  "Community": "Сообщество",
   "Enter this code at github.com/login/device": "Введите этот код на github.com/login/device",
   "Copy code and open GitHub": "Скопировать код и открыть GitHub",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -167,14 +167,12 @@ const catchUp: Record<string, string> = {
     "Войдите один раз на каждом устройстве, и ваши профили, настройки, темы, команды и списки будут везде одинаковыми.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Всё хранится в секретном gist вашего собственного аккаунта GitHub.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "Вход оригинального Harbor, только для публичных профилей и общих тем.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Только для публичных профилей и общих тем. Этот вход обслуживает harborcommunity.site, он не связан с вашей учётной записью Pier.",
   "Some recordings could not be moved to the Trash.":
     "Некоторые записи не удалось переместить в корзину.",
   "Move {n} to the Trash": "Переместить в корзину: {n}",
   "Move to the Trash": "Переместить в корзину",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Ретранслятор не обязателен: «Смотреть вместе» работает и без него. Для «Слушать вместе» он нужен; если своего нет, используется ретранслятор Harbor.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Ретранслятор не обязателен: «Смотреть вместе» работает и без него. Для «Слушать вместе» он нужен; если своего нет, используется ретранслятор сообщества.",
 };
 
 export default catchUp;

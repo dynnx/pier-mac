@@ -157,7 +157,7 @@ const catchUp: Record<string, string> = {
     "{n} kaynak sahte, eşleşmeyen veya sınırlarınızın dışında olduğu için gizlendi",
   "Pier in a browser can't open torrents by itself. Add TorBox or another debrid service in Settings, or pick another source.":
     "Tarayıcıdaki Pier torrentleri kendi başına açamaz. Ayarlar'dan TorBox veya başka bir debrid hizmeti ekleyin ya da başka bir kaynak seçin.",
-  "Harbor community": "Harbor topluluğu",
+  "Community": "Topluluğu",
   "Enter this code at github.com/login/device": "Bu kodu github.com/login/device adresinde girin",
   "Copy code and open GitHub": "Kodu kopyala ve GitHub'ı aç",
   "Copied. Paste it on GitHub; Pier goes on by itself.":
@@ -166,13 +166,11 @@ const catchUp: Record<string, string> = {
     "Her cihazda bir kez oturum açın; profilleriniz, ayarlarınız, temalarınız, takımlarınız ve listeleriniz hepsinde aynı kalsın.",
   "Everything is kept in a secret gist of your own GitHub account.":
     "Her şey kendi GitHub hesabınızdaki gizli bir gist'te tutulur.",
-  "The original Harbor's own sign-in, only for public profiles and shared themes.":
-    "Özgün Harbor'ın kendi oturumu; yalnızca herkese açık profiller ve paylaşılan temalar için.",
+  "Only for public profiles and shared themes. This sign-in is run by harborcommunity.site and is separate from your Pier account.": "Yalnızca herkese açık profiller ve paylaşılan temalar içindir. Bu oturum harborcommunity.site tarafından işletilir ve Pier hesabınızdan ayrıdır.",
   "Some recordings could not be moved to the Trash.": "Bazı kayıtlar Çöp Sepeti'ne taşınamadı.",
   "Move {n} to the Trash": "{n} kaydı Çöp Sepeti'ne taşı",
   "Move to the Trash": "Çöp Sepeti'ne taşı",
-  "A relay is optional: Watch Together works without one. Listen together needs one, and uses Harbor's if you have none.":
-    "Aktarıcı isteğe bağlıdır: Birlikte İzle aktarıcı olmadan çalışır. Birlikte dinle için gerekir; sizde yoksa Harbor'ınki kullanılır.",
+  "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Aktarıcı isteğe bağlıdır: Birlikte İzle aktarıcı olmadan çalışır. Birlikte dinle için gerekir; sizde yoksa topluluğunki kullanılır.",
 };
 
 export default catchUp;

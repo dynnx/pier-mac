@@ -265,7 +265,7 @@ function ThemeCommunityCta() {
     <MarketCta
       variant="browse"
       label={t("Browse community themes")}
-      sublabel={t("Fresh looks shared by the Harbor community")}
+      sublabel={t("Fresh looks shared by the community")}
       preview={COMMUNITY_PREVIEW}
       onClick={() => requestThemeLibrary({ tab: "community" })}
     />

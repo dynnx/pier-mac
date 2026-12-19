@@ -19,6 +19,7 @@ import {
   type HotkeyScope,
 } from "@/lib/hotkeys";
 import { isBackKey } from "@/lib/keyboard-navigation/geometry";
+import { hasTouchGestures } from "@/views/player/hooks/use-touch-gestures";
 import {
   CLIP_LENGTH_MAX_SEC,
   CLIP_LENGTH_MIN_SEC,
@@ -317,6 +318,22 @@ export function HotkeysPanel() {
               )}
               value={settings.playerConfirmLeave}
               onChange={(v) => update({ playerConfirmLeave: v })}
+            />
+            <ToggleRow
+              label={t("Gesture controls")}
+              sub={[
+                hasTouchGestures() &&
+                  t(
+                    "Touch gestures on the video: double tap to skip, swipe to seek, swipe up or down for sound and brightness, pinch to fill.",
+                  ),
+                t(
+                  "Two fingers on a trackpad: swipe sideways to seek, up or down for sound, pinch to fill. In readers they turn pages and zoom, and a swipe to the right goes back.",
+                ),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              value={settings.touchGestures}
+              onChange={(touchGestures) => update({ touchGestures })}
             />
             <SeekStepRow
               label={t("Seek step")}
