@@ -352,7 +352,7 @@ export function GameNotes({
         onClick={(event) => {
           if (!isTauri()) return;
           event.preventDefault();
-          void import("@tauri-apps/plugin-opener")
+          void import("@/lib/open-link")
             .then(({ openUrl }) => openUrl(url))
             .catch(() => {
               if (live.current) setError("games.links.openError");

@@ -1,9 +1,10 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { GITHUB_HOSTS, gitHubHosts } from "@/lib/cloud/config";
 import { harborServer } from "@/lib/server/info";
 import { serverSubling } from "@/lib/server/subling";
 import type { Ears, EarsCheck, EarsEvent } from "./made";
 
-/** What Subling asks of the Mac (src-tauri/src/subling.rs). In a plain browser, for development,
+/** What Subling asks of the computer (src-tauri/src/subling.rs). In a plain browser, for development,
  * its data sits in localStorage and there are no pictures or sound. In the server version,
  * lib/server/subling.ts does these. */
 
@@ -29,26 +30,49 @@ export type MediaSource = { url: string; headers?: Record<string, string> };
 
 const DEV_KEY = "harbor.subling.storage";
 
-export async function loadStorage(): Promise<string | null> {
-  if (!isTauri()) return localStorage.getItem(DEV_KEY);
-  return await invoke<string | null>("subling_storage_load");
+const devKey = (profile: string | null) => (profile ? `${DEV_KEY}.${profile}` : DEV_KEY);
+
+/** The main store, or the one of a profile that has its own (owner.ts). */
+export async function loadStorage(profile: string | null = null): Promise<string | null> {
+  if (!isTauri()) return localStorage.getItem(devKey(profile));
+  return await invoke<string | null>("subling_storage_load", { profile });
 }
 
-export async function saveStorage(content: string): Promise<void> {
+export async function saveStorage(content: string, profile: string | null = null): Promise<void> {
   if (!isTauri()) {
-    localStorage.setItem(DEV_KEY, content);
+    localStorage.setItem(devKey(profile), content);
     return;
   }
-  await invoke("subling_storage_save", { content });
+  await invoke("subling_storage_save", { content, profile });
 }
 
 export async function sublingFetch(request: FetchRequest): Promise<FetchReply> {
   if (harborServer()) return await serverSubling.fetch(request);
+  const hosts = gitHubHosts();
+  const real = new URL(GITHUB_HOSTS.api).origin;
+  if (hosts !== GITHUB_HOSTS && new URL(request.url).origin === real)
+    return await pretendFetch(request, hosts.api + request.url.slice(real.length));
   if (!isTauri()) throw new Error("Only in the app");
   const { id, url, method, headers, body, redirect } = request;
   return await invoke<FetchReply>("subling_fetch", {
     args: { id, url, method, headers, body, redirect, userAgent: navigator.userAgent },
   });
+}
+
+/** Development only: Subling's sync with the same pretend GitHub as the Pier account. */
+async function pretendFetch(request: FetchRequest, url: string): Promise<FetchReply> {
+  const { method, headers, body } = request;
+  const bytes = body ? Uint8Array.from(atob(body), (c) => c.charCodeAt(0)) : undefined;
+  const res = await fetch(url, { method, headers, body: bytes });
+  const reply = new Uint8Array(await res.arrayBuffer());
+  return {
+    status: res.status,
+    statusText: res.statusText,
+    headers: [...res.headers],
+    url: request.url,
+    redirected: res.redirected,
+    body: btoa(Array.from(reply, (byte) => String.fromCharCode(byte)).join("")),
+  };
 }
 
 export function abortFetch(id: string): void {
@@ -107,7 +131,8 @@ export async function embeddedLines(
   });
 }
 
-/** This Mac's speech recognition over the sound of what plays (src-tauri/src/subling_made.rs). */
+/** This computer's speech recognition (Apple's, or Whisper on Windows) over the sound of what
+ * plays (src-tauri/src/subling_made.rs). */
 export const macEars: Ears = {
   async check(language) {
     if (!isTauri()) return { why: "platform" };
@@ -137,3 +162,18 @@ export const macEars: Ears = {
     void invoke("subling_made_stop", { id }).catch(() => {});
   },
 };
+
+/** The Whisper files on this computer, in bytes. 0 without any, and always on a Mac. */
+export async function speechModelSize(): Promise<number> {
+  return await invoke<number>("subling_made_model_size").catch(() => 0);
+}
+
+/** "busy": subtitles are being made with them. */
+export async function removeSpeechModel(): Promise<"removed" | "busy" | "failed"> {
+  try {
+    await invoke("subling_made_model_remove");
+    return "removed";
+  } catch (error) {
+    return error === "busy" ? "busy" : "failed";
+  }
+}

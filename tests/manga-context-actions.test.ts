@@ -522,12 +522,14 @@ test("existing chapter downloader keeps provider headers, rejects unsupported pa
   const fetched: any[] = [],
     written: string[] = [];
   const api = load("src/lib/manga-downloads.ts", {
+    "./download/filename": { avoidReservedName: (name: string) => name },
     "./manga/server-chapters": { chaptersOnServer: () => false },
     react: React,
     "@/lib/manga/api": { chapterPages: async () => urls },
     "./manga/upscale/download-policy": {
       getDownloadUpscalePolicy: () => ({ enabled: false, quality: "fast", autoDownload: true }),
     },
+    "@/lib/download/tv-room": { roomInside: async () => true },
     "./manga/download-integrity": downloadIntegrity,
     "@/lib/manga/sources/suwayomi/auth-registry": { isSuwayomiServerUrl: () => false },
     "./manga/sources/mangadex": { reportMangaDexPage() {} },

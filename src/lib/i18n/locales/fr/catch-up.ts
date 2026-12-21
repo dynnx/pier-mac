@@ -1,5 +1,13 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
+  "Close Harbor and reopen Pier to bring over your profiles and sign-ins.":
+    "Fermez Harbor et rouvrez Pier pour récupérer vos profils et vos connexions.",
+  "Close Harbor and reopen Pier to bring over the rest of your sign-ins and settings.":
+    "Fermez Harbor et rouvrez Pier pour récupérer le reste de vos connexions et réglages.",
+  "If it does not show up, allow Pier on private networks in Windows Firewall.":
+    "S'il n'apparaît pas, autorisez Pier sur les réseaux privés dans le pare-feu Windows.",
+  "Another app on this PC is using port {WEB_PORT}, so Pier can't be opened from other devices. Close that app, then check again.":
+    "Une autre application de ce PC utilise le port {WEB_PORT}, donc Pier ne peut pas être ouvert depuis d'autres appareils. Fermez-la, puis vérifiez à nouveau.",
   "open Pier": "ouvrir Pier",
   "Pier is locked": "Pier est verrouillé",
   Unlock: "Déverrouiller",
@@ -53,6 +61,10 @@ const catchUp: Record<string, string> = {
   "Lock Pier": "Verrouiller Pier",
   "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
     "Demande Touch ID, votre mot de passe ou le code PIN de votre profil à l'ouverture de Pier.",
+  "Asks for Windows Hello or your profile's PIN when Pier opens.":
+    "Demande Windows Hello ou le code PIN de votre profil à l'ouverture de Pier.",
+  "The window and taskbar icon changes right away. Shortcuts and pinned icons keep the usual one.":
+    "L'icône de la fenêtre et de la barre des tâches change immédiatement. Les raccourcis et les icônes épinglées gardent l'icône habituelle.",
   "Asks for your profile's PIN when Pier opens.":
     "Demande le code PIN de votre profil à l'ouverture de Pier.",
   "Give your profile a PIN first.": "Donnez d'abord un code PIN à votre profil.",
@@ -173,6 +185,26 @@ const catchUp: Record<string, string> = {
   "Move {n} to the Trash": "Mettre {n} à la corbeille",
   "Move to the Trash": "Mettre à la corbeille",
   "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Un relais est facultatif : Regarder ensemble fonctionne sans. Écouter ensemble en a besoin et utilise celui de la communauté si vous n'en avez pas.",
+  "Some recordings could not be moved to the Recycle Bin.":
+    "Certains enregistrements n'ont pas pu être mis à la Corbeille.",
+  "Move {n} to the Recycle Bin": "Mettre {n} à la Corbeille",
+  "Move to the Recycle Bin": "Mettre à la Corbeille",
+  "Apple TVs and AirPlay 2 TVs that ask for a code aren't listed here: Windows has no AirPlay. Use a Chromecast, Roku or DLNA TV, or Pier on the Apple TV.":
+    "Les Apple TV et téléviseurs AirPlay 2 qui demandent un code n'apparaissent pas ici : Windows n'a pas AirPlay. Utilisez un téléviseur Chromecast, Roku ou DLNA, ou Pier sur l'Apple TV.",
+  "This PC can't make subtitles from the sound.":
+    "Ce PC ne peut pas créer de sous-titres à partir du son.",
+  "This PC can't turn {language} speech into text.":
+    "Ce PC ne peut pas convertir en texte la parole en {language}.",
+  "To write subtitles from the sound, Pier needs the Whisper speech files. That is one download of about {size} MB, for all languages. The sound is turned into text on this PC and goes nowhere else. Download them now?":
+    "Pour écrire des sous-titres à partir du son, Pier a besoin des fichiers de reconnaissance vocale Whisper. C'est un seul téléchargement d'environ {size} Mo pour toutes les langues. Le son est converti en texte sur ce PC et ne va nulle part ailleurs. Les télécharger maintenant ?",
+  "When a video has no subtitles, Subling asks whether to write them from what is said. You can always start it yourself in Subling's subtitle menu. The sound never leaves this PC.":
+    "Quand une vidéo n'a pas de sous-titres, Subling demande s'il faut les écrire à partir de ce qui est dit. Vous pouvez toujours le lancer vous-même dans le menu des sous-titres de Subling. Le son ne quitte jamais ce PC.",
+  "Delete the speech files ({size} MB)":
+    "Supprimer les fichiers de reconnaissance vocale ({size} Mo)",
+  "Subtitles are being made right now. Stop them first, then delete the files.":
+    "Des sous-titres sont en cours de création. Arrêtez-les d'abord, puis supprimez les fichiers.",
+  "The speech files couldn't be deleted.":
+    "Impossible de supprimer les fichiers de reconnaissance vocale.",
 };
 
 export default catchUp;

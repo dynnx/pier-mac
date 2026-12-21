@@ -1,3 +1,4 @@
+import { textForPc } from "@/lib/platform";
 import { useSubTabs } from "./sub-tabs";
 import { Eye, EyeOff, Keyboard, RotateCcw, X } from "./icons";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -260,10 +261,12 @@ export function HotkeysPanel() {
                     {scope === "Global" && groupName === "Interface" && (
                       <ReadOnlyHotkeyRow
                         label={t("Adjust interface scale with wheel")}
-                        description={t(
-                          "Hold Ctrl or Cmd and scroll to resize Pier's interface smoothly. This one cannot be changed.",
+                        description={textForPc(
+                          t(
+                            "Hold Ctrl or Cmd and scroll to resize Pier's interface smoothly. This one cannot be changed.",
+                          ),
                         )}
-                        binding="Ctrl / ⌘ + Scroll"
+                        binding={textForPc("Ctrl / ⌘ + Scroll")}
                       />
                     )}
                   </SSection>

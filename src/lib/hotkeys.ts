@@ -1,3 +1,5 @@
+import { isWindowsDesktop } from "@/lib/platform";
+
 export type HotkeyScope = "Player" | "Global" | "Manga";
 
 export type HotkeyId =
@@ -69,6 +71,7 @@ export type HotkeyId =
   | "globalSearchFocus"
   | "globalSettingsOpen"
   | "globalSearchOverlay"
+  | "globalJump"
   | "globalRoomNext"
   | "globalRoomPrev"
   | "globalRoomDigits"
@@ -89,6 +92,9 @@ export type HotkeyDef = {
   defaultBinding: string;
   group?: string;
 };
+
+// The keyboard in front of the person, so a browser on a Mac counts too.
+const ON_MAC = typeof navigator !== "undefined" && /^Mac/i.test(navigator.platform ?? "");
 
 export const HOTKEYS: HotkeyDef[] = [
   {
@@ -113,7 +119,16 @@ export const HOTKEYS: HotkeyDef[] = [
     group: "Navigation",
     label: "Open search",
     description: "Open or close the search overlay.",
-    defaultBinding: "ctrl+k",
+    // Cmd+K and Ctrl+K belong to the jump bar. A Mac keeps Ctrl+K for search, where they differ.
+    defaultBinding: ON_MAC ? "ctrl+k" : "ctrl+shift+k",
+  },
+  {
+    id: "globalJump",
+    scope: "Global",
+    group: "Navigation",
+    label: "Jump to",
+    description: "Find a page, setting, title, channel or team from anywhere. Off in the player.",
+    defaultBinding: ON_MAC ? "meta+k" : "ctrl+k",
   },
   {
     id: "globalRoomNext",
@@ -924,7 +939,7 @@ export function formatBindingForDisplay(binding: string): string {
       if (p === "ctrl") return "Ctrl";
       if (p === "shift") return "Shift";
       if (p === "alt") return "Alt";
-      if (p === "meta") return "⌘";
+      if (p === "meta") return isWindowsDesktop() ? "Win" : "⌘";
       if (p === " ") return "Space";
       if (p === "ArrowUp") return "↑";
       if (p === "ArrowDown") return "↓";
@@ -976,6 +991,19 @@ function defaultBindingFallbacks(e: KeyboardEvent): string[] {
   const add = (key: string, shift: boolean) => {
     fallbacks.add(bindingForKey(key, { ...modifiers, shift }));
   };
+
+  // Windows reports AltGr as Ctrl+Alt. On a layout where it types a letter of its own (Polish
+  // AltGr+S is "ś"), the default Ctrl+Alt shortcut is still meant.
+  const letter = altGraph && isWindowsDesktop() ? /^Key([A-Z])$/.exec(e.code)?.[1] : undefined;
+  if (letter)
+    fallbacks.add(
+      bindingForKey(letter.toLowerCase(), {
+        ctrl: true,
+        alt: true,
+        meta: e.metaKey,
+        shift: e.shiftKey,
+      }),
+    );
 
   // A layout can require Shift or AltGr for a character. Try both Shift states
   // so punctuation defaults such as "shift+<" still match where "<" is

@@ -1,5 +1,13 @@
 // Words from many screens that had no translation yet, caught up on 2026-12-18.
 const catchUp: Record<string, string> = {
+  "Close Harbor and reopen Pier to bring over your profiles and sign-ins.":
+    "Zamknij Harbor i otwórz ponownie Pier, aby przenieść swoje profile i logowania.",
+  "Close Harbor and reopen Pier to bring over the rest of your sign-ins and settings.":
+    "Zamknij Harbor i otwórz ponownie Pier, aby przenieść pozostałe logowania i ustawienia.",
+  "If it does not show up, allow Pier on private networks in Windows Firewall.":
+    "Jeśli się nie pojawi, zezwól Pier na działanie w sieciach prywatnych w Zaporze systemu Windows.",
+  "Another app on this PC is using port {WEB_PORT}, so Pier can't be opened from other devices. Close that app, then check again.":
+    "Inna aplikacja na tym komputerze używa portu {WEB_PORT}, więc Pier nie można otworzyć z innych urządzeń. Zamknij ją i sprawdź ponownie.",
   "open Pier": "otworzyć Pier",
   "Pier is locked": "Pier jest zablokowany",
   Unlock: "Odblokuj",
@@ -53,6 +61,10 @@ const catchUp: Record<string, string> = {
   "Lock Pier": "Blokuj Pier",
   "Asks for Touch ID, your password or your profile's PIN when Pier opens.":
     "Przy otwieraniu Pier prosi o Touch ID, hasło lub PIN profilu.",
+  "Asks for Windows Hello or your profile's PIN when Pier opens.":
+    "Przy otwieraniu Pier prosi o Windows Hello lub PIN profilu.",
+  "The window and taskbar icon changes right away. Shortcuts and pinned icons keep the usual one.":
+    "Ikona okna i paska zadań zmienia się od razu. Skróty i przypięte ikony zachowują zwykły wygląd.",
   "Asks for your profile's PIN when Pier opens.": "Przy otwieraniu Pier prosi o PIN profilu.",
   "Give your profile a PIN first.": "Najpierw ustaw PIN dla swojego profilu.",
   "Live TV watch history": "Historia telewizji na żywo",
@@ -173,6 +185,24 @@ const catchUp: Record<string, string> = {
   "Move {n} to the Trash": "Przenieś do Kosza: {n}",
   "Move to the Trash": "Przenieś do Kosza",
   "A relay is optional: Watch Together works without one. Listen together needs one, and uses the public one if you have none.": "Przekaźnik jest opcjonalny: „Oglądaj razem” działa bez niego. „Słuchajcie razem” go wymaga i używa przekaźnika społeczności, jeśli nie masz własnego.",
+  "Some recordings could not be moved to the Recycle Bin.":
+    "Nie udało się przenieść niektórych nagrań do Kosza.",
+  "Move {n} to the Recycle Bin": "Przenieś {n} do Kosza",
+  "Move to the Recycle Bin": "Przenieś do Kosza",
+  "Apple TVs and AirPlay 2 TVs that ask for a code aren't listed here: Windows has no AirPlay. Use a Chromecast, Roku or DLNA TV, or Pier on the Apple TV.":
+    "Nie ma tu Apple TV ani telewizorów AirPlay 2, które proszą o kod: Windows nie ma AirPlay. Użyj telewizora z Chromecastem, Roku lub DLNA albo aplikacji Pier na Apple TV.",
+  "This PC can't make subtitles from the sound.":
+    "Ten komputer nie może tworzyć napisów z dźwięku.",
+  "This PC can't turn {language} speech into text.":
+    "Ten komputer nie może zamienić mowy na tekst w tym języku: {language}.",
+  "To write subtitles from the sound, Pier needs the Whisper speech files. That is one download of about {size} MB, for all languages. The sound is turned into text on this PC and goes nowhere else. Download them now?":
+    "Aby pisać napisy z dźwięku, Pier potrzebuje plików mowy Whisper. To jedno pobranie, około {size} MB, dla wszystkich języków. Dźwięk jest zamieniany na tekst na tym komputerze i nigdzie indziej nie trafia. Pobrać je teraz?",
+  "When a video has no subtitles, Subling asks whether to write them from what is said. You can always start it yourself in Subling's subtitle menu. The sound never leaves this PC.":
+    "Gdy film nie ma napisów, Subling pyta, czy napisać je na podstawie tego, co jest mówione. Zawsze możesz uruchomić to samodzielnie w menu napisów Subling. Dźwięk nigdy nie opuszcza tego komputera.",
+  "Delete the speech files ({size} MB)": "Usuń pliki mowy ({size} MB)",
+  "Subtitles are being made right now. Stop them first, then delete the files.":
+    "Właśnie tworzone są napisy. Najpierw to zatrzymaj, a potem usuń pliki.",
+  "The speech files couldn't be deleted.": "Nie udało się usunąć plików mowy.",
 };
 
 export default catchUp;

@@ -11,7 +11,7 @@ import {
   needsAirPlayPlayer,
   type CastEnv,
 } from "@/lib/cast/system-cast";
-import { isAndroid, isMacDesktop, isWeb } from "@/lib/platform";
+import { isAndroid, isMacDesktop, isWindowsDesktop, isWeb } from "@/lib/platform";
 import { linkAvailable } from "@/lib/tv-link/port";
 import type { PlayerBridge, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
@@ -54,7 +54,13 @@ export function CastLayer({
   }, [chromeVisible, cast.audioRouting, cast.castMenuOpen, cast.closeCastMenu]);
   const videoCast = cast.castDevice && !cast.audioRouting ? cast.castDevice : null;
   const server = harborServer() !== null;
-  const env: CastEnv = { web: isWeb(), android: isAndroid(), macos: isMacDesktop(), server };
+  const env: CastEnv = {
+    web: isWeb(),
+    android: isAndroid(),
+    macos: isMacDesktop(),
+    windows: isWindowsDesktop(),
+    server,
+  };
   const mediaElement = () => bridgeRef.current?.mediaElement?.() ?? null;
   const notes = cast.castMenuOpen
     ? [castMenuNote(env), harborsNote(env, linkAvailable())]

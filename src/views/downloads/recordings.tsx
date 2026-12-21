@@ -9,6 +9,7 @@ import {
 import { useDvr } from "@/lib/dvr/provider";
 import { recordingFile, recordsOnServer } from "@/lib/dvr/server";
 import { useT, useUiLanguage } from "@/lib/i18n";
+import { isWindowsDesktop } from "@/lib/platform";
 import { downloadToDevice } from "@/lib/server/saved";
 import { useView } from "@/lib/view";
 
@@ -46,7 +47,11 @@ export function Recordings() {
         setProblem(
           onServer
             ? t("Some recordings could not be deleted.")
-            : t("Some recordings could not be moved to the Trash."),
+            : t(
+                isWindowsDesktop()
+                  ? "Some recordings could not be moved to the Recycle Bin."
+                  : "Some recordings could not be moved to the Trash.",
+              ),
         );
       }
     }
@@ -77,7 +82,9 @@ export function Recordings() {
               ? t("Delete all")
               : onServer
                 ? t("Delete {n} recordings", { n: list.length })
-                : t("Move {n} to the Trash", { n: list.length })}
+                : t(isWindowsDesktop() ? "Move {n} to the Recycle Bin" : "Move {n} to the Trash", {
+                    n: list.length,
+                  })}
           </button>
         </div>
       </div>
@@ -155,8 +162,8 @@ export function Recordings() {
             </button>
             <button
               type="button"
-              aria-label={onServer ? t("Delete") : t("Move to the Trash")}
-              title={onServer ? t("Delete") : t("Move to the Trash")}
+              aria-label={onServer ? t("Delete") : t(isWindowsDesktop() ? "Move to the Recycle Bin" : "Move to the Trash")}
+              title={onServer ? t("Delete") : t(isWindowsDesktop() ? "Move to the Recycle Bin" : "Move to the Trash")}
               onClick={() => void remove([one.path])}
               className={icon}
             >

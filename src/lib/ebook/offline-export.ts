@@ -4,6 +4,7 @@ import { exists, mkdir } from "@tauri-apps/plugin-fs";
 import type { EBook } from "./api";
 import { t } from "@/lib/i18n";
 import { enqueueManagedDownload } from "@/lib/download/downloads-store";
+import { avoidReservedName } from "@/lib/download/filename";
 import { addSaved, changeSaved, savesOnServer, sendSaved } from "@/lib/server/saved";
 import { bookFetch } from "./book-fetch";
 import {
@@ -52,14 +53,17 @@ export function sourceRouteForEBook(ebook: EBook): string | null {
   );
 }
 
-function fileName(value: string): string {
+export function fileName(value: string): string {
   return (
-    value
-      .normalize("NFKC")
-      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 120) || t("Pier eBook")
+    avoidReservedName(
+      value
+        .normalize("NFKC")
+        .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120)
+        .replace(/[. ]+$/, ""),
+    ) || t("Pier eBook")
   );
 }
 

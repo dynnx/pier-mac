@@ -14,6 +14,7 @@ import {
 
 const desktop: CastEnv = { web: false, android: false, macos: false };
 const mac: CastEnv = { web: false, android: false, macos: true };
+const windows: CastEnv = { ...desktop, windows: true };
 const web: CastEnv = { web: true, android: false, macos: false };
 const googleTv: CastEnv = { web: false, android: true, macos: false };
 
@@ -36,6 +37,7 @@ test("the pickers follow what the element offers", () => {
 test("Pier's own device scan runs only where its desktop backend is", () => {
   assert.equal(castNetworkScan(desktop), true);
   assert.equal(castNetworkScan(mac), true);
+  assert.equal(castNetworkScan(windows), true);
   assert.equal(castNetworkScan(web), false);
   assert.equal(castNetworkScan(googleTv), false);
 });
@@ -45,6 +47,13 @@ test("the menu says what it cannot reach", () => {
   assert.ok(castMenuNote(web));
   assert.ok(castMenuNote(googleTv));
   assert.equal(castMenuNote(mac), null, "the AirPlay row covers what the scan misses");
+  const note = castMenuNote(windows);
+  assert.ok(note?.includes("Apple TV") && note !== castMenuNote(mac), "no Mac advice");
+  // The Google TV app's callers also say whether a video element plays.
+  assert.equal(castMenuNote(desktop, false), null);
+  assert.ok(castMenuNote(web, true));
+  assert.ok(castMenuNote(googleTv, false));
+  assert.equal(castMenuNote(mac, true), null, "the AirPlay picker covers them");
   assert.ok(harborsNote(web, false));
   assert.equal(harborsNote(web, true), null);
   assert.equal(harborsNote(googleTv, true), null);
@@ -52,6 +61,7 @@ test("the menu says what it cannot reach", () => {
 
 test("the cast button is on whenever some way to cast exists", () => {
   assert.equal(castButtonState({ airplay: false, chromecast: true }, desktop).enabled, true);
+  assert.equal(castButtonState({ airplay: false, chromecast: true }, windows).enabled, true);
   assert.equal(castButtonState({ airplay: true, chromecast: false }, web).enabled, true);
   const tv = castButtonState({ airplay: false, chromecast: false }, googleTv);
   const browser = castButtonState({ airplay: false, chromecast: false }, web);

@@ -1,3 +1,4 @@
+import { textForPc } from "@/lib/platform";
 import { AppWindow, Frame, Move, PanelTop, PanelTopDashed } from "./icons";
 import { useEffect, useState, type ReactNode, useRef } from "react";
 import { getCustomThemes, subscribeCustomThemes } from "@/lib/custom-themes";
@@ -311,8 +312,10 @@ function HybridBarRow() {
   return (
     <ToggleRow
       label={t("Native-style hybrid bar")}
-      sub={t(
-        "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Pier while feeling like your system's own title bar.",
+      sub={textForPc(
+        t(
+          "Tuck clean, native-looking window buttons into the top corner, with hover labels. On macOS they become traffic-light dots. Blends into Pier while feeling like your system's own title bar.",
+        ),
       )}
       lockReason={
         nativeOn

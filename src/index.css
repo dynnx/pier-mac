@@ -702,6 +702,42 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
   background-clip: padding-box;
 }
 
+/* With these two set, Chromium ignores the slim bars above and draws the wide ones with arrows. */
+html[data-os="windows"] .harbor-scroll,
+html[data-os="windows"] [class*="[scrollbar-width:thin]"] {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* Windows caption (windows-caption.tsx): while it stands in for a look's own buttons, those hide,
+   and a page whose buttons would be under it starts below. */
+html[data-windows-caption] [data-window-button]:not([data-caption-buttons] *) {
+  opacity: 0;
+}
+[data-below-caption] {
+  top: 32px !important;
+  max-height: calc(100vh - 32px) !important;
+}
+/* Windows: the TMDB key note on Home takes its own space instead of lying over the first picture. */
+html[data-os="windows"] [data-home-nudge]:has(.animate-nudge-in) {
+  position: relative;
+  inset: auto;
+}
+html[data-os="windows"][data-theme-layout="studio"] [data-home-nudge]:has(.animate-nudge-in) {
+  padding-top: var(--studio-page-top);
+}
+/* Some themes pull the first picture up under the bar. */
+html[data-os="windows"]:not([data-theme-layout="studio"])
+  #root
+  [data-home-nudge]:has(.animate-nudge-in)
+  ~ [data-scroll-anchor="hero"] {
+  margin-top: 0 !important;
+}
+[data-window-button][data-snap-hover] {
+  background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-ink);
+}
+
 @keyframes harbor-fade-in {
   from {
     opacity: 0;
@@ -4416,6 +4452,8 @@ html:not([data-input-modality="pointer"])
       .hset-title[tabindex="-1"],
       .music-library-playlist-hero[tabindex="-1"],
       [data-search-overlay] input,
+      [data-jump] input,
+      [data-swipe][tabindex="-1"],
       [data-settings-search-field] input,
       .music-genre-search input,
       [data-plugins-search] input
@@ -6016,6 +6054,7 @@ html:not([data-input-modality="pointer"]) [data-settings-search-field]:has(input
 }
 
 .hset-osslist {
+  overflow-x: clip;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
   gap: 2px 40px;

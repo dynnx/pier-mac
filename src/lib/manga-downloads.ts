@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { roomInside } from "@/lib/download/tv-room";
 import { chapterPages } from "@/lib/manga/api";
 import {
   isSuwayomiServerUrl,
@@ -21,6 +22,7 @@ import {
   subscribeServerChapters,
 } from "./manga/server-chapters";
 import { reportMangaDexPage } from "./manga/sources/mangadex";
+import { avoidReservedName } from "./download/filename";
 import { getDownloadUpscalePolicy } from "./manga/upscale/download-policy";
 import type { EnhancedPage } from "./manga/upscale/export-page";
 import {
@@ -732,7 +734,7 @@ function safeName(s: string): string {
     .trim()
     .replace(/[^\p{L}\p{N}._-]+/gu, "_")
     .replace(/^[._-]+|[._-]+$/g, "");
-  return cleaned.slice(0, 80) || "item";
+  return avoidReservedName(cleaned.slice(0, 80).replace(/[._-]+$/, "")) || "item";
 }
 
 /** Folder name for a manga: the sanitized title when meaningful, otherwise the id. */
@@ -830,6 +832,11 @@ async function runChapterDownload(
   };
 
   try {
+    // A television must never be filled to the brim.
+    if (!(await roomInside())) {
+      setRec({ status: "error", ...groupInfo });
+      return false;
+    }
     setRec({
       status: batchControl?.paused ? "paused" : "downloading",
       done: priorFiles.length,

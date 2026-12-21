@@ -1,3 +1,4 @@
+import { isAndroidTv, isWindowsDesktop } from "@/lib/platform";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Smartphone } from "lucide-react";
@@ -47,6 +48,7 @@ import { steadySleep } from "@/lib/server/phone-remote";
 import { desktopControl, openListing } from "@/lib/tv-link/desktop";
 import { createLinkRouter, type LinkGate, type LinkOpen } from "@/lib/tv-link/router";
 import { linkIdentity } from "@/lib/tv-link/vault";
+import { holdSite } from "@/lib/video-sites/waiting";
 import { useView } from "@/lib/view";
 import { useBpT } from "../bp-i18n";
 import { useBpStudio } from "../studio";
@@ -97,7 +99,7 @@ function BpPhoneLinkHost({ sync, shelf }: { sync: LinkSync; shelf: MangaShelf })
     let opening = 0;
     const browser = linkOnServer();
     const desktop = linkOnDesktop() || browser;
-    const place = browser ? "computer" : desktop ? "Mac" : "TV";
+    const place = browser ? "computer" : desktop ? (isWindowsDesktop() ? "PC" : "Mac") : "TV";
     const clock = browser ? steadySleep() : null;
     const nothingStarted = `Nothing started on the ${place}. Pick a source there.`;
     void loadInstalledPlugins().catch(() => {});
@@ -225,9 +227,30 @@ function BpPhoneLinkHost({ sync, shelf }: { sync: LinkSync; shelf: MangaShelf })
     };
 
     const install = async (sent: SentExtensions) => {
-      const answer = await installFromPhone(sent, place);
+      // PARITY-DRIFT: the Google TV app holds video sites from the phone for a yes; the Mac installs what came
+      if (!isAndroidTv()) {
+        const answer = await installFromPhone(sent, place);
+        if (sent.urls.length > 0 && answer.added.length > 0) wantManga();
+        return answer;
+      }
+      // A site says what it may contact, so the person at this TV is asked first.
+      const sites = sent.addons.filter((one) => one.format === "grayjay");
+      const waiting = sites.filter((one) => holdSite(one.url, one.name)).map((one) => one.name);
+      const answer = await installFromPhone(
+        { ...sent, addons: sent.addons.filter((one) => !sites.includes(one)) },
+        place,
+      );
+      for (const one of sites)
+        if (!waiting.includes(one.name))
+          answer.failed.push({ url: one.url, id: one.id, message: "That isn't a web address." });
       if (sent.urls.length > 0 && answer.added.length > 0) wantManga();
-      return answer;
+      if (waiting.length > 0)
+        setNotice(
+          live.current.t("Your phone sent {names}. Look at it in Video sites.", {
+            names: waiting.join(", "),
+          }),
+        );
+      return { ...answer, waiting };
     };
 
     const television: Omit<LinkControl, "type"> = {

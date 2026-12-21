@@ -155,7 +155,9 @@ test("offline validation rejects corrupt bytes and a valid but modified page", a
   Object.defineProperty(globalThis, "navigator", { configurable: true, value: { onLine: false } });
   try {
     const m = load("src/lib/manga-downloads.ts", {
+      "./download/filename": { avoidReservedName: (name) => name },
       "./manga/server-chapters": { chaptersOnServer: () => false },
+      "@/lib/download/tv-room": { roomInside: async () => true },
       react: {},
       "@/lib/manga/api": {},
       "@/lib/manga/sources/suwayomi/auth-registry": {},
@@ -227,7 +229,9 @@ test("repair keeps healthy matching pages and refetches both corrupt and revised
   revised[2] = "https://fixture.invalid/revised/3.png";
   try {
     const m = load("src/lib/manga-downloads.ts", {
+      "./download/filename": { avoidReservedName: (name) => name },
       "./manga/server-chapters": { chaptersOnServer: () => false },
+      "@/lib/download/tv-room": { roomInside: async () => true },
       react: {},
       "@/lib/manga/api": {
         chapterPages: async (_id, refresh) => {
@@ -353,7 +357,9 @@ test("completed chapter queues optional offline pre-upscale without delaying or 
   const jobs = [];
   try {
     const m = load("src/lib/manga-downloads.ts", {
+      "./download/filename": { avoidReservedName: (name) => name },
       "./manga/server-chapters": { chaptersOnServer: () => false },
+      "@/lib/download/tv-room": { roomInside: async () => true },
       react: {},
       "@/lib/manga/api": { chapterPages: async () => ["https://fixture.invalid/page.png"] },
       "@/lib/manga/sources/suwayomi/auth-registry": { isSuwayomiServerUrl: () => false },

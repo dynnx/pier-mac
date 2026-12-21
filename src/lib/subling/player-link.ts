@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { xtreamConnections } from "@/lib/iptv/xtream";
 import { getPlaybackBuffered, getPlaybackPosition } from "@/lib/player/playback-clock";
+import { isImageSubTrack } from "@/lib/player/sub-format";
 import { harborServer } from "@/lib/server/info";
 import { embeddedSubIndex, getCuesAnySource, resolveReadableUrl } from "@/lib/subtitles/extract";
 import { fetchAndParse, type SubCue } from "@/lib/subtitles/parser";
@@ -177,6 +178,7 @@ export class SublingPlayerLink implements PlayerPort {
 
   /** A subtitle inside a stream: only its lines near the playhead are read. */
   private readsAsPlayed(track: TrackInfo): boolean {
+    if (isImageSubTrack(track)) return false;
     return trackAddress(track) === null && /^https?:/i.test(this.media().url);
   }
 
@@ -389,7 +391,7 @@ export class SublingPlayerLink implements PlayerPort {
         Number(await bridge.readProp?.("demuxer-start-time").catch(() => null)) || 0,
       connections: () =>
         xtreamConnections(this.media().url, AbortSignal.timeout(4000)).catch(() => null),
-      mayDownload: (wanted) => mayDownloadSpeech(wanted, asked),
+      mayDownload: (wanted, megabytes) => mayDownloadSpeech(wanted, asked, megabytes),
     };
     const session = new MadeSession(macEars, player, madeTexts, tell);
     this.made = session;
